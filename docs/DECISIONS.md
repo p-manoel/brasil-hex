@@ -119,6 +119,38 @@ rule (`RULES` in `pipeline/build/wonders.py`). Twelve are an editorial pick, mar
 - **Weak spots:** the UNESCO list came through Wikidata and was not compared with UNESCO's own page; park visits are ICMBio
   figures quoted by the press.
 
+### Elections
+
+Sources: TSE's open data. `tse`: the 2026 presidential runoff and the governors elected. `tse_votes`: every other office of 2026 by candidate and
+party, and the mayors and councils elected since 2024.
+
+- **Everybody elected is listed; of the others, only the most voted in each place.** There were about 19,500 candidates for deputy and 413,000 for
+  council. Each cut list says what share the rest add up to.
+- **The Explorer and the president lens use the runoff.** The first round is in the panels.
+- **One file per state** (`votes-<uf>.json`, at most 294 kB gzip), loaded when a panel of that state opens. The builder adds up cities of several
+  municipalities, because cut lists cannot be added up in the browser.
+- **A city in more than one state** adds up only the president and the parties for federal deputy: each state has its own candidates for the rest.
+- **For deputies, a vote for the party counts for it and for no candidate.** Shares are of all valid votes, both kinds.
+- **The governor and deputy lenses paint the leading party of the hex's main municipality,** paler where its share is smaller (full colour from 60%),
+  because the median leader for federal deputy has 36%. Adding votes per hex would need a column per party. The governor lens uses the
+  deciding round. It shows who led in the place, not who won the state.
+- **Party colours only tell the parties apart** without full colour vision (a test measures it); they are not the official ones.
+- **Votes of refused candidacies under appeal are left out,** as TSE's open data does. On 24 December 2026, 110 of the 114 races for governor,
+  senator and deputy matched TSE's results site for every candidate and party. The other four (deputies in MS, twice, RR and MG) differ by one candidacy each, whose
+  status differs between TSE's two systems; the open data is followed.
+- **The president lens shows the share, not just the leader:** its middle is exactly 50%, so hue says who led and strength by how much.
+  Neither end is "good". The ends are the blue and orange of the growth lens, readable without colour vision.
+- **Shares are of valid votes**, as TSE reports them. Blank and spoiled ballots are shown apart, and count in turnout.
+- **Brazil and the states use TSE's totals.** Brazil's includes voters abroad, who are in no municipality; Mato Grosso's includes 5101837.
+  On 24 December 2026 all 28 totals matched TSE's results site (`resultados.tse.jus.br`).
+- **TSE has its own municipality codes.** Names are matched within the state; 14 spellings are in `ALIASES`
+  (`pipeline/sources/tse.py`), and an unknown name stops the build. `tse_votes` reuses the match.
+- **The mayor is the last one elected**, by-elections included. The file does not follow resignations, deaths or later rulings, so the
+  panels never say "current mayor". 13 municipalities that elect one have nobody elected in the file; Brasília and Fernando de Noronha elect none.
+- **The candidate register holds document numbers, e-mails and birth dates.** The download keeps six columns of the candidates for governor
+  and writes nothing else to disk.
+- After the next election, change `YEAR`, `MAYOR_YEAR` and `RUNOFF` (source), `CANDIDATES` and `PARTIES` (`yields.py`), the `pres_*` keys and the lens text.
+
 ## Site
 
 **A fork, with the original's look.** The source and its hand-coded art are MIT; a rewrite would have rebuilt some 25,000

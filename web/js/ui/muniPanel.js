@@ -1,5 +1,5 @@
 // A compact panel for one municipality: its yields, the key indicators against Brazil, and the city, state and other
-// municipalities around it. Everything comes from munis.json, so it opens without loading anything.
+// municipalities around it. Everything comes from munis.json, so it opens without loading anything; only the mayor arrives later.
 import { css } from "../color.js";
 import { dollars, esc, fixed, int, pct } from "../format.js";
 import { T, tx } from "../i18n.js";
@@ -8,6 +8,7 @@ import { yieldSection, statRow, popLine, growthSpan, showPanel } from "./infoPan
 import { munisStatus } from "./munisStatus.js";
 import { regionName } from "./statePanel.js";
 import { safetySection } from "./safety.js";
+import { electionSection, mountVotes } from "./election.js";
 import { schoolSection } from "./schools.js";
 
 const share = (a, b) => (a != null && b > 0 ? a / b : null);
@@ -28,7 +29,7 @@ function national(munis, num, den) {
 /**
  * i: index into world.counties. extra: a munis.json `extra` entry when the panel stands in for a municipality created
  * after the census (its parents hold the numbers).
- * ctx: {w, nation, munis, onClose, onPedia, onState(idx), onCity(city), onMuni(i)}
+ * ctx: {w, nation, munis, loadData, onClose, onPedia, onState(idx), onCity(city), onMuni(i)}
  */
 export function openMuniPanel(i, ctx, extra = null) {
   const { w, nation, munis } = ctx;
@@ -82,6 +83,7 @@ export function openMuniPanel(i, ctx, extra = null) {
       },
       schoolSection({ early: v("ideb_early"), late: v("ideb_late"), high: v("ideb_high") }, n, "muni"),
       safetySection({ violent_deaths: v("violent_deaths"), attempted_killings: v("attempted_killings"), undetermined_deaths: v("undetermined_deaths") }, population, n),
+      electionSection({ voters: v("voters"), turnout: v("turnout"), votes: Object.fromEntries((nation.candidates || []).map((c) => [c.number, v(`pres_${c.number}`)])) }, nation),
       mates.length && {
         title: T("No mesmo hexágono", "On the same hex"),
         html: `<div class="chips">${mates.map((x) => `<button class="chip" data-muni="${x.index}">${esc(munis.info(x.index).name)}</button>`).join("")}</div>`,
@@ -91,6 +93,7 @@ export function openMuniPanel(i, ctx, extra = null) {
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
+      mountVotes(panel, st.abbr, { kind: "muni", id: m.geoid, name: m.name }, nation, ctx.loadData);
       panel.querySelector("[data-city]")?.addEventListener("click", () => ctx.onCity(m.city));
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
       panel.querySelectorAll("[data-muni]").forEach((b) => (b.onclick = () => ctx.onMuni(+b.dataset.muni)));

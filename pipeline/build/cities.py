@@ -12,7 +12,7 @@ import math
 
 from ..core.store import write_web
 from .munibase import INTERIMS, base, nearest_land
-from .yields import GAP_FLAG, INDUSTRIES, SECTORS, YIELDS, economy
+from .yields import CANDIDATES, GAP_FLAG, INDUSTRIES, SECTORS, YIELDS, congress, economy
 
 REQUIRES = list(INTERIMS)
 PRODUCES = ["cities.json", "nation.json"]
@@ -140,6 +140,8 @@ def build() -> None:
         "vintage": "Censo 2022", "vintage_en": "2022 census", "year": 2022,
         "gdp_vintage": "PIB dos Municípios 2023", "gdp_vintage_en": "Municipal GDP 2023",
         "nation": nation,
+        "candidates": CANDIDATES,
+        "congress": congress(b.others["tse_votes"]),
         "yields": YIELDS,
         "industries": {k: v[0] for k, v in INDUSTRIES.items()},
         "industries_en": {k: v[1] for k, v in INDUSTRIES.items()},

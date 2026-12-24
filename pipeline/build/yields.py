@@ -6,6 +6,8 @@ computed. All six are plain totals per municipality, so they add up to cities, s
 
 from __future__ import annotations
 
+from collections import Counter
+
 GAP_FLAG = 2.0  # GDP to income, relative to Brazil, from which the UI warns that output is not local income
 
 # CNAE 2.0 sections A-U + ill-defined: key -> (pt, en, SIDRA 10262 category = residents, SIDRA 9528 category = formal jobs)
@@ -180,6 +182,66 @@ def ideb(b, idx, place: str | None) -> dict:
     return {"year": data["year"], **{k: b.mean(f"ideb_{k}", "population", idx, 1) for k in IDEB_STAGES}}
 
 
+# The two candidates of the 2026 presidential runoff, by ballot number. Colours: the ends of the "president" lens, light enough for text.
+CANDIDATES = [
+    {"number": "13", "name": "Lula", "party": "PT", "color": "#ef8a62"},
+    {"number": "22", "name": "Flávio Bolsonaro", "party": "PL", "color": "#67a9cf"},
+]
+
+
+def election(b, idx, place: str | None) -> dict:
+    """The presidential runoff: voters, turnout and each candidate's votes. Brazil (with voters abroad) and the states use TSE's totals."""
+    data, numbers = b.others["tse"], [x["number"] for x in CANDIDATES]
+    if data is None:
+        return {"year": None, "voters": None, "turnout": None, "votes": dict.fromkeys(numbers)}
+    if place:
+        t = data["published"][place]
+        return {"year": data["year"], "voters": t["voters"], "turnout": t["turnout"], "votes": {k: t[k] for k in numbers}}
+    return {"year": data["year"], **{k: b.total(k, idx)[0] for k in ("voters", "turnout")}, "votes": {k: b.total(f"pres_{k}", idx)[0] for k in numbers}}
+
+
+# Categories of the party lenses, in the order of their column values. A party is named here if it leads somewhere for governor or
+# in at least 100 municipalities for federal deputy. The colours only tell them apart: some differ from the parties' own.
+PARTIES = [("PL", "#2f62d9"), ("PT", "#f02a0f"), ("UNIÃO", "#61c9ee"), ("MDB", "#0f9059"), ("PSD", "#f39710"), ("PP", "#673a98"), ("REPUBLICANOS", "#1a6f6a"),
+           ("PODE", "#c5e432"), ("PSB", "#f8f2ab"), ("PSDB", "#a18aec"), ("PDT", "#78381c"), ("OUTROS", "#9097a5")]
+
+
+def leaders(data: dict | None) -> dict[str, dict]:
+    """{IBGE code: {fed_lead, fed_share, gov_lead, gov_share}}: the party with the most votes for federal deputy, and that of the most voted
+    candidate for governor in the deciding round, as an index into PARTIES, with its percentage of the valid votes."""
+    at, out = {p: i for i, (p, _) in enumerate(PARTIES)}, {}
+    for s in (data or {"states": {}})["states"].values():
+        final = "gov2" if any("gov2" in m for m in s["muni"].values()) else "gov1"
+        for code, votes in s["muni"].items():
+            row = out[code] = {}
+            for key, race, name in (("fed", s["parties"].get(code, {}).get("fed", {}), str), ("gov", votes.get(final, {}), lambda i: s["people"][int(i)][1])):
+                if race:
+                    top = min(race, key=lambda k: (-race[k], k))
+                    row[f"{key}_lead"], row[f"{key}_share"] = at.get(name(top), len(PARTIES) - 1), round(100 * race[top] / sum(race.values()))
+    return out
+
+
+def congress(data: dict | None) -> dict | None:
+    """The 2026 result for the whole country: first round for president (votes abroad included) and each party's seats in Congress."""
+    if data is None:
+        return None
+    seats, votes = {"fed": Counter(), "sen": Counter()}, Counter()
+    for s in data["states"].values():
+        for _, party, office, elected in s["people"]:
+            if elected and office in seats:
+                seats[office][party] += 1
+        for m in s["parties"].values():
+            votes.update(m.get("fed", {}))
+    p, known = data["president"], {x["number"]: x["name"] for x in CANDIDATES}  # one spelling for both rounds
+    order = lambda c: sorted(c, key=lambda k: (-c[k], -votes[k], k))  # noqa: E731
+    return {
+        "year": data["year"],
+        "first_round": [[k, known.get(k, p["people"][k][0]), p["people"][k][1], n] for k, n in sorted(p["total"].items(), key=lambda x: -x[1]) if n],
+        "fed": [[k, seats["fed"][k], votes[k]] for k in order(Counter({k: seats["fed"][k] for k in votes}))],
+        "sen": [[k, seats["sen"][k]] for k in order(seats["sen"])],
+    }
+
+
 NOT_IN_LIST = {"51": ["5101837"]}  # state -> municipalities newer than the 2022 list, counted apart by the newest sources
 
 
@@ -239,5 +301,6 @@ def economy(b, idx=None, place: str | None = None) -> dict:
         "internet_pct": b.rate("internet", "net_homes", idx),
         "safety": safety(b, idx),
         "ideb": ideb(b, idx, place),
+        "election": election(b, idx, place),
         **({"survey": survey_totals(b, idx, place), "crime": crime(b, place)} if place else {}),
     }

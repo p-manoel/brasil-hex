@@ -523,7 +523,7 @@ async function main() {
   }
 
   const panelCtx = () => ({
-    w, nation, states, cities, munis,
+    w, nation, states, cities, munis, loadData,
     onClose: () => clearSelection(),
     onPedia: () => pedia.open("yields"),
     onState: (idx) => selectState(idx, { fly: true }),

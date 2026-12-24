@@ -13,7 +13,7 @@ import { calcColumns } from "./model.js";
 export const GROUPS = {
   people: ["Gente", "People"], prosperity: ["Renda e produção", "Income and output"], work: ["Trabalho (onde a pessoa mora)", "Work (where people live)"],
   formal: ["Empregos formais (onde fica a empresa)", "Formal jobs (where the employer is)"], knowledge: ["Conhecimento", "Knowledge"],
-  life: ["Vida diária", "Daily life"], farm: ["Campo", "Farming"], land: ["Território", "Land"], faith: ["Religião", "Religion"],
+  life: ["Vida diária", "Daily life"], farm: ["Campo", "Farming"], land: ["Território", "Land"], faith: ["Religião", "Religion"], politics: ["Eleições", "Elections"],
   race: ["Cor ou raça", "Colour or race"], other: ["Outras colunas", "Other columns"],
 };
 export const groupName = (g) => T(...(GROUPS[g] || GROUPS.other));
@@ -49,6 +49,8 @@ export const SRC = {
   beds: ["Ministério da Saúde, CNES", "Ministry of Health, CNES"],
   sinesp: ["Ministério da Justiça, Sinesp VDE", "Ministry of Justice, Sinesp VDE"],
   sim: ["Ministério da Saúde, SIM", "Ministry of Health, SIM"],
+  tse: ["TSE, eleições 2026, 2º turno para presidente", "TSE, 2026 elections, presidential runoff"],
+  tse_votes: ["TSE, eleições 2026, votos por candidato e partido", "TSE, 2026 elections, votes by candidate and party"],
   bolsa: ["MDS, Bolsa Família", "MDS, Bolsa Família"],
   crops: ["IBGE, Produção Agrícola Municipal, tabela 5457", "IBGE, municipal crop survey, table 5457"],
   herds: ["IBGE, Pesquisa da Pecuária Municipal, tabela 3939", "IBGE, municipal livestock survey, table 3939"],
@@ -74,6 +76,8 @@ function definitions() {
   const ideb = (k, lens, label, short) => M(`ideb_${k}`, "knowledge", "float", label, short, ["nota de 0 a 10", "score from 0 to 10"], "2025", "territory", "ideb", lens, { mean: `ideb_${k}`, approx: true },
     [`Nota das escolas públicas: taxa de aprovação combinada com as provas do Saeb. Estados e Brasil usam a nota publicada pelo INEP${k === "high" ? " (nos estados, a da rede estadual)" : ""}; outros grupos de municípios, a média ponderada pela população, uma aproximação.`,
       `Score of public schools: pass rate combined with the Saeb tests. States and Brazil use the score INEP publishes${k === "high" ? " (for states, that of state-run schools)" : ""}; other groups of municipalities use the population-weighted mean, an approximation.`]);
+  const vote = (k, other, name) => M(`pres_${k}_pct`, "politics", "pct", [`Votos em ${name}`, `Votes for ${name}`], [name, name], ["dos votos válidos", "of valid votes"], "2026", "territory", "tse", "president",
+    { num: `pres_${k}`, den: [`pres_${k}`, `pres_${other}`] }, ["Parcela dos votos válidos no 2º turno para presidente em 2026.", "Share of valid votes in the 2026 presidential runoff."], NEUTRAL);
   return [
     M("population", "people", "int", ["População", "Population"], ["Pessoas", "People"], ["moradores", "residents"], "2022", "residence", "pop", "density", { sum: "population" }, ["Moradores no Censo 2022.", "Residents in the 2022 census."]),
     M("density", "people", "float", ["Densidade", "Density"], null, ["moradores por km²", "residents per km²"], "2022", "residence", "pop", "density", { num: "population", den: "area_km2" }, ["População ÷ área.", "Population ÷ area."]),
@@ -111,6 +115,10 @@ function definitions() {
     M("beds_rate", "life", "float", ["Leitos hospitalares", "Hospital beds"], ["Leitos", "Beds"], ["por mil habitantes", "per 1,000 residents"], "beds", "workplace", "beds", "beds", { num: "beds", den: "population", k: 1000 }, ["Leitos por mil habitantes. Conta onde fica o hospital, não onde moram os pacientes.", "Beds per 1,000 residents. Counted where the hospital is, not where patients live."]),
     M("violent_rate", "life", "float", ["Mortes violentas", "Violent deaths"], ["Mortes viol.", "Violent deaths"], PER_100K, "2023–2025", "territory", "sinesp", "violent_deaths", { num: "violent_deaths", den: "population", k: 1e5 / 3 }, ["Vítimas de homicídio, feminicídio, latrocínio e lesão seguida de morte, média anual ÷ população. Em municípios pequenos, um só caso muda muito a taxa.", "Victims of homicide, femicide, and robbery or assault ending in death, yearly average ÷ population. In small municipalities a single case changes the rate a lot."]),
     M("undetermined_rate", "life", "float", ["Mortes de intenção indeterminada", "Deaths of undetermined intent"], ["Indeter\u00adminadas", "Undeter\u00admined"], PER_100K, "2023–2025", "residence", "sim", "undetermined_deaths", { num: "undetermined_deaths", den: "population", k: 1e5 / 3 }, ["Mortes por causa externa em que não se apurou se foi acidente, suicídio ou agressão, média anual ÷ população. Uma taxa alta indica registro incompleto.", "Deaths from external causes never established as accident, suicide or assault, yearly average ÷ population. A high rate points to incomplete records."], NEUTRAL),
+    vote("13", "22", "Lula"),
+    vote("22", "13", "Flávio Bolsonaro"),
+    M("turnout_pct", "politics", "pct", ["Comparecimento às urnas", "Voter turnout"], ["Comparecimento", "Turnout"], ["dos eleitores aptos", "of registered voters"], "2026", "territory", "tse", "turnout", { num: "turnout", den: "voters" },
+      ["Eleitores que votaram no 2º turno para presidente em 2026, incluindo brancos e nulos.", "Registered voters who voted in the 2026 presidential runoff, blank and spoiled ballots included."], NEUTRAL),
     M("faith_rate", "life", "float", ["Endereços de organizações religiosas", "Religious organisations' addresses"], ["Org. religiosas", "Religious orgs."], rateOfPeople, "2024/2022", "workplace", "cempre", null, { num: "y_faith", den: "population", k: 1e4 }, ["Organizações registradas de qualquer tradição. Não mede crença nem frequência; cultos sem registro ficam de fora.", "Registered organisations of any tradition. It does not measure belief or attendance; unregistered worship is missing."], NEUTRAL),
 
     M("y_food", "farm", "money", ["Produção do campo", "Farm output"], ["Campo (R$)", "Farm (R$)"], ["R$ de valor adicionado", "R$ of value added"], "2021", "territory", "gdp", null, { sum: "y_food" }, ["Valor adicionado da agropecuária: lavouras, criação, florestas e pesca. 2021 é o último ano publicado por setor.", "Farm value added: crops, livestock, forestry and fishing. 2021 is the last year published by sector."]),
@@ -127,13 +135,13 @@ function definitions() {
 }
 
 // Raw columns that only feed the measures above, or that are keys rather than numbers.
-const HIDDEN = new Set(["cell", "state", "cbsa", "region", "tier", "gap_reason", "income_mass", "y_gold"]);
+const HIDDEN = new Set(["cell", "state", "cbsa", "region", "tier", "gap_reason", "income_mass", "y_gold", "fed_lead", "gov_lead"]);
 const FORMATS = { int: "int", brl: "brl", money: "money", pct: "pct", float: "float", years: "years", km2: "km2", ratio: "ratio", signed: "signed" };
 const groupOfColumn = (k) => (/^j_/.test(k) ? "work" : /^f_|^formal/.test(k) ? "formal" : /^(crop|herd|va_agro)/.test(k) ? "farm" : /^va_/.test(k) ? "prosperity"
-  : /^race_/.test(k) ? "race" : /^rel_/.test(k) ? "faith" : /^(edu|ideb|enrol|institutions|programs|degree|adults25|literate|pop15)/.test(k) ? "knowledge" : /^(age_|pop)/.test(k) ? "people" : /^(violent|attempted|undetermined)_/.test(k) ? "life" : "other");
+  : /^race_/.test(k) ? "race" : /^rel_/.test(k) ? "faith" : /^(edu|ideb|enrol|institutions|programs|degree|adults25|literate|pop15)/.test(k) ? "knowledge" : /^(age_|pop)/.test(k) ? "people" : /^(violent|attempted|undetermined)_/.test(k) ? "life" : /^(voters|turnout|pres_|fed_|gov_)/.test(k) ? "politics" : "other");
 
 // The exact table behind families of raw columns; the rest name the source file's own title.
-const RAW_SRC = [[/^crop_/, "crops"], [/^herd_/, "herds"], [/^j_/, "jobs"], [/^(f_|formal)/, "cempre"], [/^va_/, "gdp"], [/^age_/, "age"], [/^race_/, "race"], [/^rel_/, "religion"], [/^(violent|attempted)_/, "sinesp"], [/^undetermined_/, "sim"]];
+const RAW_SRC = [[/^crop_/, "crops"], [/^herd_/, "herds"], [/^j_/, "jobs"], [/^(f_|formal)/, "cempre"], [/^va_/, "gdp"], [/^age_/, "age"], [/^race_/, "race"], [/^rel_/, "religion"], [/^(violent|attempted)_/, "sinesp"], [/^undetermined_/, "sim"], [/^(voters|turnout|pres_)/, "tse"], [/^(fed|gov)_/, "tse_votes"]];
 
 /** A metric for a raw column of a data file, following its `agg` rule. */
 function rawMetric(f, table) {
@@ -144,7 +152,7 @@ function rawMetric(f, table) {
   return {
     key: f.key, group: groupOfColumn(f.key), format: f.unit === "brl" && f.agg === "sum" ? "money" : FORMATS[f.format] || "float",
     label: tx(f, "label") || f.key, short: tx(f, "label") || f.key, unit: unit === "brl" ? "R$" : unit, year: String(f.year ?? ""), basis: f.basis, src: RAW_SRC.find(([re]) => re.test(f.key))?.[1] || null, source: f.source,
-    lens: null, calc, desc: tx(f, "description") || "", raw: true, neutral: /^(race|rel)_/.test(f.key),
+    lens: null, calc, desc: tx(f, "description") || "", raw: true, neutral: /^(race|rel|pres)_/.test(f.key),
   };
 }
 

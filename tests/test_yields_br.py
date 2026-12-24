@@ -140,6 +140,8 @@ def test_new_municipality_travels_with_its_values(data):
     assert "demais dados" not in e["note"] and "other data" not in e["note_en"]
     cols = {**m, **more}
     assert [v.pop(f"ideb_{k}") for k in ("early", "late", "high")] == [6.7, 5.0, 4.5]  # scores: in no total
+    assert [v.pop(k) for k in ("voters", "turnout", "pres_13", "pres_22")] == [4325, 3331, 945, 2353]  # in Mato Grosso's and Brazil's votes, not in `survey`
+    assert [v.pop(k) for k in ("fed_lead", "fed_share", "gov_lead", "gov_share")] == [6, 33, 6, 72]  # its own leaders: in no total
     for key, x in v.items():
         assert nation["survey"][key] == pytest.approx(sum(y or 0 for y in cols[key]) + x, rel=1e-4), key
         here = sum(y or 0 for y, s in zip(cols[key], m["state"]) if s == [w["abbr"] for w in data[3]["states"]].index("MT"))

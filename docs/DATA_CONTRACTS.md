@@ -99,7 +99,7 @@ and so does its `people` column (largest remainder). `people` comes from the Cen
 boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `gap_reason`, `workers`,
 `uninsured_workers`, `bolsa_familias`, `households`, `sewage`, `net_homes`, `internet`, `adults25`, `degree`, `pop15`,
 `literate`, `commuters`, `commute_long`, `beds`, `fires`, `violent_deaths`,
-`attempted_killings`, `undetermined_deaths` (three-year sums, 2023–2025), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `race_{white,black,mixed,asian,indigenous}`,
+`attempted_killings`, `undetermined_deaths` (three-year sums, 2023–2025), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `voters`, `turnout`, `fed_lead`, `gov_lead` (index of the leading party in the categories of the party lenses), `fed_share`, `gov_share` (its percentage of valid votes), `pres_13`, `pres_22` (2026 presidential runoff), `race_{white,black,mixed,asian,indigenous}`,
 `rel_{catholic,evangelical,spiritist,afro,other,none,total}`, `y_{food,production,gold,science,culture,faith}`.
 
 `gap` = GDP ÷ (income_pc × population × 12), divided by the national ratio; flagged at ≥ 2.0. `gap_reason`: `farm`,
@@ -110,15 +110,33 @@ boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `
 force, unemployment, military, tenure, water network, education levels, `age_0` … `age_85`, graduate programmes,
 undergraduate enrolment, `crop_*` and `herd_*`. `app.loadCounties()` merges its columns into `app.munis`.
 
+## votes-<uf>.json
+
+One per state (`votes-ac.json` … `votes-to.json`), loaded when a panel of the state opens. Optional.
+`{version, vintage(_en), uf, "state":{place}, "cities":{id:{place}}, "munis":{geoid:{place}}, "people":[[name, party, elected 0/1]]}`.
+`cities` holds only cities of several municipalities; `munis` includes 5101837.
+
+A race is `[valid votes, [[index into people, votes], ...]]`, most votes first. A place has:
+
+- `pres1`: first round for president, with ballot numbers instead of indexes (names in `nation.congress.first_round`);
+- `gov1`, `gov2` (absent without a runoff), `sen` (each voter had two votes): the 5 most voted;
+- `fed`, `loc` (state assembly; the Federal District's chamber): the 5 most voted, or in `state` everybody elected. The valid votes
+  include those for the party itself;
+- `fed_parties`, `loc_parties`: `[[party, votes]]`, the 6 most voted; in `state` every party, `[[party, votes, seats]]`;
+- municipalities only: `mayor{date, round, valid, votes[[name, party, votes, elected 0/1]]}` (the deciding round, 5 most voted) and
+  `council{date, elected[[name, party, votes]]}`. No key = nobody elected in TSE's file.
+
+A city in more than one state has only `pres1`, `fed_parties` and `fed` with an empty list, and is in the file of its main municipality's state.
+
 ## lenses.json: definitions only
 
 `{"version":1, "vintage", "vintage_en", "hex_km2", "note", "note_en", "groups":[{"id","name","name_en"}], "lenses":[...]}`;
-groups: people, prosperity, knowledge, life, faith, land.
+groups: people, prosperity, knowledge, life, politics, faith, land.
 
 A lens: `id, group, name(_en), icon "l-<id>", emoji, unit(_en), format int|brl|pct|float|years|minutes|category,
 scale log|linear, domain [lo, hi], ramp [colours], higher_is good|bad|neutral, source (a sources.json id), year, calc,
 description(_en)`, optional `note(_en)`, `center`, `categories [{id,name,name_en,color}]` (then `ramp` lists their colours
-and `domain` is `[0, n-1]`). There are no per-hex values.
+and `domain` is `[0, n-1]`), `strength` (a column of percentages: the category's share, painted as the strength of the colour). There are no per-hex values.
 
 | `calc` | Hex value |
 |---|---|
@@ -127,13 +145,13 @@ and `domain` is `[0, n-1]`). There are no per-hex values.
 | `{"kind":"density","col"}` | Σ(w·col) / 541.27 |
 | `{"kind":"change","col","base"}` | Σ new / Σ old − 1 |
 | `{"kind":"largest","cols"}` | index of the largest weighted column (category) |
-| `{"kind":"muni","col"}` | the hex's dominant municipality's value |
+| `{"kind":"muni","col","peopled"}` | the hex's dominant municipality's value; `peopled: true` = null where nobody lives |
 | `{"kind":"cell","path","k"}` | a world.json column (`pct.forest`, `biome`); `path` may be a list to add |
 
 `w` is the `people` weight; `ratio`, `mean` and `density` may say `"w":"area"` (the fires lens does, so empty land has
 values). Columns a calc reads must be numbers or null. Ids: density, growth, age, race, tier, income, gdp_pc, gap,
 informality, bolsa_familia, degree, literacy, ideb, internet, sewage, commute, beds, violent_deaths,
-undetermined_deaths, religion, biome, natural, farmland, loss,
+undetermined_deaths, president, turnout, governor, deputies, religion, biome, natural, farmland, loss,
 fires. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
 compares the two. Domains are the 2nd–98th percentiles of hex values.
 
@@ -155,7 +173,8 @@ Census 2022 population: 203,080,756; 2010: 190,755,799.
 workers, jobs{} (by residence), formal_jobs{} (by workplace), formal_lower[] (sections with a suppressed part), formal_total,
 income_pc, median_age, unemployment, informality, tenure_rented, gdp, gdp_year 2023, gdp_by_sector{agro,industry,services,
 public}, gdp_sector_year 2021, gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct,
-safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths}` (three-year sums), `ideb{year 2025, early, late, high}` (0–10 or null: years 1–5, years 6–9, secondary). Nation and states also
+safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths}` (three-year sums), `ideb{year 2025, early, late, high}` (0–10 or null: years 1–5, years 6–9, secondary),
+`election{year 2026, voters, turnout, votes{"13","22"}}` (runoff; ballot number → valid votes; Brazil includes voters abroad). Nation and states also
 have `crime{year, vehicle_robbery, cargo_robbery, rape, police_killings}`, each `{n, rate}` (per 100,000 residents) or null,
 and `survey{bolsa_familias, crop_<id>, crop_value, herd_<id>}`: farm totals from IBGE's own rows, and Bolsa Família with Boa
 Esperança do Norte included.
@@ -166,7 +185,7 @@ finance real_estate professional admin public_admin education health arts other 
 
 ## nation.json
 
-`{"vintage"(_en), "year":2022, "gdp_vintage"(_en), "nation":{shape}, "yields":[{key, icon "y-<key>", emoji, color, format,
+`{"vintage"(_en), "year":2022, "gdp_vintage"(_en), "nation":{shape}, "candidates":[{number, name, party, color}], "congress":{year, first_round[[number, name, party, votes]], fed[[party, seats, votes]], sen[[party, seats]]} or null, "yields":[{key, icon "y-<key>", emoji, color, format,
 unit(_en), label(_en), year, basis, source, industries, column, description(_en), note(_en)}], "industries"(_en),
 "sectors"(_en), "gap":{national_ratio, flag, text(_en), reasons(_en)}, "notes":{median_age(_en), ideb(_en), formal_lower(_en), area_km2(_en)}}`
 
@@ -174,7 +193,7 @@ unit(_en), label(_en), year, basis, source, industries, column, description(_en)
 
 27 entries in world order: the economic shape plus `fips, abbr, name, region, capital` (geoid), `capital_cell, neighbors[]`
 (state indices, land borders), `counties` (count), `cells` (hex count), `biomes{key: share}`, `land{pct key: share}`,
-`energy{unit "MW", total, by_type, sites, note(_en)}|null`, `ranks`, `label{x,y,angle,size}|null`.
+`energy{unit "MW", total, by_type, sites, note(_en)}|null`, `ranks`, `label{x,y,angle,size}|null`, `governor{name, party}` (elected in 2026).
 
 ## cities.json
 
@@ -182,7 +201,7 @@ unit(_en), label(_en), year, basis, source, industries, column, description(_en)
 code, a string), `name, full (the main municipality and
 the two most populous others, "Teresina/PI, Timon/MA"; `cityFull()` in JS turns it into a phrase), states[], capital` (Brasília only), `state_capital, tier, tier_name(_en), x, y, cell,
 footprint[]` (land hexes, sorted, including `cell`), `counties[]` (member codes; no municipality is in two cities),
-`ranks`, `peers` (5 ids).
+`ranks`, `peers` (5 ids), `mayor{name, party, date}|null` (of the main municipality; last one elected).
 
 `ranks`: `population, gdp, gdp_per_capita, growth` and the six yields; 1 = largest; null where the value is unknown.
 
@@ -258,6 +277,12 @@ sha256, bytes}]}]`
 - `sim`: `{"years", "muni":{code:{assault, undetermined}}, "unplaced", "total"}`; a municipality not listed had no such death
 - `ideb`: `{"year", "muni":{code:{early, late, high}}, "published":{"1" or state code:{early, late, high}}}`; null = no published
   score. Includes 5101837, which is in no column
+- `tse`: `{"year", "candidates":[{number, name, party}], "muni":{code:{voters, turnout, "13", "22"}}, "published":{"1" or state
+  code: same}, "codes":{TSE code: IBGE code}, "governors":{UF:{name, party}}}`; `muni` includes 5101837; only `published["1"]` has
+  voters abroad
+- `tse_votes`: `{"year", "president":{people, muni, total}, "states":{UF:{"people":[[name, party, office, elected]],
+  "muni":{code:{gov1, gov2, sen, fed, loc: {index: votes}}}, "parties":{code:{fed, loc: {party: votes}}}, "annulled":{office: votes}}},
+  "mayors", "councils"}`: every vote, before the builder cuts the lists
 - `_world` (made by `world`): `gridId, owner, county, water, cover, biome, pct, states, counties, pairs{cell, muni, area,
   people}` with fractional weights.
 

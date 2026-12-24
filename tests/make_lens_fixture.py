@@ -10,7 +10,7 @@ from pathlib import Path
 from pipeline.build.lenses import hex_values, load_web
 
 OUT = Path(__file__).parent / "fixtures" / "lens_cases.json"
-PICK = ["density", "growth", "age", "race", "tier", "gdp_pc", "gap", "informality", "beds", "religion", "biome", "natural", "loss", "fires"]
+PICK = ["density", "growth", "age", "race", "tier", "gdp_pc", "gap", "informality", "beds", "governor", "religion", "biome", "natural", "loss", "fires"]
 NORONHA = "2605459"
 
 

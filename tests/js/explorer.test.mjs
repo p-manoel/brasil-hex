@@ -79,7 +79,7 @@ test("CSV: codes, raw numbers, empty for unknown, bounds noted, a source line", 
   assert.ok(csv.startsWith("\ufeff"));
   assert.match(lines[0], /^codigo_ibge;nome;uf;/);
   assert.match(lines[1], /^11;Alfa;AA;;1050;0,785714285714;aproximação$/);
-  assert.match(lines.at(-2), /^Fonte: IBGE, Censo 2022, tabela 4714 \| .*tabela 6805.*2026-12-23\. Nos estados, .* publicados pelo IBGE\. O Ideb é a nota publicada pelo INEP\.$/);
+  assert.match(lines.at(-2), /^Fonte: IBGE, Censo 2022, tabela 4714 \| .*tabela 6805.*2026-12-23\. Nos estados, .* publicados pelo IBGE\. O Ideb é a nota publicada pelo INEP e os votos são os totais do TSE\.$/);
   const m = toCsv(munis, munis.rows, ms, { lang: "en" }).split("\r\n");
   assert.match(m[1], /^1100001,São José,AA,[^,]*,900,0\.9$/);
   assert.match(m[3], /,50,$/);
@@ -134,6 +134,9 @@ test("the real files: 27, 467, 510 and 5,570 rows that agree with states.json, c
   for (const [l, of] of [[d.levels.states, (r) => f.states[r.ref]], [d.levels.cities, (r) => r.ref]]) for (const r of l.rows) {
     for (const k of ["informality", "degree_pct", "sewage_pct", "internet_pct", "growth"]) assert.equal(pct(l.column(k).v[r.k]), pct(of(r)[k]), `${r.name} ${k}`);
     assert.equal(dollars(l.column("income_pc").v[r.k]), dollars(of(r).income_pc), r.name);
+    const e = of(r).election, valid = e.votes[13] + e.votes[22];
+    assert.equal(l.column("turnout_pct").v[r.k], e.turnout / e.voters, r.name);
+    assert.equal(l.column("pres_13_pct").v[r.k], e.votes[13] / valid, r.name);
     for (const k of ["early", "late", "high"]) {
       const x = l.column(`ideb_${k}`), o = of(r);
       if (o.ideb[k] == null) assert.ok(Number.isNaN(x.v[r.k]), r.name);

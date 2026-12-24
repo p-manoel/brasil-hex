@@ -12,7 +12,7 @@ from pipeline.build import lenses as L
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "lens_cases.json").read_text())
 WEB = Path(__file__).parent.parent / "web" / "data"
 IDS = ["density", "growth", "age", "race", "tier", "income", "gdp_pc", "gap", "informality", "bolsa_familia", "degree", "literacy", "ideb", "internet",
-       "sewage", "commute", "beds", "violent_deaths", "undetermined_deaths", "religion", "biome", "natural", "farmland", "loss", "fires"]
+       "sewage", "commute", "beds", "violent_deaths", "undetermined_deaths", "president", "turnout", "governor", "deputies", "religion", "biome", "natural", "farmland", "loss", "fires"]
 S = L.SHARE
 WORLD = {"owner": [0, 0, 0, -1, -2], "county": [0, 1, 2, -1, -1], "biome": [1, 2, 3, 0, 0], "cover": [1, 1, 0, 0, 0],
          "pct": {"forest": [60, 10, 0, 0, 0], "open": [5, 30, 0, 0, 0]}}
@@ -40,6 +40,8 @@ def test_every_kind_on_a_tiny_world():
     near(run(kind="change", col="population", base="base"), [300 / 280 - 1, 0, None, None, None])
     near(run(kind="largest", cols=["x", "y"]), [1, 0, None, None, None])
     near(run(kind="muni", col="tier"), [3, None, 4, None, None])
+    empty = {**WEIGHTS, "people": [S, 13107, 0, 52428, 0]}  # nobody lives in the third hex
+    near(L.hex_values({"calc": {"kind": "muni", "col": "tier", "peopled": True}}, WORLD, empty, MUNIS), [3, None, None, None, None])
 
 
 def test_area_weights():
@@ -109,7 +111,7 @@ def _oklab(h, m):
             0.0259040371 * p + 0.7827717662 * q - 0.808675766 * s)
 
 
-@pytest.mark.parametrize("rows", [L.RACES, L.RELIGIONS, L.TIERS], ids=["race", "religion", "tier"])
+@pytest.mark.parametrize("rows", [L.RACES, L.RELIGIONS, L.TIERS, L.PARTY_CATS], ids=["race", "religion", "tier", "party"])
 def test_categories_can_be_told_apart_without_full_colour_vision(rows):
     for m in CVD.values():
         for a, b in itertools.combinations([_oklab(r[-1], m) for r in rows], 2):

@@ -105,10 +105,11 @@ const KINDS = {
       return best;
     });
   },
-  muni({ col }, { munis, world }, n) {
+  muni({ col, peopled = false }, { munis, world, weights }, n) {
     const v = column(munis, col), { county, owner } = world;
+    const lived = peopled && perHex(weights, n, (s, e) => { let sum = 0; for (let k = s; k < e; k++) sum += weights.people[k]; return sum; });
     const out = new Array(n).fill(null);
-    for (let i = 0; i < n; i++) if (owner[i] >= 0 && county[i] >= 0) out[i] = orNull(v[county[i]]);
+    for (let i = 0; i < n; i++) if (owner[i] >= 0 && county[i] >= 0 && (!lived || lived[i] > 0)) out[i] = orNull(v[county[i]]);
     return out;
   },
   cell({ path, k = 1 }, { world }, n) {
@@ -136,19 +137,21 @@ export function computeLens(def, { world, weights, munis }) {
 }
 
 /** Does this formula weigh by residents, so that a hex nobody lives in has no value? */
-export const needsPeople = (lens) => ["ratio", "mean", "change", "largest"].includes(lens?.calc?.kind) && lens.calc.w !== "area";
+export const needsPeople = (lens) => !!lens?.calc?.peopled || ["ratio", "mean", "change", "largest"].includes(lens?.calc?.kind) && lens.calc.w !== "area";
 
 const EMPTY = [];
 /** Give a lens definition a `values` array that is computed on first use and kept. Lenses that already carry values
  *  (extensions can pass their own) are left alone. Until munis.json and weights.json have arrived (munis.loaded) a lens that needs them has `pending`
- *  true and no values. Returns the lens. */
+ *  true and no values. A category lens with `strength` (a column of percentages) also gets `strengths`: how large the category's
+ *  share is, which world.js paints as the strength of the colour. Returns the lens. */
 export function attachValues(lens, data) {
   if (lens.values || !lens.calc) return lens;
-  let cached = null;
+  let cached = null, strengths = null;
   const pending = () => lens.calc.kind !== "cell" && data.munis.loaded === false;
   Object.defineProperties(lens, {
     pending: { get: pending, configurable: true },
     values: { get: () => cached ?? (pending() ? EMPTY : (cached = computeLens(lens, data))), configurable: true },
+    strengths: { get: () => (!lens.strength || pending() ? null : (strengths ??= computeLens({ ...lens.calc, col: lens.strength }, data))), configurable: true },
   });
   return lens;
 }

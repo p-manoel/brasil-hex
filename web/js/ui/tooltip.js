@@ -1,4 +1,4 @@
-import { esc, int, popShort, compact, royalty } from "../format.js";
+import { esc, int, pct, popShort, compact, royalty } from "../format.js";
 import { formatLensValue } from "./lenses.js";
 import { glyph } from "./icon.js";
 import { capitalNote } from "./cityPanel.js";
@@ -25,12 +25,12 @@ export function showCellTooltip(mx, my, w, i, { lens = null, munis = null, showR
   const lines = [];
   const city = w.cityByCell.get(i);
   if (o >= 0) {
-    // The municipality with the most land here, and how many others share the hex.
+    // The hex's main municipality, then every other one that shares it, largest area here first.
     const list = munis?.inCell(i) || [];
     const top = raw.county[i] >= 0 ? raw.counties[raw.county[i]].name : null;
-    const others = list.filter((x) => x.index !== raw.county[i]).length;
-    const more = others > 0 ? ` <span class="muted">${T(`e mais ${others}`, `and ${others} more`)}</span>` : "";
-    lines.push(`<b>${esc(top || raw.states[o].name)}</b>${top ? `, ${esc(raw.states[o].abbr)}` : ""}${more}`);
+    const others = list.filter((x) => x.index !== raw.county[i]).map((x) => esc(raw.counties[x.index].name));
+    lines.push(`<b>${esc(top || raw.states[o].name)}</b>${top ? `, ${esc(raw.states[o].abbr)}` : ""}`);
+    if (others.length) lines.push(`<span class="muted">${T("Também neste hexágono", "Also in this hex")}: ${others.join(", ")}</span>`);
     if (city && city.name !== top) lines.push(`${T("Cidade", "City")}: ${esc(city.name)}`);
   }
   if (wt) {
@@ -44,7 +44,7 @@ export function showCellTooltip(mx, my, w, i, { lens = null, munis = null, showR
   } else if (o === FOREIGN) {
     lines.push(`<span class="muted">${T("Fora do Brasil (não mapeado)", "Outside Brazil (not mapped)")} · ${int(raw.elev[i])} m</span>`);
   }
-  if (lens && o >= 0) lines.push(`${glyph(lens, 13)} ${esc(tx(lens, "name"))}: ${lens.pending ? `<span class="muted">${munis?.failed ? T("não carregou", "did not load") : T("carregando…", "loading…")}</span>` : `<b>${esc(lens.values[i] == null && needsPeople(lens) ? emptyText(munis?.peopled(i)) : formatLensValue(lens, lens.values[i]))}</b>${unstable(lens, munis, i)}`}`);
+  if (lens && o >= 0) lines.push(`${glyph(lens, 13)} ${esc(tx(lens, "name"))}: ${lens.pending ? `<span class="muted">${munis?.failed ? T("não carregou", "did not load") : T("carregando…", "loading…")}</span>` : `<b>${esc(lens.values[i] == null && needsPeople(lens) ? emptyText(munis?.peopled(i)) : formatLensValue(lens, lens.values[i]))}${lens.values[i] != null && lens.strengths ? ` · ${pct(lens.strengths[i] / 100, 0)}` : ""}</b>${unstable(lens, munis, i)}`}`);
   const res = showResources && w.resources?.byCell.get(i);
   if (res) {
     for (const it of res.slice(0, 4)) {

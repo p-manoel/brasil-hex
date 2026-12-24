@@ -264,6 +264,14 @@ const RAW = {
       D('M6.4 11.8l1.6 1.2 1.4-1.3 1.6 1.4', 1),
     ],
   },
+  'g-politics': {
+    // a ballot dropping into its box
+    bg: '#5b3f7d',
+    paths: [
+      T('M7.600 1.800h8.800v9H7.600Z'), F('M2.600 11.800h18.800v9.600H2.600ZM6.800 13.800v1.800h10.400v-1.800Z'),
+      D('M9.600 5.800l1.700 1.700 3.200-3.400', 1.4),
+    ],
+  },
   'g-faith': {
     bg: '#8a5418',
     paths: [F(FLAME), T('M12.3 12c.5 2 2.800 2.800 2.800 5a2.8 2.8 0 0 1-5.600 0c0-1.700 1.700-2.900 2.800-5Z')],
@@ -394,6 +402,39 @@ const RAW = {
     // a question mark
     bg: '#564a7c',
     paths: [S('M7.2 8.200a4.900 4.900 0 1 1 7.500 4.100c-1.900 1.200-2.700 2.100-2.700 4', 2.6), F(circle(12, 20.4, 1.7))],
+  },
+  'l-president': {
+    // a rosette with a star
+    bg: '#5b3f7d',
+    paths: [
+      T('M7.600 13.400L5.400 22l4-1.800 2.200 2.200 1-7Z'), T('M16.400 13.400L18.600 22l-4-1.800-2.200 2.200-1-7Z'),
+      F(circle(12, 8.8, 7.2) + poly(Array.from({ length: 10 }, (_, i) => {
+        const a = (i * 36 - 90) * Math.PI / 180, r = i % 2 ? 1.7 : 4.2;
+        return [12 + r * Math.cos(a), 8.8 + r * Math.sin(a)];
+      }))),
+    ],
+  },
+  'l-turnout': {
+    // a voter and a tick
+    bg: '#5b3f7d',
+    paths: [F(circle(8.4, 7, 4.2)), F('M1.400 21.200v-1.600a7 7 0 0 1 14 0v1.600Z'), S('M14.800 8.800l2.600 2.800 5-6', 2.4)],
+  },
+  'l-governor': {
+    // a palace with columns under a flag
+    bg: '#5b3f7d',
+    paths: [
+      F('M12 6L22 11.400v1.800H2v-1.800Z'), F('M4 14.600h2.800v5H4ZM10.600 14.600h2.800v5h-2.800ZM17.200 14.600H20v5h-2.800Z'), F('M2 20.600h20v1.800H2Z'),
+      S('M12 6V1.400', 1.4), T('M12.400 1.400h5l-1.400 1.500 1.400 1.500h-5Z'),
+    ],
+  },
+  'l-deputies': {
+    // a half circle of seats
+    bg: '#5b3f7d',
+    paths: [
+      F([0, 30, 60, 90, 120, 150, 180].map((a) => circle(12 - 9.4 * Math.cos(a * Math.PI / 180), 17 - 9.4 * Math.sin(a * Math.PI / 180), 1.9)).join('')),
+      T([0, 45, 90, 135, 180].map((a) => circle(12 - 4.6 * Math.cos(a * Math.PI / 180), 17 - 4.6 * Math.sin(a * Math.PI / 180), 1.6)).join('')),
+      F('M2 20.600h20v1.600H2Z'),
+    ],
   },
   'l-religion': {
     bg: '#8a5418',

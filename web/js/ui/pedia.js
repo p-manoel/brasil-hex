@@ -1,5 +1,5 @@
 // The Almanac: what every number means and exactly where it comes from.
-import { andList, esc, fixed, int } from "../format.js";
+import { andList, esc, fixed, int, pct } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
 import { formatLensNumber } from "./lenses.js";
@@ -24,6 +24,17 @@ export function initPedia(data) {
   const srcName = (id) => tx(sources?.find((s) => s.id === id), "title") || "";
   let restoreFocus = null;
 
+  // The Congress elected in 2026: seats by party. 27 of the 81 senators were elected in 2022 and are not in it.
+  const congressTable = () => {
+    const c = data.nation.congress;
+    if (!c) return "";
+    const total = c.fed.reduce((t, x) => t + x[2], 0), sen = new Map(c.sen);
+    const parties = [...c.fed.filter((x) => x[1] > 0 || sen.has(x[0]))];
+    return `<h4>${T("Congresso eleito em 2026", "Congress elected in 2026")}</h4>
+      <table><tr><td><b>${T("Partido", "Party")}</b></td><td><b>${T("Deputados federais", "Federal deputies")}</b></td><td><b>${T("Votos para deputado", "Votes for deputy")}</b></td><td><b>${T("Senadores", "Senators")}</b></td></tr>
+      ${parties.map(([p, n, v]) => `<tr><td>${esc(p)}</td><td>${int(n)}</td><td>${pct(v / total)}</td><td>${int(sen.get(p) || 0)}</td></tr>`).join("")}</table>
+      <p>${T("São 513 deputados e 54 senadores. Os outros 27 senadores foram eleitos em 2022 e não estão na tabela.", "513 deputies and 54 senators. The other 27 senators were elected in 2022 and are not in the table.")}</p>`;
+  };
   const h2 = (ic, fb, text) => `<h2>${icon(ic, fb, { size: 24 })}<span>${esc(text)}</span></h2>`;
   const km2 = 541.27;
 
@@ -125,6 +136,35 @@ export function initPedia(data) {
       `Compare places within the same stage: scores fall from the first years to secondary school across the country. Scores for Brazil and the states
       are INEP's; for secondary school, the state's is that of state-run schools. Cities of several municipalities and hexes show a
       population-weighted mean, which is an approximation. Private schools are left out.`)}</p>`],
+    elections: [T("Eleições", "Elections"), (title) => `
+      ${h2("g-politics", "🗳️", title)}
+      <h4>${T("O que entra", "What is counted")}</h4>
+      <p>${T(`Os votos são os do 2º turno para presidente em 2026, somados pelo TSE zona por zona. A parcela de cada candidato usa só os votos
+      válidos; brancos e nulos aparecem à parte. O comparecimento compara quem votou com o total de eleitores aptos do lugar.`,
+      `The votes are those of the 2026 presidential runoff, counted by the electoral court (TSE) zone by zone. Each candidate's share uses valid votes
+      only; blank and spoiled ballots are shown apart. Turnout compares the people who voted with all voters registered in the place.`)}</p>
+      <h4>${T("Como ler", "How to read it")}</h4>
+      <p>${T(`O mapa pinta terra, e terra não vota: um hexágono da Amazônia com poucos milhares de eleitores ocupa o mesmo espaço que um pedaço de São
+      Paulo com milhões. A cor diz a proporção no lugar, não quem teve mais votos no país. O total do Brasil inclui o voto no exterior, que não
+      está em nenhum hexágono. O eleitor conta onde vota, que nem sempre é onde mora.`,
+      `The map paints land, and land does not vote: a hex in the Amazon with a few thousand voters takes the same space as a piece of São Paulo with
+      millions. The colour gives the proportion in the place, not who won more votes in the country. Brazil's total includes votes cast abroad,
+      which are in no hex. Voters count where they vote, which is not always where they live.`)}</p>
+      <h4>${T("Os outros cargos", "The other offices")}</h4>
+      <p>${T(`Os painéis de estado, cidade e município abrem também o 1º turno, governador, senador, deputados, prefeito e vereadores. Todos os eleitos
+      aparecem; dos demais candidatos, só os mais votados em cada lugar. Para deputado, o voto na legenda conta para o partido, mas para nenhum
+      candidato. As lentes de governador e de deputado federal pintam o partido mais votado no município principal do hexágono, e a cor fica mais
+      fraca onde ele teve uma parcela menor: com tantos partidos, liderar raramente é ter maioria.`,
+      `The state, city and municipality panels also open the first round, governor, senator, deputies, mayor and councillors. Everybody elected is
+      listed; of the other candidates, only the most voted in each place. For deputies, a vote for the party counts for it but for no candidate.
+      The governor and federal deputy lenses paint the leading party of the hex's main municipality, paler where its share was smaller: with so
+      many parties, leading is rarely a majority.`)}</p>
+      ${congressTable()}
+      <h4>${T("Prefeitos e governadores", "Mayors and governors")}</h4>
+      <p>${T(`O painel mostra a última pessoa eleita para a prefeitura, em 2024 ou em eleição suplementar depois disso, e quem foi eleito em 2026 para
+      o governo do estado. Trocas sem eleição, como renúncia ou morte, não aparecem. Brasília e Fernando de Noronha não elegem prefeito.`,
+      `The panel shows the last person elected mayor, in 2024 or in a by-election since, and the governor elected in 2026. Changes without an election,
+      such as a resignation or a death, do not appear. Brasília and Fernando de Noronha elect no mayor.`)}</p>`],
     terrain: [T("Terreno", "Terrain"), (title) => {
       const t = data.w.tables;
       const row = (x) => `<tr><td class="nm">${x.color ? `<span class="swatch" style="background:${esc(x.color)}"></span>` : ""}${

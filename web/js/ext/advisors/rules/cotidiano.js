@@ -1,4 +1,4 @@
-// Cotidiano: services at home, the way to work, health, and who lives here.
+// Cotidiano: services at home, the way to work, health, voting, and who lives here.
 import { T, b, share, fixed, esc, rateRule } from "./engine.js";
 
 // Census order and one neutral palette: these are compositions, never rankings.
@@ -60,6 +60,13 @@ export const rules = [
     sentence: (c, v) => T(`${v} dos domicílios ${esc(c.of)} têm conexão à internet`, `${v} of households ${esc(c.of)} have an internet connection`),
     national: (c, v) => T(`No Brasil, ${v} dos domicílios têm conexão à internet`, `In Brazil, ${v} of households have an internet connection`),
     src: ["internet"], year: "2022", basis: "residence", lens: "internet",
+  }),
+  rateRule({
+    id: "turnout", title: ["Comparecimento às urnas", "Voter turnout"], key: "turnout_pct",
+    sentence: (c, v) => T(`${v} dos eleitores ${esc(c.of)} votaram no 2º turno de 2026`, `${v} of registered voters ${esc(c.in)} voted in the 2026 runoff`),
+    national: (c, v) => T(`No Brasil, ${v} dos eleitores votaram no 2º turno de 2026`, `In Brazil, ${v} of registered voters voted in the 2026 runoff`),
+    src: ["tse"], year: "2026", basis: "territory", lens: "turnout", explore: { level: "munis", x: "income_pc", y: "turnout_pct" },
+    caveat: ["O cadastro ainda conta quem se mudou ou morreu e não foi retirado.", "The register still counts people who moved or died and were not removed."],
   }),
   race,
   religion,

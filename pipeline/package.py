@@ -16,13 +16,15 @@ import hashlib
 import shutil
 from pathlib import Path
 
+from .build.votes import PRODUCES
 from .core.paths import DIST, INTERIM, RAW, ROOT, WEB
 
 SKIP_DIRS = {"dev"}
 TYPES = {".html", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".svg", ".ico", ".woff2", ".webmanifest", ".txt"}
 AT_ROOT = {"index.html", "og-image.png", "favicon.ico", "favicon.svg", "robots.txt"}
+VOTES = [n.removesuffix(".json") for n in PRODUCES]  # one file per state
 DATA = ["world", "weights", "munis", "cities", "states", "nation", "lenses", "sources"]  # required
-MORE_DATA = ["munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders"]
+MORE_DATA = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders"]
 PERSONAL = [b"NM_DOCENTE", b"NR_DOCUMENTO_DOCENTE", b"TP_DOCUMENTO_DOCENTE", b"AN_NASCIMENTO_DOCENTE"]
 
 # The only addresses that depend on where the page is: (file, text to find, what it becomes). Everything else is

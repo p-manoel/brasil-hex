@@ -197,6 +197,7 @@ def build() -> None:
             "neighbors": sorted(order.index(a) for a in near[m["abbr"]]),
             "counties": len(idx), "cells": len(cells),
             **economy(b, idx, m["fips"]),
+            "governor": (b.others["tse"] or {"governors": {}})["governors"].get(m["abbr"]),
             "biomes": {biome_keys[k]: round(n / len(cells), 3) for k, n in sorted(biomes.items(), key=lambda x: -x[1]) if k},
             "land": land_shares(world, cells),
             "energy": (energy.get(m["abbr"]) or energy[""]) if energy is not None else None,

@@ -47,6 +47,15 @@ test("a lens waits for the municipal columns, then computes", () => {
 test("change", () => near(run({ kind: "change", col: "population", base: "base" }), [300 / 280 - 1, 0, null, null, null]));
 test("largest: a null skips only that value", () => near(run({ kind: "largest", cols: ["x", "y"] }), [1, 0, null, null, null]));
 test("dominant municipality", () => near(run({ kind: "muni", col: "tier" }), [3, null, 7, null, null]));
+test("dominant municipality, only where people live; strengths follow the same rule", () => {
+  const people = Array.from(data.weights.people), last = data.weights.start.length - 2;
+  for (let k = data.weights.start[last]; k < data.weights.start[last + 1]; k++) people[k] = 0;
+  const d = { ...data, weights: { ...data.weights, people } };
+  const lens = attachValues({ calc: { kind: "muni", col: "tier", peopled: true }, strength: "a" }, d);
+  near(lens.values, [3, null, null, null, null]);
+  near(lens.strengths, [10, 100, null, null, null]);
+  assert.equal(attachValues({ calc: { kind: "muni", col: "tier" } }, d).strengths, null);
+});
 test("world columns", () => {
   near(run({ kind: "cell", path: ["pct.forest", "pct.open"], k: 0.01 }), [0.65, 0.4, null, null, null]); // cover 0: unknown, not 0%
   near(run({ kind: "cell", path: "biome" }), [1, 2, 3, null, null]);

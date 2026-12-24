@@ -147,6 +147,9 @@ export function lensScale(lens) {
   return (v) => (v - d0) / (d1 - d0);
 }
 
+// A category that leads with a small share is painted pale: full colour from 60% of the votes, a quarter of it at 22% or less.
+const FAINT = [236, 233, 226];
+
 // Sets w.rgb (and w.colors, w.packed) for the terrain view (lens = null) or a lens. `band` = [t0, t1] in normalised lens
 // units (0..1 along the ramp): cells whose value falls outside it are dimmed, and w.dim[i] is set.
 export function applyLens(w, lens, band = null) {
@@ -157,7 +160,7 @@ export function applyLens(w, lens, band = null) {
     for (let i = 0; i < n; i++) rgb[i] = w.terrainColors[i];
   } else {
     const stops = lens.ramp.map(parseHex);
-    const t = lensScale(lens);
+    const t = lensScale(lens), strengths = lens.strengths;
     const { owner } = w.raw;
     for (let i = 0; i < n; i++) {
       const base = w.terrainColors[i];
@@ -168,6 +171,7 @@ export function applyLens(w, lens, band = null) {
       const v = lens.values[i];
       const tv = v == null ? null : t(v);
       let c = tv == null ? NO_DATA : rampColor(stops, tv);
+      if (tv != null && strengths) c = mix(FAINT, c, Math.min(1, Math.max(0.25, (strengths[i] - 10) / 50)));
       if (band && (tv == null || tv < band[0] || tv > band[1])) {
         // Out of band: mostly grey, pushed toward a cool slate so it recedes like fog rather than turning muddy.
         c = mix(desaturate(c, 0.92), DIM_RGB, 0.66);

@@ -4,6 +4,7 @@ import { T, tx } from "../i18n.js";
 import { capitalMark } from "./cityPanel.js";
 import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, cityFull, showPanel } from "./infoPanel.js";
 import { safetySection } from "./safety.js";
+import { electionSection, governorLine, mountVotes } from "./election.js";
 import { schoolSection } from "./schools.js";
 
 const REGIONS = { Norte: "North", Nordeste: "Northeast", Sudeste: "Southeast", Sul: "South", "Centro-Oeste": "Central-West" };
@@ -11,7 +12,7 @@ export const regionName = (r) => T(r, REGIONS[r]);
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
- * ctx: {w, nation, munis, states (states.json or null), cities, onClose, onPedia, onCity(city), onMuni(index)}
+ * ctx: {w, nation, munis, states (states.json or null), cities, loadData, onClose, onPedia, onCity(city), onMuni(index)}
  */
 export function openStatePanel(idx, ctx) {
   const { w, nation, munis } = ctx;
@@ -50,6 +51,7 @@ export function openStatePanel(idx, ctx) {
       hasEcon && { title: T("Condições de vida", "Living conditions"), html: amenities(st, n) + gdpRow(st) },
       schoolSection(st.ideb, n, "state"),
       safetySection(st.safety, st.population, n, st.crime),
+      electionSection(st.election, nation, governorLine(st.governor)),
       st.jobs && { title: T("No que as pessoas trabalham", "What people work in"), html: industries(st, nation, 8) },
       { title: T("Maiores cidades", "Biggest cities"), html: cityRows },
     ],
@@ -58,6 +60,7 @@ export function openStatePanel(idx, ctx) {
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
+      mountVotes(panel, abbr, { kind: "state" }, nation, ctx.loadData);
       panel.querySelectorAll("[data-city]").forEach((b) => {
         b.onclick = () => {
           const c = ctx.cities.find((x) => x.id === b.dataset.city);

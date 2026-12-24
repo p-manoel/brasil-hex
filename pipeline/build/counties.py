@@ -14,11 +14,12 @@ import numpy as np
 
 from ..core.store import load_interim_payload, write_web
 from .munibase import AGE_GROUPS, INTERIMS, base
-from .yields import CROPS, GAP_FLAG, HERDS, IDEB_STAGES, INDUSTRIES, SECTORS, YIELDS
+from .yields import CANDIDATES, CROPS, GAP_FLAG, HERDS, IDEB_STAGES, INDUSTRIES, PARTIES, SECTORS, YIELDS, leaders
 
 REQUIRES = list(INTERIMS)
 PRODUCES = ["munis.json", "munis_more.json"]
 
+PARTY_LIST = ", ".join(f"{i} {p}" for i, (p, _) in enumerate(PARTIES))
 TIER_INDEX = {"1": 0, "2": 1, "3": 2, "4": 3, "5": 4}  # REGIC class -> category of the `tier` lens
 
 # Installed in January 2025. The 2022 census and the 2023 GDP count it inside its parents; newer sources list it apart, and
@@ -26,9 +27,9 @@ TIER_INDEX = {"1": 0, "2": 1, "3": 2, "4": 3, "5": 4}  # REGIC class -> category
 EXTRA = [{
     "geoid": "5101837", "name": "Boa Esperança do Norte", "state": "MT", "parents": ["5106240", "5107925"],
     "note": "Município instalado em 2025 com terras de Nova Ubiratã e Sorriso. O Censo 2022 e o PIB de 2023 ainda o contam nesses dois municípios. O Bolsa Família (2026), "
-    "o Ideb, as lavouras e os rebanhos (2025) já são publicados em separado e não entram nos números deles.",
+    "o Ideb, as lavouras e os rebanhos (2025) e a eleição de 2026 já são publicados em separado e não entram nos números deles.",
     "note_en": "Municipality installed in 2025 with land from Nova Ubiratã and Sorriso. The 2022 census and the 2023 GDP still count it in those two. Bolsa Família (2026), "
-    "the Ideb, crops and herds (2025) are already published separately and are not in their figures.",
+    "the Ideb, crops and herds (2025) and the 2026 election are already published separately and are not in their figures.",
 }]
 
 
@@ -40,7 +41,10 @@ def extra(b) -> list[dict]:
         crops, herds = t["pam_soy_etc"]["muni"][code], t["ppm"]["muni"][code]
         families = (b.others["bolsa"] or {"muni": {}})["muni"].get(code, {})
         schools = (b.others["ideb"] or {"muni": {}})["muni"].get(code, {})
+        votes = (b.others["tse"] or {"muni": {}})["muni"].get(code, {})
         out.append({**e, "values": {
+            "voters": votes.get("voters"), "turnout": votes.get("turnout"), **{f"pres_{x['number']}": votes.get(x["number"]) for x in CANDIDATES},
+            **dict.fromkeys(("fed_lead", "fed_share", "gov_lead", "gov_share")), **leaders(b.others["tse_votes"]).get(code, {}),
             **{f"ideb_{k}": schools.get(k) for k in IDEB_STAGES},
             "bolsa_familias": families.get("families"),
             **{f"crop_{k}": crops[f"214|{c}"] for k, c in CROPS.items()}, "crop_value": t["pam_total"]["muni"][code]["215|-"] * 1000,
@@ -118,6 +122,12 @@ def main_fields() -> list[dict]:
            "Deaths from external causes where it was not established whether they were an accident, suicide or assault, by the municipality where the person lived, 2023 to 2025 added up."),
         *(_f(f"ideb_{k}", (f"Ideb, {pt}", f"Ideb, {en}"), ("nota de 0 a 10", "score from 0 to 10"), 2025, t, "mean", "ideb", "Nota das escolas públicas do município. Vazio quando o INEP não publicou.", "Score of the municipality's public schools. Empty where INEP published none.", "float")
           for k, pt, en in zip(IDEB_STAGES, ("anos iniciais (1º ao 5º)", "anos finais (6º ao 9º)", "ensino médio"), ("years 1 to 5", "years 6 to 9", "secondary school"))),
+        _f("voters", ("Eleitores aptos", "Registered voters"), ("eleitores", "voters"), 2026, t, "sum", "tse", "Pessoas aptas a votar no 2º turno de 2026, no município onde votam.", "People entitled to vote in the 2026 runoff, in the municipality where they vote."),
+        _f("turnout", ("Comparecimento", "Turnout"), ("votantes", "people who voted"), 2026, t, "sum", "tse", "Pessoas que votaram no 2º turno para presidente em 2026. Inclui votos brancos e nulos.", "People who voted in the 2026 presidential runoff, blank and spoiled ballots included."),
+        *(_f(f"pres_{x['number']}", (f"Votos em {x['name']} ({x['party']})", f"Votes for {x['name']} ({x['party']})"), ("votos", "votes"), 2026, t, "sum", "tse", "Votos válidos no 2º turno para presidente em 2026.", "Valid votes in the 2026 presidential runoff.") for x in CANDIDATES),
+        *(_f(f"{k}_{c}", (f"{pt}: {cp}", f"{en}: {ce}"), "%" if c == "share" else "", 2026, t, "none", "tse_votes", dp, de) for k, pt, en in (("fed", "Deputado federal", "Federal deputy"), ("gov", "Governador", "Governor"))
+          for c, cp, ce, dp, de in (("lead", "partido mais votado", "leading party", f"Posição na lista de categorias das lentes de partidos: {PARTY_LIST}.", f"Position in the categories of the party lenses: {PARTY_LIST}."),
+                                    ("share", "parcela do mais votado", "leader's share", "Votos válidos do partido (deputado) ou do candidato (governador, no turno decisivo) mais votado no município.", "Valid votes of the municipality's leading party (deputy) or candidate (governor, in the deciding round)."))),
         *(_f(f"race_{k}", (pt, en), PEOPLE, 2022, r, "sum", "sidra", "Cor ou raça declarada ao Censo 2022.", "Colour or race declared to the 2022 census.") for k, pt, en in race),
         *(_f(f"rel_{k}", (pt, en), PEOPLE, 2022, r, "sum", "sidra", "Religião declarada ao Censo 2022, pessoas de 10 anos ou mais.", "Religion declared to the 2022 census, people aged 10 and over.") for k, pt, en in faith),
         _f("rel_total", ("Pessoas de 10 anos ou mais", "People aged 10 and over"), PEOPLE, 2022, r, "sum", "sidra", "Base da pergunta sobre religião. Inclui quem não declarou.", "Base of the religion question. It includes people who did not answer."),

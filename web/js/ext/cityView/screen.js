@@ -1,5 +1,5 @@
 // The city screen: a docked dashboard (a bottom sheet on phones) with the header, Moradores (figure rows and member
-// municipalities), Distritos, Economia, Segurança, Emprego (residents' jobs and formal jobs, apart), Recursos and Comparar.
+// municipalities), Distritos, Economia, Escolas, Segurança, Eleições, Emprego (residents' jobs and formal jobs, apart), Recursos and Comparar.
 // Plain HTML strings; render(el, model, handlers) fills `el`. citizens.json, districts.json and munis.json load on
 // demand (h.loadData) and fill their sections when they arrive.
 import { T, tx } from "../../i18n.js";
@@ -9,6 +9,7 @@ import { css } from "../../color.js";
 import { isCapital } from "../../world.js";
 import { cityFull } from "../../ui/infoPanel.js";
 import { safetySection } from "../../ui/safety.js";
+import { electionSection, mountVotes } from "../../ui/election.js";
 import { schoolSection } from "../../ui/schools.js";
 import { rankCount, resourceValue, jobSections, memberRows, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
@@ -21,6 +22,7 @@ const TABS = [
   ["economy", T("Economia", "Economy"), "y-gold"],
   ["schools", T("Escolas", "Schools"), "l-ideb"],
   ["safety", T("Segurança", "Safety"), "l-violent_deaths"],
+  ["election", T("Eleições", "Votes"), "g-politics"],
   ["jobs", T("Emprego", "Jobs"), "y-production"],
   ["resources", T("Recursos", "Resources"), "resources"],
   ["compare", T("Comparar", "Compare"), "layers"],
@@ -233,6 +235,13 @@ export function safety(m) {
       "Ministry of Justice, Sinesp VDE (violent deaths and attempts, where they happened); Ministry of Health, SIM (undetermined intent, where the person lived)."))}`);
 }
 
+// --- elections -----------------------------------------------------------------------------------------------------
+export function election(m) {
+  const c = m.city, s = electionSection(c.election, m.nation);
+  return section("election", T("Eleições", "Elections"), "g-politics", !s ? `<p class="muted cv-note">${noData()}</p>` : `${s.html}
+    ${source(T("TSE, eleições de 2024 e 2026.", "TSE, 2024 and 2026 elections."))}`);
+}
+
 // --- jobs: residence and workplace, side by side but never added -------------------------------------------------------
 function jobList(rows) {
   if (!rows.length) return `<p class="muted cv-note">${noData()}</p>`;
@@ -384,7 +393,7 @@ export function render(el, m, h) {
   el.classList.add("cv-dock");
   el.style.setProperty("--sc", css(m.stateRGB));
   el.innerHTML = header(m) + citizens(m) + section("districts", T("Distritos", "Districts"), "d-civic", `<div data-districts>${districtsHtml(m, undefined)}</div>`)
-    + economy(m) + schools(m) + safety(m) + jobs(m) + resources(m) + compare(m) + footer();
+    + economy(m) + schools(m) + safety(m) + election(m) + jobs(m) + resources(m) + compare(m) + footer();
   el.scrollTop = 0;
 
   el.querySelector("[data-close]").onclick = () => h.onClose();
@@ -459,6 +468,7 @@ export function render(el, m, h) {
     };
     load(false);
   };
+  mountVotes(el.querySelector('[data-sec="election"]'), m.city.states[0], { kind: "city", id: m.city.id, name: m.city.name }, m.nation, h.loadData);
   lazy("[data-citizens]", "citizens", (d) => citizensHtml(m, d), (host, d) => mountCitizens(host, m, d));
   const typeSlot = el.querySelector("[data-ctype]");
   lazy("[data-districts]", "districts", (d) => districtsHtml(m, d), (_, d) => {

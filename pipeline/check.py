@@ -20,11 +20,13 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from .build.votes import DEPUTIES, PRODUCES, RACES
 from .core import brgrid
 from .core.paths import ROOT, WEB_DATA
 
 REQUIRED = ["world", "weights", "munis", "cities", "states", "nation", "lenses", "sources"]
-OPTIONAL = ["munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders"]
+VOTES = [n.removesuffix(".json") for n in PRODUCES]  # one file per state
+OPTIONAL = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders"]
 ICONS_DOC = ROOT / "docs" / "ICONS.md"
 
 N_MUNIS, N_STATES, N_CITIES, SHARE = 5570, 27, 467, 65535
@@ -41,18 +43,18 @@ INDUSTRY_KEYS = ("agriculture mining manufacturing electricity water constructio
 SECTOR_KEYS = ["agro", "industry", "services", "public"]
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth", *YIELD_KEYS]
 ECON_KEYS = ("population pop2010 growth growth_years yields workers jobs formal_jobs formal_total income_pc unemployment "
-             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety ideb").split()
+             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety ideb election").split()
 RATES = ["unemployment", "informality", "tenure_rented", "degree_pct", "sewage_pct", "internet_pct"]
 TIERS = ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"]
 MUNI_KEYS = ("cell state cbsa region tier population area_km2 pop2010 median_age income_pc gdp gdp_pc gap gap_reason workers "
              "uninsured_workers bolsa_familias households adults25 degree pop15 literate internet sewage commuters commute_long "
-             "beds violent_deaths attempted_killings undetermined_deaths ideb_early ideb_late ideb_high race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
+             "beds violent_deaths attempted_killings undetermined_deaths ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
              "rel_other rel_none rel_total y_food y_production y_gold y_science y_culture y_faith").split()
 TEXT_COLS = {"cbsa", "region", "gap_reason", "tier"}  # may hold strings (unless a lens reads them)
 PARTS = [("degree", "adults25"), ("literate", "pop15"), ("sewage", "households"), ("uninsured_workers", "workers"),
-         ("commute_long", "commuters")]
+         ("commute_long", "commuters"), ("turnout", "voters")]
 LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia degree literacy ideb internet sewage commute "
-            "beds violent_deaths undetermined_deaths religion biome natural farmland loss fires").split()
+            "beds violent_deaths undetermined_deaths president turnout governor deputies religion biome natural farmland loss fires").split()
 LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "category"}
 CALC_KINDS = {"ratio", "mean", "density", "change", "largest", "muni", "cell"}
 PCT_KEYS = ["forest", "open", "pasture", "crop", "mosaic", "wetland", "developed", "bare", "plantation", "loss"]
@@ -75,6 +77,7 @@ COLOR = re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$")
 
 # gzip budgets in KB (targets set before the build, docs/history; world, weights and munis are knowingly above them)
 BUDGETS = {"world": 320, "weights": 230, "munis": 330, "cities": 200, "munis_more": 750}
+VOTES_BUDGET = 300
 GROUP_BUDGETS = {("states", "nation", "lenses"): 40, ("infrastructure", "resources", "wonders", "districts", "sources"): 450}
 LENS_NULL_WARN = 0.05
 
@@ -389,6 +392,11 @@ def _econ(bag: Bag, o, who) -> bool:
     i = o["ideb"]
     if not (isinstance(i, dict) and set(i) == {"year", "early", "late", "high"} and all(i[k] is None or is_num(i[k]) and 0 <= i[k] <= 10 for k in ("early", "late", "high"))):
         bag.add("ideb must be {year, early, late, high}, scores 0..10 or null", who)
+    e = o["election"]
+    if not (isinstance(e, dict) and set(e) == {"year", "voters", "turnout", "votes"} and set(e["votes"]) == {"13", "22"}):
+        bag.add("election must be {year, voters, turnout, votes{13, 22}}", who)
+    elif e["turnout"] is not None and not sum(e["votes"].values()) <= e["turnout"] <= e["voters"]:
+        bag.add("election: votes <= turnout <= voters", who)
     g = o["gap"]
     if not (isinstance(g, dict) and is_num(g.get("ratio")) and isinstance(g.get("flag"), bool)
             and g.get("reason") in (("farm", "industry", "offices") if g.get("flag") else (None,))
@@ -447,6 +455,7 @@ def check_states(r: Report, ctx: Ctx, doc) -> None:
         who = s.get("abbr")
         if not (bag.need(s, keys, "state", who) and _econ(bag, s, who)):
             continue
+        _elected(bag, s.get("governor"), f"{who} governor")
         if ctx.abbrs and who != ctx.abbrs[i]:
             bag.add("abbr differs from world.json", who)
         if not (isinstance(s["capital"], str) and s["capital"][:2] == s["fips"] and (not ctx.codes or s["capital"] in ctx.codes)):
@@ -586,7 +595,7 @@ def check_lenses(r: Report, ctx: Ctx, doc) -> None:
             else:
                 bag.add("calc: unknown world.json column", f"{who}: {paths}")
         elif eager is not None:
-            missing = [k for k in _calc_columns(calc) if k not in eager]
+            missing = [k for k in [*_calc_columns(calc), *([lens["strength"]] if "strength" in lens else [])] if k not in eager]
             if missing:
                 bag.add("calc: column not in munis.json", f"{who}: {', '.join(missing)}")
             elif any(isinstance(v, str) for k in _calc_columns(calc) for v in eager[k]):
@@ -809,6 +818,54 @@ def check_resources(r: Report, ctx: Ctx, doc) -> None:
     bag.report(r, "resources.json", f"{len(types)} types, {len(doc['items'])} items")
 
 
+def _elected(bag: Bag, o, who) -> None:
+    """A governor: {name, party}. Null = not in TSE's file."""
+    if o is not None and not (isinstance(o, dict) and set(o) == {"name", "party"} and all(isinstance(v, str) and v for v in o.values())):
+        bag.add("must be {name, party} or null", who)
+
+
+def _race(bag: Bag, race, people: int, who) -> None:
+    """[valid votes, [[person, votes], ...]], most votes first; the people listed never exceed the total."""
+    valid, rows = race
+    votes = [v for _, v in rows]
+    if votes != sorted(votes, reverse=True) or not all(isinstance(v, int) and v > 0 for v in votes) or sum(votes) > valid:
+        bag.add("race: votes out of order or above the total", who)
+    if not all(isinstance(i, int) and 0 <= i < people for i, _ in rows):
+        bag.add("race: unknown person", who)
+
+
+def check_votes(r: Report, ctx: Ctx, doc, name: str) -> None:
+    bag = Bag()
+    if not bag.need(doc, ["version", "vintage", "vintage_en", "uf", "state", "cities", "munis", "people"], "top level"):
+        return bag.report(r, name, "")
+    people, state = doc["people"], doc["state"]
+    if name != f"votes-{doc['uf'].lower()}.json":
+        bag.add("uf does not match the file name", doc["uf"])
+    if not all(len(p) == 3 and p[0] and p[1] and p[2] in (0, 1) for p in people):
+        bag.add("people must be [name, party, elected 0/1]")
+    for who, x in [("state", state), *doc["cities"].items(), *doc["munis"].items()]:
+        for k in RACES:
+            if k in x:
+                _race(bag, x[k], len(people), f"{who} {k}")
+        for k in DEPUTIES:
+            if f"{k}_parties" in x and sum(p[1] for p in x[f"{k}_parties"]) > x[k][0]:
+                bag.add("party votes above the total", f"{who} {k}")
+    for code, x in doc["munis"].items():
+        if ctx.codes and code not in ctx.codes and code != NOT_A_MUNI:
+            bag.add("unknown municipality", code)
+        if "mayor" in x and sum(v[3] for v in x["mayor"]["votes"]) != 1:
+            bag.add("mayor: exactly one elected", code)
+    if ctx.city_ids is not None and not set(doc["cities"]) <= set(ctx.city_ids):
+        bag.add("unknown city")
+    for k in ("gov1", "sen"):  # a state's total is the sum of its municipalities
+        if state[k][0] != sum(x[k][0] for x in doc["munis"].values()):
+            bag.add("state total differs from its municipalities", k)
+    for k in DEPUTIES:
+        if len(state[k][1]) != sum(p[2] for p in state[f"{k}_parties"]) or state[k][0] != sum(x[k][0] for x in doc["munis"].values()):
+            bag.add("deputies: seats or votes do not add up", k)
+    bag.report(r, name, f"{len(doc['munis'])} municipalities, {len(state['fed'][1])} federal and {len(state['loc'][1])} state deputies")
+
+
 def check_wonders(r: Report, ctx: Ctx, doc) -> None:
     bag = Bag()
     if not bag.need(doc, ["version", "vintage", "sources", "wonders"], "top level"):
@@ -910,6 +967,8 @@ def check_text(r: Report, ctx: Ctx, raw: dict) -> None:
             missing_english(doc, "", out)
             if out:
                 r.fail(f"{name}.json: text without an English sibling: {', '.join(f'{k} ×{n}' for k, n in out.most_common(8))}")
+        if name in VOTES:  # names of people and parties, not the product's text: a councillor is called Eureka
+            continue
         words = Counter(m.group(0) for m in FORBIDDEN.finditer(raw.get(name, "")))
         if words:
             r.fail(f"{name}.json: forbidden words {dict(words)}")
@@ -1022,6 +1081,9 @@ def check_budgets(r: Report, web_dir: Path) -> None:
         total = sum(sizes[n] for n in names)
         if total:
             (r.ok if total <= budget else r.warn)(f"{' + '.join(names)}: {total:.0f} kB gzip together (budget {budget})")
+    if any(sizes[n] for n in VOTES):
+        big = max(VOTES, key=sizes.get)
+        (r.ok if sizes[big] <= VOTES_BUDGET else r.warn)(f"votes-<uf>.json: {big}.json is the largest, {sizes[big]:.0f} kB gzip (budget {VOTES_BUDGET} each, one is loaded at a time)")
     free = [n for n in ("citizens", "protected") if sizes[n]]
     if free:
         r.note("no stated budget: " + ", ".join(f"{n}.json {sizes[n]:.0f} kB gzip" for n in free))
@@ -1137,7 +1199,9 @@ def run(web_dir: Path = WEB_DATA, quiet: bool = False, builder_checks_=None) -> 
         for name, doc in docs.items():
             if doc is None:
                 continue
-            if name in ("munis", "munis_more"):
+            if name in VOTES:
+                _guard(r, f"{name}.json", check_votes, ctx, doc, f"{name}.json")
+            elif name in ("munis", "munis_more"):
                 _guard(r, f"{name}.json", check_munis, ctx, doc, f"{name}.json")
             else:
                 _guard(r, f"{name}.json", CHECKS[name], ctx, doc)

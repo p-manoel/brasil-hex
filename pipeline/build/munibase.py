@@ -17,11 +17,11 @@ import numpy as np
 
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim
-from .yields import ATTEMPTS, CROPS, FORMAL_CODES, GAP_FLAG, HERDS, IDEB_STAGES, JOB_CODES, SECTORS, VIOLENT_DEATHS
+from .yields import ATTEMPTS, CANDIDATES, CROPS, FORMAL_CODES, GAP_FLAG, HERDS, IDEB_STAGES, JOB_CODES, SECTORS, VIOLENT_DEATHS, leaders
 
 # Interims read here. The optional ones may be missing: their columns are then all null and a NOTE is printed.
-INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "regic", "capes", "inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb"]
-OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb"}
+INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "regic", "capes", "inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes"]
+OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes"}
 
 CITY_TIERS = {"1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"}
 CITY_MIN_POP = 100_000
@@ -230,6 +230,13 @@ class Base:
         c["undetermined_deaths"] = take("sim", "undetermined", 0.0)
         for k in IDEB_STAGES:  # no published score is unknown
             c[f"ideb_{k}"] = take("ideb", k, math.nan)
+        c["voters"], c["turnout"] = take("tse", "voters", math.nan), take("tse", "turnout", math.nan)
+        for x in CANDIDATES:
+            c[f"pres_{x['number']}"] = take("tse", x["number"], math.nan)
+        self.others["tse_votes"] = optional("tse_votes")
+        lead = leaders(self.others["tse_votes"])
+        for k in ("fed_lead", "fed_share", "gov_lead", "gov_share"):
+            c[k] = np.array([lead.get(g, {}).get(k, math.nan) for g in self.codes], float)
 
     # ------------------------------------------------------------------ cities
 

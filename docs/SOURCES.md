@@ -44,6 +44,8 @@ Isto não é parecer jurídico.
 | `sidra_br` | [Cadastro Central de Empresas 2024, Brasil (SIDRA 9528)](https://sidra.ibge.gov.br/tabela/9528) | IBGE | CEMPRE 2024 | Dados abertos do IBGE (citar a fonte) | não conferida | Fonte: IBGE |
 | `sim` | [Sistema de Informações sobre Mortalidade (SIM): causas externas](https://datasus.saude.gov.br/informacoes-de-saude-tabnet/) | Ministério da Saúde / DataSUS | SIM 2023-2025 | Dados abertos do governo federal | não conferida | Fonte: Ministério da Saúde, SIM |
 | `sinesp` | [Ocorrências criminais registradas pelas polícias (Sinesp VDE)](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica) | Ministério da Justiça e Segurança Pública | VDE 2023-2025 | Dados abertos do governo federal | não conferida | Fonte: MJSP, Sinesp VDE |
+| `tse` | [Resultado da eleição de 2026](https://dadosabertos.tse.jus.br/) | Tribunal Superior Eleitoral (TSE) | Eleições 2026 | Dados abertos do TSE (citar a fonte) | não conferida | Fonte: TSE |
+| `tse_votes` | [Votos por candidato e partido, eleições de 2024 e 2026](https://dadosabertos.tse.jus.br/) | Tribunal Superior Eleitoral (TSE) | Eleições 2024 e 2026 | Dados abertos do TSE (citar a fonte) | não conferida | Fonte: TSE |
 
 ## ODbL: usinas da ANEEL (SIGA)
 

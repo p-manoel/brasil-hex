@@ -269,6 +269,22 @@ button.chip:hover { background: rgba(201,164,92,.2); }
 .lq { font-size: 10px; padding: 0 4px; border-radius: 3px; margin-left: 4px; }
 .lq.hi { background: rgba(127,191,63,.25); color: #b9e486; }
 .lq.lo { background: rgba(255,255,255,.06); color: var(--ink-dim); }
+details.votes { border-bottom: 1px dashed rgba(201,164,92,.15); font-size: 13px; }
+details.votes > summary { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 0; cursor: pointer; list-style: none; }
+details.votes > summary::-webkit-details-marker { display: none; }
+details.votes > summary > span:first-child::before { content: "›"; display: inline-block; width: 12px; color: var(--gold); transition: transform .15s; }
+details.votes[open] > summary > span:first-child::before { transform: rotate(90deg); }
+details.votes > summary > span:first-child { flex: none; max-width: 50%; }
+details.votes[open] { padding-bottom: 8px; }
+.vr-lead { text-align: right; min-width: 0; }
+.vr { position: relative; display: flex; justify-content: space-between; gap: 8px; padding: 3px 0 5px 12px; font-size: 12.5px; }
+.vr > i { position: absolute; left: 12px; bottom: 1px; height: 2px; max-width: calc(100% - 12px); border-radius: 1px; background: var(--gold); opacity: .55; }
+.vr-v { flex: none; font-variant-numeric: tabular-nums; }
+.vr .cmp, .vr-lead .cmp { font-size: 11px; color: var(--ink-dim); }
+.vr .won { font-size: 11px; color: var(--gold-bright); }
+.stat-note.vr-sub { margin: 6px 0 2px 12px; }
+.vote-bar { display: flex; gap: 2px; height: 8px; margin: 4px 0; border-radius: 3px; overflow: hidden; }
+.vote-row .stat-row .sl > :first-child { display: inline-block; flex: none; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--c); color: transparent; overflow: hidden; }
 .stat-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed rgba(201,164,92,.15); }
 .stat-row .sl { display: inline-flex; align-items: center; gap: 6px; }
 .stat-row .sl svg, .stat-row .sl .emoji { color: var(--ink-dim); width: 14px; }

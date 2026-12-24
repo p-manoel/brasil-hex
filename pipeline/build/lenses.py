@@ -20,6 +20,7 @@ import numpy as np
 from ..core.paths import WEB_DATA
 from ..core.store import write_web
 from .munibase import base
+from .yields import PARTIES
 
 REQUIRES = ["_world", "world.json", "weights.json", "munis.json"]
 PRODUCES = ["lenses.json"]
@@ -32,6 +33,7 @@ GROUPS = [
     {"id": "prosperity", "name": "Prosperidade", "name_en": "Prosperity"},
     {"id": "knowledge", "name": "Conhecimento", "name_en": "Knowledge"},
     {"id": "life", "name": "Cotidiano", "name_en": "Daily life"},
+    {"id": "politics", "name": "Eleições", "name_en": "Elections"},
     {"id": "faith", "name": "Religião", "name_en": "Religion"},
     {"id": "land", "name": "Território", "name_en": "Land"},
 ]
@@ -105,7 +107,8 @@ def hex_values(lens: dict, world: dict, weights: dict, munis: dict) -> list:
         return _spread(world, weights, np.where(sums.max(0) > 0, sums.argmax(0).astype(float), math.nan))  # ties: the first
     if kind == "muni":
         v = munis["cols"][calc["col"]]
-        return [v[m] if o >= 0 and m >= 0 else None for o, m in zip(world["owner"], world["county"])]
+        lived = _spread(world, weights, _sums(weights, np.ones(len(v)), np.ones(len(v), bool))) if calc.get("peopled") else world["owner"]
+        return [v[m] if o >= 0 and m >= 0 and (p or not calc.get("peopled")) else None for o, m, p in zip(world["owner"], world["county"], lived)]
     if kind == "cell":
         cols, k = [_world_column(world, p) for p in _list(calc["path"])], calc.get("k", 1)
         return [sum(r) * k if o >= 0 and None not in r else None for o, *r in zip(world["owner"], *cols)]
@@ -140,7 +143,7 @@ def centred_domain(domain: list[float], center: float, log: bool) -> list[float]
         r = nice(max(hi / center, center / lo), True)
         return [round(center / r, 4), round(center * r, 4)]
     r = nice(max(hi - center, center - lo), True)
-    return [center - r, center + r]
+    return [round(center - r, 10), round(center + r, 10)]
 
 
 # ------------------------------------------------------------------------------------------------ definitions
@@ -178,6 +181,8 @@ TIERS = [
     ("zone", None, "Centro de zona", "Zone centre", "#8f4f94"),
     ("local", None, "Centro local", "Local centre", "#383a66"),
 ]
+
+PARTY_CATS = [(p.lower(), None, p if p != "OUTROS" else "Outros partidos", p if p != "OUTROS" else "Other parties", color) for p, color in PARTIES]
 
 
 def _cats(rows):
@@ -287,6 +292,32 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
                "Deaths from external causes where it was not established whether they were an accident, suicide or assault, by the municipality where the person lived, yearly average of 2023 to 2025."),
               ("Uma taxa alta indica investigação ou registro incompletos. Parte dessas mortes pode ser homicídio: nesses lugares, leia a lente de mortes violentas com cautela.",
                "A high rate points to incomplete investigation or recording. Some of these deaths may be homicides: in such places, read the violent deaths lens with care.")),
+        _lens("president", "politics", ("Presidente, 2º turno", "President, runoff"), "🗳️", _ratio("pres_13", ["pres_13", "pres_22"]), "pct",
+              ("dos votos válidos em Lula; o restante em Flávio Bolsonaro", "of valid votes for Lula; the rest for Flávio Bolsonaro"), DIVERGING, "neutral", "tse", 2026,
+              ("Votos válidos no 2º turno para presidente em 2026. Laranja: mais votos para Lula (PT). Azul: mais votos para Flávio Bolsonaro (PL). Quanto mais forte a cor, maior a diferença.",
+               "Valid votes in the 2026 presidential runoff. Orange: more votes for Lula (PT). Blue: more votes for Flávio Bolsonaro (PL). The stronger the colour, the wider the margin."),
+              ("A cor mostra a proporção, não a quantidade de votos: hexágonos grandes e vazios pesam pouco no resultado.",
+               "The colour shows the proportion, not the number of votes: large, empty hexes weigh little in the result."), center=0.5),
+        _lens("turnout", "politics", ("Comparecimento às urnas", "Voter turnout"), "✅", _ratio("turnout", "voters"), "pct",
+              ("dos eleitores aptos", "of registered voters"), PURPLE, "neutral", "tse", 2026,
+              ("Eleitores que votaram no 2º turno para presidente em 2026, incluindo votos brancos e nulos.",
+               "Registered voters who voted in the 2026 presidential runoff, blank and spoiled ballots included."),
+              ("O cadastro ainda conta quem se mudou ou morreu e não foi retirado, o que reduz a taxa em alguns lugares.",
+               "The register still counts people who moved or died and were not removed, which lowers the rate in some places.")),
+        _lens("governor", "politics", ("Governador", "Governor"), "🏛️", {"kind": "muni", "col": "gov_lead", "peopled": True}, "category",
+              ("partido do candidato mais votado", "party of the leading candidate"), None, "neutral", "tse_votes", 2026,
+              ("Partido do candidato a governador mais votado no município principal do hexágono, no turno que decidiu a eleição de 2026 em cada estado. Quanto mais forte a cor, maior a parcela dos votos válidos.",
+               "Party of the most voted candidate for governor in the hex's main municipality, in the round that decided the 2026 election in each state. The stronger the colour, the larger the share of valid votes."),
+              ("Mostra quem ganhou em cada lugar, não quem foi eleito no estado. As cores só separam os partidos: não são as oficiais.",
+               "It shows who led in each place, not who won the state. The colours only tell the parties apart: they are not official."),
+              categories=_cats(PARTY_CATS), strength="gov_share"),
+        _lens("deputies", "politics", ("Deputado federal", "Federal deputy"), "🏛️", {"kind": "muni", "col": "fed_lead", "peopled": True}, "category",
+              ("partido mais votado", "leading party"), None, "neutral", "tse_votes", 2026,
+              ("Partido com mais votos para deputado federal em 2026 no município principal do hexágono, somando candidatos e legenda. Quanto mais forte a cor, maior a parcela dos votos válidos.",
+               "Party with the most votes for federal deputy in 2026 in the hex's main municipality, candidates and party votes added up. The stronger the colour, the larger the share of valid votes."),
+              ("Com 28 partidos na disputa, o primeiro costuma ter pouco mais de um terço dos votos: liderar aqui raramente é ter maioria. As cores só separam os partidos: não são as oficiais.",
+               "With 28 parties running, the first usually has little more than a third of the votes: leading here is rarely a majority. The colours only tell the parties apart: they are not official."),
+              categories=_cats(PARTY_CATS), strength="fed_share"),
         _lens("religion", "faith", ("Religião", "Religion"), "🕯️", {"kind": "largest", "cols": [r[1] for r in RELIGIONS]}, "category",
               ("grupo mais numeroso", "largest group"), None, "neutral", "sidra", 2022,
               ("Grupo religioso mais numeroso entre os moradores de 10 anos ou mais, segundo a declaração feita ao Censo 2022.",

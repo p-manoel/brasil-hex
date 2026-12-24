@@ -4,6 +4,7 @@ import { isCapital } from "../world.js";
 import { T, tx } from "../i18n.js";
 import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, cityFull, showPanel, hidePanel } from "./infoPanel.js";
 import { safetySection } from "./safety.js";
+import { electionSection, mountVotes } from "./election.js";
 import { schoolSection } from "./schools.js";
 
 /** "Capital do país" / "Capital de estado" / "", for a city. */
@@ -11,7 +12,7 @@ export const capitalNote = (city) => (isCapital(city) ? T("Capital do país", "N
 export const capitalMark = (city) => (isCapital(city) ? "★ " : city.state_capital ? "☆ " : "");
 
 /**
- * ctx: {w, nation, munis, onClose, onPedia, onState(stateIndex), onMuni(index)}
+ * ctx: {w, nation, munis, loadData, onClose, onPedia, onState(stateIndex), onMuni(index)}
  */
 export function openCityPanel(city, ctx) {
   const { w, nation, munis } = ctx;
@@ -50,6 +51,7 @@ export function openCityPanel(city, ctx) {
       { title: T("Condições de vida", "Living conditions"), html: amenities(city, n) + gdpRow(city) },
       schoolSection(city.ideb, n, city.counties?.length > 1 ? "city" : "muni"),
       safetySection(city.safety, city.population, n),
+      electionSection(city.election, nation),
       { title: T("No que as pessoas trabalham", "What people work in"), html: industries(city, nation) },
       list && { title: T(`Municípios · ${members.length}`, `Municipalities · ${members.length}`), html: list },
     ],
@@ -58,6 +60,7 @@ export function openCityPanel(city, ctx) {
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
+      mountVotes(panel, city.states[0], { kind: "city", id: city.id, name: city.name }, nation, ctx.loadData);
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
       const wireMunis = () => panel.querySelectorAll("[data-muni]").forEach((b) => (b.onclick = () => ctx.onMuni?.(+b.dataset.muni)));
       wireMunis();

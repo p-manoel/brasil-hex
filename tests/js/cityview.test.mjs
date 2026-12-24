@@ -1,11 +1,13 @@
 // City View: the HTML builders, on a small city with suppressed data. null must read "sem dados", never 0.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { citizensHtml, largestRemainder, oneIn, shareOf } from "../../web/js/ext/cityView/citizens.js";
 import { deepLink } from "../../web/js/ext/cityView/deepLink.js";
 import { badgeOf, cityDistricts, districtsHtml, mapDistricts } from "../../web/js/ext/cityView/districts.js";
 import { jobSections, memberRows, placeDistricts } from "../../web/js/ext/cityView/model.js";
-import { compareTable, gapNote, membersTable, safety, schools } from "../../web/js/ext/cityView/screen.js";
+import { hasMayor, mayorLine, placeOf, votesHtml } from "../../web/js/ui/election.js";
+import { compareTable, election, gapNote, membersTable, safety, schools } from "../../web/js/ext/cityView/screen.js";
 import { cityFull } from "../../web/js/ui/infoPanel.js";
 import { tierWords, val } from "../../web/js/ext/cityView/text.js";
 
@@ -126,6 +128,56 @@ test("schools: compared with Brazil, unknown is not zero, a mean of several muni
   assert.match(of({ early: null, late: null, high: null }, ["1"]), /sem dados/);
   assert.match(of(undefined, ["1"]), /sem dados/);
   noZero(html);
+});
+
+test("elections: shares of valid votes, blank votes apart", () => {
+  const e = (voters, turnout, a, b) => ({ year: 2026, voters, turnout, votes: { 13: a, 22: b } });
+  const n = { nation: { election: e(1000, 800, 390, 360) }, candidates: [{ number: "13", name: "Lula", party: "PT", color: "#ef8a62" }, { number: "22", name: "Flávio Bolsonaro", party: "PL", color: "#67a9cf" }] };
+  const of = (x) => election({ city: { ...city, counties: ["1"], election: e(100, 80, 30, 45), ...x }, nation: n });
+  const html = of({});
+  assert.ok(html.indexOf("Flávio Bolsonaro (PL)") < html.indexOf("Lula (PT)")); // most votes first
+  assert.match(html, /<b>60,0%<\/b><span class="cmp ">▲ Brasil 48,0%/);
+  assert.match(html, /<b>80,0%<\/b><span class="cmp ">≈ Brasil 80,0%/); // turnout
+  assert.match(html, /<b>6,3%<\/b>/); // 5 of 80 blank or spoiled
+  assert.match(of({ election: undefined }), /sem dados/);
+});
+
+test("a city and its main municipality share a code but not their votes", () => {
+  const file = { state: "s", cities: { 1: "whole city" }, munis: { 1: "main municipality", 2: "alone" } };
+  assert.deepEqual(placeOf(file, { kind: "muni", id: "1" }), { kind: "muni", p: "main municipality" });
+  assert.deepEqual(placeOf(file, { kind: "city", id: "1" }), { kind: "city", p: "whole city" });
+  assert.deepEqual(placeOf(file, { kind: "city", id: "2" }), { kind: "muni", p: "alone" }); // a city of one municipality
+  assert.equal(placeOf(file, { kind: "state" }).p, "s");
+});
+
+test("every formatter a panel module uses is imported", () => {
+  for (const f of ["ui/tooltip.js", "ui/pedia.js", "ui/election.js"]) {
+    const s = readFileSync(new URL(`../../web/js/${f}`, import.meta.url), "utf8"), from = s.match(/import \{([^}]*)\} from "\.\.\/format\.js"/)[1];
+    for (const k of ["pct", "int", "esc", "fixed", "compact"]) if (new RegExp(`[^.\\w]${k}\\(`).test(s)) assert.match(from, new RegExp(`\\b${k}\\b`), `${f}: ${k}`);
+  }
+});
+
+test("elections: the other offices, from a state's file", () => {
+  const mayor = { date: "2026-04-12", round: 1, valid: 50, votes: [["Ana <b>", "X", 30, 1], ["Bia", "Y", 15, 0]] };
+  const file = { uf: "SP", people: [["Caio", "X", 1], ["Duda", "Y", 0]] };
+  const place = { pres1: [100, [["13", 60], ["22", 40]]], gov1: [100, [[1, 45], [0, 40]]], gov2: [90, [[0, 50], [1, 40]]], fed: [80, [[0, 20]]], fed_parties: [["Y", 32], ["X", 28]] };
+  const nation = { congress: { first_round: [["13", "Lula", "PT", 6], ["22", "Flávio Bolsonaro", "PL", 4]] } };
+  const council = { date: "2024-10-06", elected: [["Eva", "X", 9], ["Gil", "X", 8], ["Iná", "Y", 7]] };
+  const html = votesHtml(place, file, nation, "muni", { mayor, council, name: "Alfa" });
+  assert.match(html, /Governador<\/span><span class="vr-lead"><b>Caio<\/b> <span class="cmp">X<\/span> 56%/); // the runoff decides
+  assert.match(html, /Os demais somam 15,0%/); // first round: 45 + 40 of 100
+  assert.match(html, /Deputado federal<\/span><span class="vr-lead"><b>Y<\/b> 40%/);
+  assert.match(html, /Ana &lt;b&gt;.*eleito\(a\)/s);
+  assert.match(html, /X 2 · Y 1/);
+  assert.doesNotMatch(html, /Senador|undefined|NaN/);
+  assert.match(votesHtml(place, file, nation, "city", { mayor, council, name: "Alfa" }), /Câmara de Alfa/);
+  assert.match(votesHtml({ pres1: place.pres1 }, file, nation, "city"), /mais de um estado/);
+  const state = votesHtml({ ...place, fed_parties: [["X", 28, 1], ["Y", 32, 0]] }, file, nation, "state");
+  assert.match(state, /<b>1<\/b> eleitos/);
+  assert.match(state, /1 cadeira<\/b> · 35,0%/);
+  assert.match(mayorLine(mayor, "Alfa"), /Prefeitura de Alfa.*Eleição suplementar de 12\/04\/2026/s);
+  assert.match(mayorLine(undefined), /sem eleito no arquivo do TSE/);
+  assert.equal(hasMayor("5300108"), false);
 });
 
 test("REGIC tiers in plain words", () => {

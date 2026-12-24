@@ -26,7 +26,7 @@ export const macroName = (m) => T(m, MACRO_EN[m] || m);
 
 // Rates these files give for a place. The panels print the same fields, so both screens always agree.
 const RATES = ["income_pc", "unemployment", "informality", "degree_pct", "sewage_pct", "internet_pct", "growth", "ideb_early", "ideb_late", "ideb_high"];
-/** IBGE's own totals for a state or Brazil: they include the lagoons, withheld cells and the municipality installed in 2025. */
+/** The publishers' own totals for a state or Brazil: they include the lagoons, withheld cells, the municipality installed in 2025 and votes cast abroad. */
 function publishedTotals(o) {
   const out = {}, low = new Set(o.formal_lower || []);
   const put = (k, v, lower = false) => { if (typeof v === "number") out[k] = { v, lower }; };
@@ -34,6 +34,8 @@ function publishedTotals(o) {
   put("formal_total", o.formal_total);
   for (const [k, v] of Object.entries(o.formal_jobs || {})) put(`f_${k}`, v, low.has(k));
   for (const [k, v] of Object.entries(o.survey || {})) put(k, v);
+  for (const k of ["voters", "turnout"]) put(k, o.election?.[k]);
+  for (const [k, v] of Object.entries(o.election?.votes || {})) put(`pres_${k}`, v);
   return out;
 }
 

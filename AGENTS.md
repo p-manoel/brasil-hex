@@ -45,7 +45,7 @@ PLAYWRIGHT=<path to playwright-core> node --test tests/js/*.test.mjs    # needs 
 ```
 
 A clone has `web/data` but no `data/`: the site runs, and about 30 Python tests that need downloads skip. Building needs
-`data/interim`, so run `pipeline all` once first (about 1.7 GB). Look at a visual change in a browser at desktop and phone width.
+`data/interim`, so run `pipeline all` once first (about 2.2 GB). Look at a visual change in a browser at desktop and phone width.
 
 ## Add a statistic
 

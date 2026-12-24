@@ -27,7 +27,7 @@ python3.14 -m venv .venv
 .venv/bin/pip install -r requirements.lock
 ```
 
-**Com internet** (baixa as fontes, cerca de 1,7 GB em `data/raw/`, processa, constrói e confere):
+**Com internet** (baixa as fontes, cerca de 2,2 GB em `data/raw/`, processa, constrói e confere):
 
 ```sh
 .venv/bin/python -m pipeline all
@@ -106,7 +106,7 @@ It is an **adaptation of [usaciv](https://karpathy.ai/usaciv/) by Andrej Karpath
 <http://127.0.0.1:8765>.
 
 **Build it** (Python 3.14): `python3.14 -m venv .venv && .venv/bin/pip install -r requirements.lock`, then
-`.venv/bin/python -m pipeline all` (downloads about 1.7 GB), or `... all --offline` once the files are cached. `check`
+`.venv/bin/python -m pipeline all` (downloads about 2.2 GB), or `... all --offline` once the files are cached. `check`
 validates the data; `package` writes a static `dist/` and uploads nothing.
 
 **Test:** `.venv/bin/python -m pytest -q` and `node --test tests/js/*.test.mjs`.

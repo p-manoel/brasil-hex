@@ -55,6 +55,10 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-beds` — hospital bed
 - `l-violent_deaths` — lit candle
 - `l-undetermined_deaths` — question mark
+- `l-president` — rosette with a star
+- `l-turnout` — voter and a tick
+- `l-governor` — palace under a flag
+- `l-deputies` — half circle of seats
 - `l-religion` — flame (neutral)
 - `l-biome` — leaf and hill
 - `l-natural` — tree
@@ -70,6 +74,7 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `g-knowledge` — bulb
 - `g-life` — clock
 - `g-land` — mountains
+- `g-politics` — ballot and box
 - `g-faith` — flame
 
 ## Resources `r-<id>`

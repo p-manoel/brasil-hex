@@ -76,3 +76,9 @@ test("a municipality newer than the census leads to its parent", () => {
   assert.deepEqual(munis.resolve("5101837"), { index: 1, extra });
   assert.equal(munis.resolve("9999999"), null);
 });
+
+test("no state colour can be mistaken for water", async () => {
+  const { STATE_PALETTE } = await import("../../web/js/color.js");
+  assert.equal(new Set(STATE_PALETTE.map(String)).size, 12);
+  for (const [r, g, b] of STATE_PALETTE) assert.ok(!(g > r && b > 0.75 * g), `rgb(${r}, ${g}, ${b}) is blue or teal`);
+});

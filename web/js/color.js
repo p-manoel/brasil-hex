@@ -26,9 +26,10 @@ export function rampColor(stops, t) {
 }
 
 // "Player colours" for states; neighbouring states get different ones.
+// No blue or teal: a border band in those reads as a river.
 export const STATE_PALETTE = [
-  "#d8483f", "#3b7dd8", "#e2b23a", "#3aa865", "#9a58d0", "#e57c32",
-  "#2fb3b0", "#d9549b", "#8cb83a", "#5b6fd8", "#b8653a", "#56c1e6",
+  "#d8483f", "#8f2d56", "#e2b23a", "#3aa865", "#9a58d0", "#e57c32",
+  "#f0e4c4", "#d9549b", "#8cb83a", "#c7a0ec", "#b8653a", "#7a2430",
 ].map(parseHex);
 
 // Relative luminance (0..1) of an [r, g, b] colour, for picking readable text on top of it.

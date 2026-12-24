@@ -60,6 +60,7 @@ export const tips = {
     if (has(mt.elevation_m)) lines.push(`${T("Altitude", "Elevation")}: <b>${int(mt.elevation_m)} m</b>`);
     if (has(mt.height_m)) lines.push(`${T("Queda", "Drop")}: <b>${int(mt.height_m)} m</b>`);
     if (has(mt.whc_id)) lines.push(`${T("Patrimônio Mundial (UNESCO)", "World Heritage (UNESCO)")} nº ${esc(mt.whc_id)}`);
+    if (has(mt.iphan)) lines.push(`${T("Patrimônio tombado (Iphan)", "Federally listed heritage (Iphan)")} ${muted(esc(mt.iphan))}`);
     if (has(tx(rule, "text"))) lines.push(muted(esc(tx(rule, "text"))));
     return lines.join("<br>");
   },

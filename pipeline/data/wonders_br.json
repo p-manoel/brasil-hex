@@ -1101,9 +1101,11 @@
    "muni": "Rio de Janeiro",
    "text": "Estátua no alto do Corcovado, inaugurada em 1931.",
    "text_en": "The statue on top of Corcovado, opened in 1931.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "RJ3304557BMAR00023"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "lacerda",
@@ -1122,9 +1124,11 @@
    "muni": "Salvador",
    "text": "Elevador que liga a Cidade Alta à Cidade Baixa de Salvador.",
    "text_en": "The lift joining Salvador's Upper and Lower Town.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "BA2927408BIOE00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "ver_o_peso",
@@ -1143,9 +1147,11 @@
    "muni": "Belém",
    "text": "Mercado e feira à beira da baía do Guajará, em Belém.",
    "text_en": "A market and open fair on Guajará Bay in Belém.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "PA1501402BICA00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "masp",
@@ -1164,9 +1170,11 @@
    "muni": "São Paulo",
    "text": "Museu de arte na avenida Paulista, em edifício de Lina Bo Bardi.",
    "text_en": "An art museum on Paulista Avenue, in a building by Lina Bo Bardi.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "SP3550308BIED00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "barriga",
@@ -1185,9 +1193,11 @@
    "muni": "União dos Palmares",
    "text": "Território do Quilombo dos Palmares, símbolo da resistência à escravidão.",
    "text_en": "Ground of the Quilombo dos Palmares, a symbol of resistance to slavery.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "AL2709301PSPS00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "inga",
@@ -1206,9 +1216,11 @@
    "muni": "Ingá",
    "text": "Rocha com inscrições pré-históricas gravadas.",
    "text_en": "A rock carved with prehistoric inscriptions.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "PB2506806BAST00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "principe_beira",
@@ -1227,9 +1239,11 @@
    "muni": "Costa Marques",
    "text": "Fortaleza portuguesa do século XVIII à margem do rio Guaporé.",
    "text_en": "An 18th-century Portuguese fort on the Guaporé River.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "RO1100080BIED00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "fort_macapa",
@@ -1248,9 +1262,11 @@
    "muni": "Macapá",
    "text": "Fortaleza do século XVIII na foz do Amazonas.",
    "text_en": "An 18th-century fortress at the mouth of the Amazon.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "AP1600303BIED00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "hercilio_luz",
@@ -1269,9 +1285,11 @@
    "muni": "Florianópolis",
    "text": "Ponte pênsil que liga a ilha de Santa Catarina ao continente, aberta em 1926.",
    "text_en": "A suspension bridge linking Santa Catarina Island to the mainland, opened in 1926.",
-   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
-   "metrics": {},
-   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+   "source": "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)",
+   "metrics": {
+    "iphan": "SC4205407BIOE00001"
+   },
+   "source_en": "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)"
   },
   {
    "id": "aparecida",

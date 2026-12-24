@@ -100,6 +100,18 @@ class Layers(unittest.TestCase):
             self.assertTrue(len(pct) == brgrid.GRID.size and 0 <= min(pct) and max(pct) == 100, kind)
             self.assertFalse(any(v for c, v in enumerate(pct) if self.water(c)), kind)
 
+    def test_editorial_picks_say_whether_iphan_lists_them(self):
+        picks = [w for w in self.won["wonders"] if w["curated"]]
+        self.assertEqual({w["id"] for w in picks if "iphan" not in w["metrics"]}, {"sirius", "alcantara", "aparecida"})
+        self.assertEqual(len(picks), 12)
+        for w in picks:
+            code = w["metrics"].get("iphan")
+            self.assertEqual("Iphan" in w["source"], bool(code))
+            self.assertEqual("Iphan" in w["source_en"], bool(code))
+            if code:  # state, then the municipality's IBGE code
+                self.assertRegex(code, r"^[A-Z]{2}\d{7}[A-Z]{4}\d{5}$")
+                self.assertEqual((code[:2], code[2:9]), (w["state"], w["county"]))
+
     def test_wonders(self):
         by = {w["id"]: w for w in self.won["wonders"]}
         self.assertEqual((by["iguacu"]["state"], by["noronha"]["state"]), ("PR", "PE"))

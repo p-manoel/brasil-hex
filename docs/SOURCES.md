@@ -67,7 +67,10 @@ separadas. Antes de publicar, decida a licença dos JSON com essa obrigação em
 - Coordenadas de picos, cachoeiras e monumentos: Wikidata (CC0).
 - Visitação de 2025 em unidades federais: números do ICMBio **citados pela imprensa e transcritos à mão**.
 - Universidades: contagem de docentes distintos da CAPES 2024 (só contagens).
-- A seleção de marcos é escolha editorial (`"curated": true`).
+- A seleção de marcos é escolha editorial (`"curated": true`). Nove dos doze são tombados pelo Iphan: o código de cada um
+  (`metrics.iphan`) foi conferido em 24/12/2026 na camada pública `SICG:Bem_Protecao` do
+  [servidor de mapas do Iphan](https://geoserver.iphan.gov.br/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities).
+  Só o código é citado; o servidor não informa termos de uso, e nenhum outro dado dele foi copiado.
 
 ## Dados pessoais
 

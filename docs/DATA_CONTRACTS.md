@@ -236,7 +236,8 @@ concession is a right to mine, not proof of output.
 
 `{"version", "vintage", "sources", "rules":[{id, kind, text(_en), curated}], "national", "wonders":[{id, name(_en), short,
 kind natural|world|landmark, motif (ICONS.md), rule, rank, metrics, text(_en), source, x, y, cell, cells[], county, state,
-cbsa|null, curated}]}`. `curated` = picked by hand. Universities are `landmark` with motif `university`.
+cbsa|null, curated}]}`. `curated` = picked by hand.
+`metrics.whc_id` = number on the UNESCO list; `metrics.iphan` = code in Iphan's register, for the picks that are listed. Universities are `landmark` with motif `university`.
 
 ## sources.json
 

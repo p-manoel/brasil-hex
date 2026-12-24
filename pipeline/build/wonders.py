@@ -93,6 +93,8 @@ SOURCE_EN = {
     "Wikidata (CC0)": "Wikidata (CC0)",
     "CAPES, Dados Abertos (docentes 2024)": "CAPES open data (faculty, 2024)",
     "Escolha editorial; coordenadas do Wikidata (CC0)": "Editorial choice; coordinates from Wikidata (CC0)",
+    "Escolha editorial; tombado pelo Iphan; coordenadas do Wikidata (CC0)":
+        "Editorial choice; federally listed heritage (Iphan); coordinates from Wikidata (CC0)",
     "Escolha editorial; posição na sede do município (IBGE)": "Editorial choice; placed at the municipal seat (IBGE)",
     "Visitação 2025 em unidades federais, segundo o ICMBio (citado pela imprensa; transcrito à mão)":
         "2025 visits to federal protected areas, from ICMBio (as quoted by the press; transcribed by hand)",

@@ -90,6 +90,20 @@ Sources: police records by the Ministry of Justice (`sinesp`) and death records 
 - **The police file has no municipality codes.** Names are matched within the state; seven spellings are in `ALIASES`
   (`pipeline/sources/sinesp.py`), and an unknown name stops the build.
 
+### Wonders and landmarks
+
+**All 64 are real places; what counts as a wonder is our choice**, because no official ranking was found. 52 follow a stated
+rule (`RULES` in `pipeline/build/wonders.py`). Twelve are an editorial pick, marked as such on screen.
+
+- **Nine of the twelve are federally listed heritage** and carry their Iphan code. Iphan's register has about 4,300 listings,
+  mostly single buildings, and no order of importance, so it can confirm a pick but not make it.
+- **Sirius, the Alcântara launch centre and the Aparecida sanctuary are not listed and stay on purpose**: they stand for
+  science, space and religion, which a heritage register does not cover.
+- **Positions stay from Wikidata.** Iphan's points are all under 0.5 km away. Two (Forte Príncipe da Beira, Elevador Lacerda)
+  sit on a hex edge, where 20 m would move them to the neighbouring hex and gain nothing.
+- **Weak spots:** the UNESCO list came through Wikidata and was not compared with UNESCO's own page; park visits are ICMBio
+  figures quoted by the press.
+
 ## Site
 
 **A fork, with the original's look.** The source and its hand-coded art are MIT; a rewrite would have rebuilt some 25,000

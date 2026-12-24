@@ -1,0 +1,8 @@
+[project]
+name = "brasil-hex"
+version = "0.1.0"
+description = "Real public Brazilian data drawn as a hex strategy map. Fork of karpathy.ai/usaciv (MIT)."
+requires-python = ">=3.14,<3.15"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy", "shapely", "pyproj", "pyogrio", "geopandas", "rasterio", "duckdb", "openpyxl", "remotezip"]

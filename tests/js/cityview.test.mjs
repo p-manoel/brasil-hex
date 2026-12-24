@@ -1,0 +1,139 @@
+// City View: the HTML builders, on a small city with suppressed data. null must read "sem dados", never 0.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { citizensHtml, largestRemainder, oneIn, shareOf } from "../../web/js/ext/cityView/citizens.js";
+import { deepLink } from "../../web/js/ext/cityView/deepLink.js";
+import { badgeOf, cityDistricts, districtsHtml, mapDistricts } from "../../web/js/ext/cityView/districts.js";
+import { jobSections, memberRows, placeDistricts } from "../../web/js/ext/cityView/model.js";
+import { compareTable, gapNote, membersTable } from "../../web/js/ext/cityView/screen.js";
+import { tierWords, val } from "../../web/js/ext/cityView/text.js";
+
+const nation = {
+  nation: { workers: 100, formal_total: 50, jobs: { trade: 20, mining: 5 }, formal_jobs: { trade: 10, mining: 1 } },
+  industries: { trade: "Comércio", mining: "Indústrias extrativas" },
+};
+const city = {
+  id: "1", name: "Pequena", states: ["PA"], counties: ["1500001"], population: 1000, workers: 10, formal_total: null,
+  jobs: { trade: 4, mining: 0 }, formal_jobs: { trade: 3, mining: null }, formal_lower: ["trade", "mining"],
+  gap: { ratio: 2.4, flag: true, reason: "industry" }, income_pc: null, gdp: null, growth: null,
+};
+const catalog = ["industry", "commerce", "agro", "mine", "civic", "homes"].map((id) => ({ id, name: id.toUpperCase(), color: "#111111", sub: { "07": "Metais" } }));
+const ddata = {
+  catalog, industries: { "07": { title: "Metais" } }, rule: { text: "regra" },
+  cities: {
+    1: {
+      emp: 800, lower_bound: true, hidden_share: 0.2, top: [], badge: null,
+      districts: ["mine", "industry", "commerce", "agro", "civic"].map((id) => ({ id, lq: 2, emp: null, share: null, lower_bound: id === "mine" })),
+    },
+    2: { emp: 10, districts: [], top: [] },
+  },
+};
+const noZero = (html) => assert.doesNotMatch(html, /NaN|undefined|>null<|\[object|R\$ 0\b/);
+
+test("unknown values", () => {
+  assert.equal(val(null, String), "sem dados");
+  assert.equal(val(0, String), "0");
+  assert.equal(shareOf({ total: 10, counts: { a: null } }, "a"), null);
+  assert.equal(oneIn(null), null);
+});
+
+test("figures add up", () => {
+  const f = largestRemainder({ a: 1, b: 1, c: 1 }, ["a", "b", "c"], 10);
+  assert.equal(f.a + f.b + f.c, 10);
+});
+
+test("residence and formal jobs stay apart, suppressed sections stay null", () => {
+  const res = jobSections(city, nation, "residence");
+  assert.deepEqual(res.map((d) => [d.key, d.jobs]), [["trade", 4]]);
+  const formal = jobSections(city, nation, "workplace");
+  assert.equal(formal.find((d) => d.key === "mining").jobs, null);
+  assert.equal(formal.find((d) => d.key === "trade").share, null, "no total, no share");
+  assert.equal(formal.find((d) => d.key === "trade").lower, true);
+});
+
+test("districts: at most 4, ≥ on lower bounds, homes and capital seat only on the map", () => {
+  assert.equal(cityDistricts(ddata, "1").length, 4);
+  const html = districtsHtml({ city }, ddata);
+  noZero(html);
+  assert.match(html, /≥ /);
+  assert.match(html, /sem dados/);
+  assert.match(html, /emprego(s)? formais/i);
+  assert.deepEqual(mapDistricts(ddata, { id: "1", state_capital: true }).map((d) => d.id).slice(4), ["civic", "homes"]);
+  assert.equal(badgeOf(ddata, "2").label, "Economia diversificada");
+  assert.equal(badgeOf(ddata, "3"), null);
+  const m = { free: [7], city };
+  placeDistricts(m, cityDistricts(ddata, "1"));
+  assert.equal(m.placed.length + m.inCity.length, 4);
+});
+
+test("citizens: missing rows say sem dados; religion keeps a fixed order", () => {
+  const data = {
+    year: 2022, national: {},
+    cities: { 1: { workforce: null, age: { total: 1000, counts: { child: 300, young: 300, midlife: 300, elder: 100 } }, commute: null, education: null,
+      religion: { total: null, counts: { none: 900, catholic: 50, evangelical: null }, shares: { none: 0.9, catholic: 0.05, evangelical: null } } } },
+  };
+  const html = citizensHtml({ city }, data);
+  noZero(html);
+  assert.match(html, /sem dados/);
+  const at = ["Católica", "Evangélica", "Espírita", "Umbanda", "Outras", "Sem religião"].map((s) => html.indexOf(s));
+  assert.deepEqual(at, [...at].sort((a, b) => a - b));
+  assert.match(citizensHtml({ city: { ...city, id: "9" } }, data), /Sem dados sobre os moradores/);
+});
+
+test("members, GDP note and compare with unknowns", () => {
+  const world = { counties: [{ geoid: "1500001", name: "Vila" }], states: [{ abbr: "PA" }] };
+  const rows = memberRows(city, world, { cols: { state: [0], population: [1000], income_pc: [null], area_km2: [0] } });
+  assert.equal(rows[0].density, null);
+  const html = membersTable({}, rows);
+  assert.match(html, /sem dados/);
+  assert.match(gapNote(city), /2,4×/);
+  assert.equal(gapNote({ gap: { flag: false } }), "");
+  noZero(compareTable({ city, peers: [] }));
+});
+
+test("REGIC tiers in plain words", () => {
+  assert.equal(tierWords("2C").name, "Capital regional");
+  assert.equal(tierWords("1A").name, "Grande metrópole nacional");
+  assert.equal(tierWords(null), null);
+});
+
+test("approximate figures read ≈ with a tooltip; lower bounds keep ≥", () => {
+  const d = { id: "industry", lq: 2, emp: 500, share: 0.5, strength: 100, approx: true, lower_bound: false, sub: "07", sub_lq: 3, sub_emp: 40, sub_approx: true };
+  const one = { ...ddata, cities: { 1: { emp: 900, top: [{ naics: "07", emp: 40, lq: 3, approx: true }], districts: [d] } } };
+  const html = districtsHtml({ city: { id: "1" } }, one);
+  assert.match(html, /title="Aproximado[^"]*">≈ 500/);
+  assert.match(html, />≈ 2,0×</);
+  assert.doesNotMatch(html, /≥ \d/);
+  assert.equal(cityDistricts(one, "1")[0].mapMark, "≈ ");
+});
+
+test("a view=city link waits for the data, and is dropped if the viewer moves on", () => {
+  const make = (url = "http://x/#city=1&view=city") => {
+    let key, onSelect;
+    const app = { mode: null, state: { selectedCity: { id: "1" } }, hash: { register: (_, h) => (key = h) }, on: (_, f) => (onSelect = f) };
+    const opened = [];
+    const ready = deepLink(app, url);
+    const load = () => ready({ get: () => null, set: (v) => opened.push(v) });
+    const select = (city) => { app.state.selectedCity = city; onSelect(city ? { kind: "city", city } : null); };
+    key.set("city"); // what the hash does right after register()
+    return { app, key: () => key, opened, load, select };
+  };
+  const slow = make();
+  assert.equal(slow.key().get(), "city", "the key stays in the URL while loading");
+  slow.load();
+  assert.deepEqual(slow.opened, ["city"]);
+  const closed = make();
+  const first = closed.app.state.selectedCity;
+  closed.select(null);
+  assert.equal(closed.key().get(), null);
+  closed.select(first); // picked again by hand: the old link is not revived
+  closed.load();
+  assert.deepEqual(closed.opened, []);
+  const other = make();
+  other.select({ id: "2" });
+  other.load();
+  assert.deepEqual(other.opened, []);
+  const kept = make("http://x/#city=2&view=city"); // another city was picked before the module loaded
+  kept.load();
+  assert.deepEqual(kept.opened, []);
+});

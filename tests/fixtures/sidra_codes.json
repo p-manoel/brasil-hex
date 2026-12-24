@@ -1,0 +1,2120 @@
+{
+ "requests": {
+  "4714 v/93": "População residente",
+  "4714 v/6318": "Área da unidade territorial",
+  "4714 v/614": "Densidade demográfica",
+  "6579 v/9324": "População residente estimada",
+  "9515 v/10613": "Idade mediana",
+  "9543 v/2513": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+  "9543 c2/6794": "Total",
+  "9543 c86/95251": "Total",
+  "9543 c287/100362": "Total",
+  "9537 v/140": "Pessoas de 10 anos ou mais de idade",
+  "9537 c2/6794": "Total",
+  "9537 c58/95253": "Total",
+  "9605 v/93": "População residente",
+  "10061 v/2667": "Pessoas de 18 anos ou mais de idade",
+  "10061 c58/108866": "25 anos ou mais",
+  "10061 c2/6794": "Total",
+  "10061 c86/95251": "Total",
+  "10295 v/13431": "Valor do rendimento nominal médio mensal domiciliar per capita dos moradores em domicílios particulares permanentes ocupados, exclusive os cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a)",
+  "10295 v/13534": "Valor do rendimento nominal mediano mensal domiciliar per capita dos moradores em domicílios particulares permanentes ocupados, exclusive os cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a)",
+  "10295 c2/6794": "Total",
+  "10295 c86/95251": "Total",
+  "10295 c58/95253": "Total",
+  "10296 v/13604": "Moradores em domicílios particulares permanentes ocupados, exclusive os cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a)",
+  "10296 c2/6794": "Total",
+  "10296 c86/95251": "Total",
+  "9517 v/1641": "Pessoas de 14 anos ou mais de idade",
+  "9517 c2/6794": "Total",
+  "9517 c86/95251": "Total",
+  "9517 c1568/120704": "Total",
+  "10262 v/4090": "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+  "10262 c11913/96165": "Total",
+  "10262 c11805/95371": "Total",
+  "10262 c11805/12640": "Agricultura, pecuária, produção florestal, pesca e aquicultura",
+  "10262 c11805/12641": "Indústrias extrativas",
+  "10262 c11805/12642": "Indústrias de transformação",
+  "10262 c11805/12643": "Eletricidade e gás",
+  "10262 c11805/12644": "Água, esgoto, atividades de gestão de resíduos e descontaminação",
+  "10262 c11805/95377": "Construção",
+  "10262 c11805/12645": "Comércio; reparação de veículos automotores e motocicletas",
+  "10262 c11805/12646": "Transporte, armazenagem e correio",
+  "10262 c11805/95379": "Alojamento e alimentação",
+  "10262 c11805/12647": "Informação e comunicação",
+  "10262 c11805/12648": "Atividades financeiras, de seguros e serviços relacionados",
+  "10262 c11805/9205": "Atividades imobiliárias",
+  "10262 c11805/12649": "Atividades profissionais, científicas e técnicas",
+  "10262 c11805/12650": "Atividades administrativas e serviços complementares",
+  "10262 c11805/95383": "Administração pública, defesa e seguridade social",
+  "10262 c11805/95384": "Educação",
+  "10262 c11805/12651": "Saúde humana e serviços sociais",
+  "10262 c11805/12652": "Artes, cultura, esporte e recreação",
+  "10262 c11805/12653": "Outras atividades de serviços",
+  "10262 c11805/95387": "Serviços domésticos",
+  "10262 c11805/99809": "Organismos internacionais e outras instituições extraterritoriais",
+  "10262 c11805/99810": "Atividades mal especificadas",
+  "10264 v/4090": "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+  "10264 c2/6794": "Total",
+  "10264 c86/95251": "Total",
+  "10264 c526/15349": "Total",
+  "10261 v/4090": "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+  "10261 c11913/96165": "Total",
+  "10261 c11913/31722": "Empregado no setor privado, exclusive trabalhador doméstico - com carteira de trabalho assinada",
+  "10261 c11913/31723": "Empregado no setor privado, exclusive trabalhador doméstico - sem carteira de trabalho assinada",
+  "10261 c11913/31724": "Trabalhador doméstico",
+  "10261 c11913/79369": "Militar do exército, da marinha, da aeronáutica, da polícia militar ou do corpo de bombeiros militar",
+  "10261 c11913/31727": "Empregado no setor público",
+  "10261 c11913/79377": "Empregador (com pelo menos um empregado)",
+  "10261 c11913/45935": "Empregador sem CNPJ",
+  "10261 c11913/79378": "Conta própria (sem empregados)",
+  "10261 c11913/45937": "Conta própria sem CNPJ",
+  "10261 c11913/31731": "Trabalhador familiar auxiliar",
+  "10261 c2/6794": "Total",
+  "10261 c86/95251": "Total",
+  "10264 c12064/100971": "Total",
+  "10331 v/13556": "Pessoas de 10 anos ou mais de idade residentes em domicílios particulares, ocupadas na semana de referência, exclusive as cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a), que, no trabalho principal, trabalhavam fora do domicílio",
+  "10331 c2/6794": "Total",
+  "10331 c86/95251": "Total",
+  "10331 c386/9680": "Total",
+  "9929 v/381": "Domicílios particulares permanentes ocupados",
+  "9929 c1986/73103": "Total",
+  "9929 c1988/73108": "Total",
+  "9936 v/381": "Domicílios particulares permanentes ocupados",
+  "9936 c63/95826": "Total",
+  "9936 c125/2932": "Total",
+  "10157 v/93": "População residente",
+  "10157 c2/6794": "Total",
+  "10157 c58/95253": "Total",
+  "5938 v/37": "Produto Interno Bruto a preços correntes",
+  "5938 v/543": "Impostos, líquidos de subsídios, sobre produtos a preços correntes",
+  "5938 v/498": "Valor adicionado bruto a preços correntes total",
+  "5938 v/513": "Valor adicionado bruto a preços correntes da agropecuária",
+  "5938 v/517": "Valor adicionado bruto a preços correntes da indústria",
+  "5938 v/6575": "Valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social",
+  "5938 v/525": "Valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social",
+  "9528 v/708": "Pessoal ocupado assalariado",
+  "9528 c12762/117897": "Total",
+  "9528 c12762/116830": "A Agricultura, pecuária, produção florestal, pesca e aquicultura",
+  "9528 c12762/116880": "B Indústrias extrativas",
+  "9528 c12762/116910": "C Indústrias de transformação",
+  "9528 c12762/117296": "D Eletricidade e gás",
+  "9528 c12762/117307": "E Água, esgoto, atividades de gestão de resíduos e descontaminação",
+  "9528 c12762/117329": "F Construção",
+  "9528 c12762/117363": "G Comércio; reparação de veículos automotores e motocicletas",
+  "9528 c12762/117484": "H Transporte, armazenagem e correio",
+  "9528 c12762/117543": "I Alojamento e alimentação",
+  "9528 c12762/117555": "J Informação e comunicação",
+  "9528 c12762/117608": "K Atividades financeiras, de seguros e serviços relacionados",
+  "9528 c12762/117666": "L Atividades imobiliárias",
+  "9528 c12762/117673": "M Atividades profissionais, científicas e técnicas",
+  "9528 c12762/117714": "N Atividades administrativas e serviços complementares",
+  "9528 c12762/117774": "O Administração pública, defesa e seguridade social",
+  "9528 c12762/117788": "P Educação",
+  "9528 c12762/117810": "Q Saúde humana e serviços sociais",
+  "9528 c12762/117838": "R Artes, cultura, esporte e recreação",
+  "9528 c12762/117861": "S Outras atividades de serviços",
+  "9528 c12762/117888": "T Serviços domésticos",
+  "9528 c12762/117892": "U Organismos internacionais e outras instituições extraterritoriais",
+  "9509 v/707": "Pessoal ocupado total",
+  "9509 v/708": "Pessoal ocupado assalariado",
+  "9509 v/662": "Salários e outras remunerações",
+  "9509 v/1606": "Salário médio mensal",
+  "9509 v/10143": "Salário médio mensal em reais",
+  "5457 v/8331": "Área plantada ou destinada à colheita",
+  "5457 v/215": "Valor da produção",
+  "5457 c782/0": "Total",
+  "5457 v/214": "Quantidade produzida",
+  "5457 c782/40124": "Soja (em grão)",
+  "5457 c782/40122": "Milho (em grão)",
+  "5457 c782/40106": "Cana-de-açúcar",
+  "5457 c782/40139": "Café (em grão) Total",
+  "5457 c782/40102": "Arroz (em casca)",
+  "5457 c782/40127": "Trigo (em grão)",
+  "5457 c782/40112": "Feijão (em grão)",
+  "3939 v/105": "Efetivo dos rebanhos",
+  "3939 c79/2670": "Bovino",
+  "3939 c79/32794": "Suíno - total",
+  "3939 c79/32796": "Galináceos - total",
+  "74 v/215": "Valor da produção",
+  "74 c80/0": "Total",
+  "289 v/145": "Valor da produção na extração vegetal",
+  "289 c193/0": "Total",
+  "291 v/143": "Valor da produção na silvicultura",
+  "291 c194/0": "Total",
+  "3940 v/215": "Valor da produção",
+  "3940 c654/0": "Total",
+  "6805 v/381": "Domicílios particulares permanentes ocupados",
+  "6803 v/381": "Domicílios particulares permanentes ocupados",
+  "6803 c1821/72129": "Total",
+  "6803 c1821/72144": "Possui ligação à rede geral e a utiliza como forma principal",
+  "6803 c1821/72153": "Não possui ligação com a rede geral",
+  "6892 v/381": "Domicílios particulares permanentes ocupados",
+  "10332 v/13377": "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+  "10332 c1568/120704": "Total",
+  "10332 c86/95251": "Total",
+  "9514 v/93": "População residente",
+  "9514 c2/6794": "Total",
+  "9514 c286/113635": "Total",
+  "9514 c287/93070": "0 a 4 anos",
+  "9514 c287/93084": "5 a 9 anos",
+  "9514 c287/93085": "10 a 14 anos",
+  "9514 c287/93086": "15 a 19 anos",
+  "9514 c287/93087": "20 a 24 anos",
+  "9514 c287/93088": "25 a 29 anos",
+  "9514 c287/93089": "30 a 34 anos",
+  "9514 c287/93090": "35 a 39 anos",
+  "9514 c287/93091": "40 a 44 anos",
+  "9514 c287/93092": "45 a 49 anos",
+  "9514 c287/93093": "50 a 54 anos",
+  "9514 c287/93094": "55 a 59 anos",
+  "9514 c287/93095": "60 a 64 anos",
+  "9514 c287/93096": "65 a 69 anos",
+  "9514 c287/93097": "70 a 74 anos",
+  "9514 c287/93098": "75 a 79 anos",
+  "9514 c287/49108": "80 a 84 anos",
+  "9528 v/706": "Número de unidades locais",
+  "9528 c12762/117871": "94.91-0 Atividades de organizações religiosas",
+  "4709 v/93": "População residente",
+  "4709 v/5936": "Variação absoluta da população residente 2010 compatibilizada",
+  "9528 c12762/116831": "01 Agricultura, pecuária e serviços relacionados",
+  "9528 c12762/116866": "02 Produção florestal",
+  "9528 c12762/116873": "03 Pesca e aquicultura",
+  "9528 c12762/116881": "05 Extração de carvão mineral",
+  "9528 c12762/116884": "06 Extração de petróleo e gás natural",
+  "9528 c12762/116887": "07 Extração de minerais metálicos",
+  "9528 c12762/116897": "08 Extração de minerais não-metálicos",
+  "9528 c12762/116905": "09 Atividades de apoio à extração de minerais",
+  "9528 c12762/116911": "10 Fabricação de produtos alimentícios",
+  "9528 c12762/116952": "11 Fabricação de bebidas",
+  "9528 c12762/116960": "12 Fabricação de produtos do fumo",
+  "9528 c12762/116965": "13 Fabricação de produtos têxteis",
+  "9528 c12762/116985": "14 Confecção de artigos do vestuário e acessórios",
+  "9528 c12762/116994": "15 Preparação de couros e fabricação de artefatos de couro, artigos para viagem e calçados",
+  "9528 c12762/117007": "16 Fabricação de produtos de madeira",
+  "9528 c12762/117015": "17 Fabricação de celulose, papel e produtos de papel",
+  "9528 c12762/117029": "18 Impressão e reprodução de gravações",
+  "9528 c12762/117039": "19 Fabricação de coque, de produtos derivados do petróleo e de biocombustíveis",
+  "9528 c12762/117048": "20 Fabricação de produtos químicos",
+  "9528 c12762/117082": "21 Fabricação de produtos farmoquímicos e farmacêuticos",
+  "9528 c12762/117089": "22 Fabricação de produtos de borracha e de material plástico",
+  "9528 c12762/117099": "23 Fabricação de produtos de minerais não-metálicos",
+  "9528 c12762/117116": "24 Metalurgia",
+  "9528 c12762/117136": "25 Fabricação de produtos de metal, exceto máquinas e equipamentos",
+  "9528 c12762/117159": "26 Fabricação de equipamentos de informática, produtos eletrônicos e ópticos",
+  "9528 c12762/117179": "27 Fabricação de máquinas, aparelhos e materiais elétricos",
+  "9528 c12762/117196": "28 Fabricação de máquinas e equipamentos",
+  "9528 c12762/117229": "29 Fabricação de veículos automotores, reboques e carrocerias",
+  "9528 c12762/117245": "30 Fabricação de outros equipamentos de transporte, exceto veículos automotores",
+  "9528 c12762/117261": "31 Fabricação de móveis",
+  "9528 c12762/117267": "32 Fabricação de produtos diversos",
+  "9528 c12762/117283": "33 Manutenção, reparação e instalação de máquinas e equipamentos",
+  "9528 c12762/117297": "35 Eletricidade, gás e outras utilidades",
+  "9528 c12762/117308": "36 Captação, tratamento e distribuição de água",
+  "9528 c12762/117311": "37 Esgoto e atividades relacionadas",
+  "9528 c12762/117315": "38 Coleta, tratamento e disposição de resíduos; recuperação de materiais",
+  "9528 c12762/117326": "39 Descontaminação e outros serviços de gestão de resíduos",
+  "9528 c12762/117330": "41 Construção de edifícios",
+  "9528 c12762/117335": "42 Obras de infraestrutura",
+  "9528 c12762/117348": "43 Serviços especializados para construção",
+  "9528 c12762/117364": "45 Comércio e reparação de veículos automotores e motocicletas",
+  "9528 c12762/117376": "46 Comércio por atacado, exceto veículos automotores e motocicletas",
+  "9528 c12762/117438": "47 Comércio varejista",
+  "9528 c12762/117485": "49 Transporte terrestre",
+  "9528 c12762/117501": "50 Transporte aquaviário",
+  "9528 c12762/117513": "51 Transporte aéreo",
+  "9528 c12762/117521": "52 Armazenamento e atividades auxiliares dos transportes",
+  "9528 c12762/117538": "53 Correio e outras atividades de entrega",
+  "9528 c12762/117544": "55 Alojamento",
+  "9528 c12762/117549": "56 Alimentação",
+  "9528 c12762/117556": "58 Edição e edição integrada à impressão",
+  "9528 c12762/117567": "59 Atividades cinematográficas, produção de vídeos e de programas de televisão; gravação de som e edição de música",
+  "9528 c12762/117575": "60 Atividades de rádio e de televisão",
+  "9528 c12762/117581": "61 Telecomunicações",
+  "9528 c12762/117594": "62 Atividades dos serviços de tecnologia da informação",
+  "9528 c12762/117601": "63 Atividades de prestação de serviços de informação",
+  "9528 c12762/117609": "64 Atividades de serviços financeiros",
+  "9528 c12762/117641": "65 Seguros, resseguros, previdência complementar e planos de saúde",
+  "9528 c12762/117654": "66 Atividades auxiliares dos serviços financeiros, seguros, previdência complementar e planos de saúde",
+  "9528 c12762/117667": "68 Atividades imobiliárias",
+  "9528 c12762/117674": "69 Atividades jurídicas, de contabilidade e de auditoria",
+  "9528 c12762/117680": "70 Atividades de sedes de empresas e de consultoria em gestão empresarial",
+  "9528 c12762/117685": "71 Serviços de arquitetura e engenharia; testes e análises técnicas",
+  "9528 c12762/117692": "72 Pesquisa e desenvolvimento científico",
+  "9528 c12762/117697": "73 Publicidade e pesquisa de mercado",
+  "9528 c12762/117704": "74 Outras atividades profissionais, científicas e técnicas",
+  "9528 c12762/117711": "75 Atividades veterinárias",
+  "9528 c12762/117715": "77 Aluguéis não-imobiliários e gestão de ativos intangíveis não-financeiros",
+  "9528 c12762/117731": "78 Seleção, agenciamento e locação de mão-de-obra",
+  "9528 c12762/117738": "79 Agências de viagens, operadores turísticos e serviços de reservas",
+  "9528 c12762/117744": "80 Atividades de vigilância, segurança e investigação",
+  "9528 c12762/117752": "81 Serviços para edifícios e atividades paisagísticas",
+  "9528 c12762/117762": "82 Serviços de escritório, de apoio administrativo e outros serviços prestados às empresas",
+  "9528 c12762/117775": "84 Administração pública, defesa e seguridade social",
+  "9528 c12762/117789": "85 Educação",
+  "9528 c12762/117811": "86 Atividades de atenção à saúde humana",
+  "9528 c12762/117827": "87 Atividades de atenção à saúde humana integradas com assistência social, prestadas em residências coletivas e particulares",
+  "9528 c12762/117835": "88 Serviços de assistência social sem alojamento",
+  "9528 c12762/117839": "90 Atividades artísticas, criativas e de espetáculos",
+  "9528 c12762/117844": "91 Atividades ligadas ao patrimônio cultural e ambiental",
+  "9528 c12762/117849": "92 Atividades de exploração de jogos de azar e apostas",
+  "9528 c12762/117852": "93 Atividades esportivas e de recreação e lazer",
+  "9528 c12762/117862": "94 Atividades de organizações associativas",
+  "9528 c12762/117875": "95 Reparação e manutenção de equipamentos de informática e comunicação e de objetos pessoais e domésticos",
+  "9528 c12762/117882": "96 Outras atividades de serviços pessoais",
+  "9528 c12762/117889": "97 Serviços domésticos",
+  "9528 c12762/117893": "99 Organismos internacionais e outras instituições extraterritoriais",
+  "9528 c12762/117530": "52.3 Atividades auxiliares dos transportes aquaviários",
+  "9528 c12762/117534": "52.4 Atividades auxiliares dos transportes aéreos",
+  "9528 c12762/117782": "84.22-1 Defesa",
+  "9528 c12762/117796": "85.3 Educação superior",
+  "5457 c782/40099": "Algodão herbáceo (em caroço)",
+  "5457 c782/40119": "Mandioca",
+  "5457 c782/40151": "Laranja",
+  "5457 c782/40138": "Cacau (em amêndoa)",
+  "5457 c782/45982": "Açaí",
+  "5457 c782/40274": "Uva",
+  "5457 c782/40260": "Maçã",
+  "5457 c782/40269": "Pimenta-do-reino",
+  "5457 c782/40113": "Fumo (em folha)",
+  "5457 c782/40140": "Café (em grão) Arábica",
+  "5457 c782/40141": "Café (em grão) Canephora",
+  "3939 c79/2675": "Bubalino"
+ },
+ "uses": {
+  "population": [
+   "4714",
+   "93",
+   "População residente",
+   "-",
+   "-"
+  ],
+  "area_km2": [
+   "4714",
+   "6318",
+   "Área da unidade territorial",
+   "-",
+   "-"
+  ],
+  "pop2010": [
+   "4709",
+   "93",
+   "População residente",
+   "-",
+   "-"
+  ],
+  "median_age": [
+   "9515",
+   "10613",
+   "Idade mediana",
+   "-",
+   "-"
+  ],
+  "edu_none": [
+   "10061",
+   "2667",
+   "Pessoas de 18 anos ou mais de idade",
+   "9493",
+   "Sem instrução e fundamental incompleto"
+  ],
+  "edu_basic": [
+   "10061",
+   "2667",
+   "Pessoas de 18 anos ou mais de idade",
+   "9494",
+   "Fundamental completo e médio incompleto"
+  ],
+  "edu_middle": [
+   "10061",
+   "2667",
+   "Pessoas de 18 anos ou mais de idade",
+   "9495",
+   "Médio completo e superior incompleto"
+  ],
+  "adults25": [
+   "10061",
+   "2667",
+   "Pessoas de 18 anos ou mais de idade",
+   "120704",
+   "Total"
+  ],
+  "degree": [
+   "10061",
+   "2667",
+   "Pessoas de 18 anos ou mais de idade",
+   "99713",
+   "Superior completo"
+  ],
+  "rel_indigenous": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "95274",
+   "Tradições indígenas"
+  ],
+  "rel_total": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "95278",
+   "Total"
+  ],
+  "households": [
+   "6805",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "46292",
+   "Total"
+  ],
+  "sewage": [
+   "6805",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "46290",
+   "Rede geral, rede pluvial ou fossa ligada à rede"
+  ],
+  "net_homes": [
+   "9936",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "77584",
+   "Total"
+  ],
+  "internet": [
+   "9936",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "77585",
+   "Sim"
+  ],
+  "homes": [
+   "9929",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "95826",
+   "Total"
+  ],
+  "rented": [
+   "9929",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "1055",
+   "Alugado"
+  ],
+  "owned": [
+   "9929",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "73554",
+   "Próprio de algum morador"
+  ],
+  "water_network": [
+   "6803",
+   "381",
+   "Domicílios particulares permanentes ocupados",
+   "72144",
+   "Possui ligação à rede geral e a utiliza como forma principal"
+  ],
+  "income_pc": [
+   "10295",
+   "13431",
+   "Valor do rendimento nominal médio mensal domiciliar per capita dos moradores em domicílios particulares permanentes ocupados, exclusive os cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a)",
+   "-",
+   "-"
+  ],
+  "income_median": [
+   "10295",
+   "13534",
+   "Valor do rendimento nominal mediano mensal domiciliar per capita dos moradores em domicílios particulares permanentes ocupados, exclusive os cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a)",
+   "-",
+   "-"
+  ],
+  "workers": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "15349",
+   "Total"
+  ],
+  "uninsured_workers": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "15351",
+   "Não contribuintes"
+  ],
+  "labour_force": [
+   "9517",
+   "1641",
+   "Pessoas de 14 anos ou mais de idade",
+   "32386",
+   "Força de trabalho"
+  ],
+  "unemployed": [
+   "9517",
+   "1641",
+   "Pessoas de 14 anos ou mais de idade",
+   "32446",
+   "Força de trabalho - desocupada"
+  ],
+  "commuters": [
+   "10331",
+   "13556",
+   "Pessoas de 10 anos ou mais de idade residentes em domicílios particulares, ocupadas na semana de referência, exclusive as cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a), que, no trabalho principal, trabalhavam fora do domicílio",
+   "31609",
+   "Total"
+  ],
+  "military": [
+   "10261",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "79369",
+   "Militar do exército, da marinha, da aeronáutica, da polícia militar ou do corpo de bombeiros militar"
+  ],
+  "formal_total": [
+   "9509",
+   "708",
+   "Pessoal ocupado assalariado",
+   "-",
+   "-"
+  ],
+  "y_faith": [
+   "9528",
+   "706",
+   "Número de unidades locais",
+   "-",
+   "-"
+  ],
+  "formal_wages": [
+   "9509",
+   "662",
+   "Salários e outras remunerações",
+   "-",
+   "-"
+  ],
+  "gdp": [
+   "5938",
+   "37",
+   "Produto Interno Bruto a preços correntes",
+   "-",
+   "-"
+  ],
+  "va_total": [
+   "5938",
+   "498",
+   "Valor adicionado bruto a preços correntes total",
+   "-",
+   "-"
+  ],
+  "crop_value": [
+   "5457",
+   "215",
+   "Valor da produção",
+   "-",
+   "-"
+  ],
+  "literacy": [
+   "9543",
+   "2513",
+   "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+   "-",
+   "-"
+  ],
+  "commute_long.0": [
+   "10331",
+   "13556",
+   "Pessoas de 10 anos ou mais de idade residentes em domicílios particulares, ocupadas na semana de referência, exclusive as cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a), que, no trabalho principal, trabalhavam fora do domicílio",
+   "19432",
+   "Mais de uma hora até duas horas"
+  ],
+  "commute_long.1": [
+   "10331",
+   "13556",
+   "Pessoas de 10 anos ou mais de idade residentes em domicílios particulares, ocupadas na semana de referência, exclusive as cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a), que, no trabalho principal, trabalhavam fora do domicílio",
+   "79191",
+   "Mais de duas horas até quatro horas"
+  ],
+  "commute_long.2": [
+   "10331",
+   "13556",
+   "Pessoas de 10 anos ou mais de idade residentes em domicílios particulares, ocupadas na semana de referência, exclusive as cuja condição no domicílio era pensionista, empregado(a) doméstico(a) ou parente do(a) empregado(a) doméstico(a), que, no trabalho principal, trabalhavam fora do domicílio",
+   "79192",
+   "Mais de quatro horas"
+  ],
+  "race_white": [
+   "9605",
+   "93",
+   "População residente",
+   "2776",
+   "Branca"
+  ],
+  "race_black": [
+   "9605",
+   "93",
+   "População residente",
+   "2777",
+   "Preta"
+  ],
+  "race_asian": [
+   "9605",
+   "93",
+   "População residente",
+   "2778",
+   "Amarela"
+  ],
+  "race_mixed": [
+   "9605",
+   "93",
+   "População residente",
+   "2779",
+   "Parda"
+  ],
+  "race_indigenous": [
+   "9605",
+   "93",
+   "População residente",
+   "2780",
+   "Indígena"
+  ],
+  "rel_catholic.0": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "95263",
+   "Católica Apostólica Romana"
+  ],
+  "rel_evangelical.0": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "95277",
+   "Evangélicas"
+  ],
+  "rel_spiritist.0": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "2826",
+   "Espírita"
+  ],
+  "rel_afro.0": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "2827",
+   "Umbanda e Candomblé"
+  ],
+  "rel_other.0": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "95274",
+   "Tradições indígenas"
+  ],
+  "rel_other.1": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "95275",
+   "Outras religiosidades"
+  ],
+  "rel_none.0": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "2836",
+   "Sem religião"
+  ],
+  "rel_undeclared.0": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "12890",
+   "Não sabe"
+  ],
+  "rel_undeclared.1": [
+   "9537",
+   "140",
+   "Pessoas de 10 anos ou mais de idade",
+   "2837",
+   "Sem declaração"
+  ],
+  "age_0": [
+   "9514",
+   "93",
+   "População residente",
+   "93070",
+   "0 a 4 anos"
+  ],
+  "age_5": [
+   "9514",
+   "93",
+   "População residente",
+   "93084",
+   "5 a 9 anos"
+  ],
+  "age_10": [
+   "9514",
+   "93",
+   "População residente",
+   "93085",
+   "10 a 14 anos"
+  ],
+  "age_15": [
+   "9514",
+   "93",
+   "População residente",
+   "93086",
+   "15 a 19 anos"
+  ],
+  "age_20": [
+   "9514",
+   "93",
+   "População residente",
+   "93087",
+   "20 a 24 anos"
+  ],
+  "age_25": [
+   "9514",
+   "93",
+   "População residente",
+   "93088",
+   "25 a 29 anos"
+  ],
+  "age_30": [
+   "9514",
+   "93",
+   "População residente",
+   "93089",
+   "30 a 34 anos"
+  ],
+  "age_35": [
+   "9514",
+   "93",
+   "População residente",
+   "93090",
+   "35 a 39 anos"
+  ],
+  "age_40": [
+   "9514",
+   "93",
+   "População residente",
+   "93091",
+   "40 a 44 anos"
+  ],
+  "age_45": [
+   "9514",
+   "93",
+   "População residente",
+   "93092",
+   "45 a 49 anos"
+  ],
+  "age_50": [
+   "9514",
+   "93",
+   "População residente",
+   "93093",
+   "50 a 54 anos"
+  ],
+  "age_55": [
+   "9514",
+   "93",
+   "População residente",
+   "93094",
+   "55 a 59 anos"
+  ],
+  "age_60": [
+   "9514",
+   "93",
+   "População residente",
+   "93095",
+   "60 a 64 anos"
+  ],
+  "age_65": [
+   "9514",
+   "93",
+   "População residente",
+   "93096",
+   "65 a 69 anos"
+  ],
+  "age_70": [
+   "9514",
+   "93",
+   "População residente",
+   "93097",
+   "70 a 74 anos"
+  ],
+  "age_75": [
+   "9514",
+   "93",
+   "População residente",
+   "93098",
+   "75 a 79 anos"
+  ],
+  "age_80": [
+   "9514",
+   "93",
+   "População residente",
+   "49108",
+   "80 a 84 anos"
+  ],
+  "crop_soy": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40124",
+   "Soja (em grão)"
+  ],
+  "crop_maize": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40122",
+   "Milho (em grão)"
+  ],
+  "crop_sugarcane": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40106",
+   "Cana-de-açúcar"
+  ],
+  "crop_coffee": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40139",
+   "Café (em grão) Total"
+  ],
+  "crop_rice": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40102",
+   "Arroz (em casca)"
+  ],
+  "crop_wheat": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40127",
+   "Trigo (em grão)"
+  ],
+  "crop_beans": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40112",
+   "Feijão (em grão)"
+  ],
+  "herd_cattle": [
+   "3939",
+   "105",
+   "Efetivo dos rebanhos",
+   "2670",
+   "Bovino"
+  ],
+  "herd_pigs": [
+   "3939",
+   "105",
+   "Efetivo dos rebanhos",
+   "32794",
+   "Suíno - total"
+  ],
+  "herd_poultry": [
+   "3939",
+   "105",
+   "Efetivo dos rebanhos",
+   "32796",
+   "Galináceos - total"
+  ],
+  "j_agriculture": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12640",
+   "Agricultura, pecuária, produção florestal, pesca e aquicultura"
+  ],
+  "j_mining": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12641",
+   "Indústrias extrativas"
+  ],
+  "j_manufacturing": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12642",
+   "Indústrias de transformação"
+  ],
+  "j_electricity": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12643",
+   "Eletricidade e gás"
+  ],
+  "j_water": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12644",
+   "Água, esgoto, atividades de gestão de resíduos e descontaminação"
+  ],
+  "j_construction": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "95377",
+   "Construção"
+  ],
+  "j_trade": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12645",
+   "Comércio; reparação de veículos automotores e motocicletas"
+  ],
+  "j_transport": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12646",
+   "Transporte, armazenagem e correio"
+  ],
+  "j_accommodation": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "95379",
+   "Alojamento e alimentação"
+  ],
+  "j_information": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12647",
+   "Informação e comunicação"
+  ],
+  "j_finance": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12648",
+   "Atividades financeiras, de seguros e serviços relacionados"
+  ],
+  "j_real_estate": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "9205",
+   "Atividades imobiliárias"
+  ],
+  "j_professional": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12649",
+   "Atividades profissionais, científicas e técnicas"
+  ],
+  "j_admin": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12650",
+   "Atividades administrativas e serviços complementares"
+  ],
+  "j_public_admin": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "95383",
+   "Administração pública, defesa e seguridade social"
+  ],
+  "j_education": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "95384",
+   "Educação"
+  ],
+  "j_health": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12651",
+   "Saúde humana e serviços sociais"
+  ],
+  "j_arts": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12652",
+   "Artes, cultura, esporte e recreação"
+  ],
+  "j_other": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12653",
+   "Outras atividades de serviços"
+  ],
+  "j_domestic": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "95387",
+   "Serviços domésticos"
+  ],
+  "j_international": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "99809",
+   "Organismos internacionais e outras instituições extraterritoriais"
+  ],
+  "j_undefined": [
+   "10262",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "99810",
+   "Atividades mal especificadas"
+  ],
+  "f_agriculture": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116830",
+   "A Agricultura, pecuária, produção florestal, pesca e aquicultura"
+  ],
+  "f_mining": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116880",
+   "B Indústrias extrativas"
+  ],
+  "f_manufacturing": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116910",
+   "C Indústrias de transformação"
+  ],
+  "f_electricity": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117296",
+   "D Eletricidade e gás"
+  ],
+  "f_water": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117307",
+   "E Água, esgoto, atividades de gestão de resíduos e descontaminação"
+  ],
+  "f_construction": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117329",
+   "F Construção"
+  ],
+  "f_trade": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117363",
+   "G Comércio; reparação de veículos automotores e motocicletas"
+  ],
+  "f_transport": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117484",
+   "H Transporte, armazenagem e correio"
+  ],
+  "f_accommodation": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117543",
+   "I Alojamento e alimentação"
+  ],
+  "f_information": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117555",
+   "J Informação e comunicação"
+  ],
+  "f_finance": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117608",
+   "K Atividades financeiras, de seguros e serviços relacionados"
+  ],
+  "f_real_estate": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117666",
+   "L Atividades imobiliárias"
+  ],
+  "f_professional": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117673",
+   "M Atividades profissionais, científicas e técnicas"
+  ],
+  "f_admin": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117714",
+   "N Atividades administrativas e serviços complementares"
+  ],
+  "f_public_admin": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117774",
+   "O Administração pública, defesa e seguridade social"
+  ],
+  "f_education": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117788",
+   "P Educação"
+  ],
+  "f_health": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117810",
+   "Q Saúde humana e serviços sociais"
+  ],
+  "f_arts": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117838",
+   "R Artes, cultura, esporte e recreação"
+  ],
+  "f_other": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117861",
+   "S Outras atividades de serviços"
+  ],
+  "f_domestic": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117888",
+   "T Serviços domésticos"
+  ],
+  "f_international": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117892",
+   "U Organismos internacionais e outras instituições extraterritoriais"
+  ],
+  "occupation manager": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12630",
+   "Diretores e gerentes"
+  ],
+  "occupation professional": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12631",
+   "Profissionais das ciências e intelectuais"
+  ],
+  "occupation technician": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12632",
+   "Técnicos e profissionais de nível médio"
+  ],
+  "occupation clerk": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12633",
+   "Trabalhadores de apoio administrativo"
+  ],
+  "occupation service": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12634",
+   "Trabalhadores dos serviços, vendedores dos comércios e mercados"
+  ],
+  "occupation farmer": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12635",
+   "Trabalhadores qualificados da agropecuária, florestais, da caça e da pesca"
+  ],
+  "occupation builder": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12636",
+   "Trabalhadores qualificados, operários e artesãos da construção, das artes mecânicas e outros ofícios"
+  ],
+  "occupation operator": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12637",
+   "Operadores de instalações e máquinas e montadores"
+  ],
+  "occupation elementary": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12638",
+   "Ocupações elementares"
+  ],
+  "occupation military": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "12639",
+   "Membros das forças armadas, policiais, bombeiros militares"
+  ],
+  "occupation undefined": [
+   "10264",
+   "4090",
+   "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "8498",
+   "Ocupações mal definidas"
+  ],
+  "transport car.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79197",
+   "Automóvel"
+  ],
+  "transport motorcycle.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79195",
+   "Motocicleta"
+  ],
+  "transport bus.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79208",
+   "Ônibus"
+  ],
+  "transport bus.1": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79209",
+   "BRT ou ônibus de trânsito rápido"
+  ],
+  "transport rail.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79210",
+   "Trem ou metrô"
+  ],
+  "transport bicycle.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79194",
+   "Bicicleta"
+  ],
+  "transport walk.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79193",
+   "A pé"
+  ],
+  "transport van.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79207",
+   "Van, perua ou assemelhados"
+  ],
+  "transport taxi.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79196",
+   "Mototáxi"
+  ],
+  "transport taxi.1": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79198",
+   "Táxi ou assemelhados"
+  ],
+  "transport boat.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79212",
+   "Embarcação de médio e grande porte (acima de 20 pessoas)"
+  ],
+  "transport boat.1": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79213",
+   "Embarcação de pequeno porte (até 20 pessoas)"
+  ],
+  "transport other.0": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79211",
+   "Caminhonete ou caminhão adaptado (pau de arara)"
+  ],
+  "transport other.1": [
+   "10332",
+   "13377",
+   "Pessoas de 10 anos ou mais de idade, ocupadas na semana de referência, que, no trabalho principal, trabalhavam fora do domicílio",
+   "79214",
+   "Outros"
+  ],
+  "CNAE 01 Agricultura e pecuária": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116831",
+   "01 Agricultura, pecuária e serviços relacionados"
+  ],
+  "CNAE 02 Produção florestal": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116866",
+   "02 Produção florestal"
+  ],
+  "CNAE 03 Pesca e aquicultura": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116873",
+   "03 Pesca e aquicultura"
+  ],
+  "CNAE 05 Carvão mineral": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116881",
+   "05 Extração de carvão mineral"
+  ],
+  "CNAE 06 Petróleo e gás natural": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116884",
+   "06 Extração de petróleo e gás natural"
+  ],
+  "CNAE 07 Minerais metálicos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116887",
+   "07 Extração de minerais metálicos"
+  ],
+  "CNAE 08 Minerais não metálicos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116897",
+   "08 Extração de minerais não-metálicos"
+  ],
+  "CNAE 09 Apoio à extração mineral": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116905",
+   "09 Atividades de apoio à extração de minerais"
+  ],
+  "CNAE 10 Alimentos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116911",
+   "10 Fabricação de produtos alimentícios"
+  ],
+  "CNAE 11 Bebidas": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116952",
+   "11 Fabricação de bebidas"
+  ],
+  "CNAE 12 Produtos do fumo": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116960",
+   "12 Fabricação de produtos do fumo"
+  ],
+  "CNAE 13 Têxteis": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116965",
+   "13 Fabricação de produtos têxteis"
+  ],
+  "CNAE 14 Vestuário": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116985",
+   "14 Confecção de artigos do vestuário e acessórios"
+  ],
+  "CNAE 15 Couro e calçados": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "116994",
+   "15 Preparação de couros e fabricação de artefatos de couro, artigos para viagem e calçados"
+  ],
+  "CNAE 16 Produtos de madeira": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117007",
+   "16 Fabricação de produtos de madeira"
+  ],
+  "CNAE 17 Celulose e papel": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117015",
+   "17 Fabricação de celulose, papel e produtos de papel"
+  ],
+  "CNAE 18 Impressão e gravações": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117029",
+   "18 Impressão e reprodução de gravações"
+  ],
+  "CNAE 19 Refino e biocombustíveis": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117039",
+   "19 Fabricação de coque, de produtos derivados do petróleo e de biocombustíveis"
+  ],
+  "CNAE 20 Produtos químicos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117048",
+   "20 Fabricação de produtos químicos"
+  ],
+  "CNAE 21 Medicamentos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117082",
+   "21 Fabricação de produtos farmoquímicos e farmacêuticos"
+  ],
+  "CNAE 22 Borracha e plástico": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117089",
+   "22 Fabricação de produtos de borracha e de material plástico"
+  ],
+  "CNAE 23 Cimento, vidro e cerâmica": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117099",
+   "23 Fabricação de produtos de minerais não-metálicos"
+  ],
+  "CNAE 24 Metalurgia": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117116",
+   "24 Metalurgia"
+  ],
+  "CNAE 25 Produtos de metal": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117136",
+   "25 Fabricação de produtos de metal, exceto máquinas e equipamentos"
+  ],
+  "CNAE 26 Eletrônicos e informática": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117159",
+   "26 Fabricação de equipamentos de informática, produtos eletrônicos e ópticos"
+  ],
+  "CNAE 27 Materiais elétricos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117179",
+   "27 Fabricação de máquinas, aparelhos e materiais elétricos"
+  ],
+  "CNAE 28 Máquinas e equipamentos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117196",
+   "28 Fabricação de máquinas e equipamentos"
+  ],
+  "CNAE 29 Veículos automotores": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117229",
+   "29 Fabricação de veículos automotores, reboques e carrocerias"
+  ],
+  "CNAE 30 Aviões, navios e trens": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117245",
+   "30 Fabricação de outros equipamentos de transporte, exceto veículos automotores"
+  ],
+  "CNAE 31 Móveis": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117261",
+   "31 Fabricação de móveis"
+  ],
+  "CNAE 32 Produtos diversos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117267",
+   "32 Fabricação de produtos diversos"
+  ],
+  "CNAE 33 Manutenção de máquinas": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117283",
+   "33 Manutenção, reparação e instalação de máquinas e equipamentos"
+  ],
+  "CNAE 35 Eletricidade e gás": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117297",
+   "35 Eletricidade, gás e outras utilidades"
+  ],
+  "CNAE 36 Água": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117308",
+   "36 Captação, tratamento e distribuição de água"
+  ],
+  "CNAE 37 Esgoto": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117311",
+   "37 Esgoto e atividades relacionadas"
+  ],
+  "CNAE 38 Coleta e reciclagem de resíduos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117315",
+   "38 Coleta, tratamento e disposição de resíduos; recuperação de materiais"
+  ],
+  "CNAE 39 Descontaminação": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117326",
+   "39 Descontaminação e outros serviços de gestão de resíduos"
+  ],
+  "CNAE 41 Construção de edifícios": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117330",
+   "41 Construção de edifícios"
+  ],
+  "CNAE 42 Obras de infraestrutura": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117335",
+   "42 Obras de infraestrutura"
+  ],
+  "CNAE 43 Serviços para construção": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117348",
+   "43 Serviços especializados para construção"
+  ],
+  "CNAE 45 Comércio e oficinas de veículos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117364",
+   "45 Comércio e reparação de veículos automotores e motocicletas"
+  ],
+  "CNAE 46 Atacado": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117376",
+   "46 Comércio por atacado, exceto veículos automotores e motocicletas"
+  ],
+  "CNAE 47 Varejo": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117438",
+   "47 Comércio varejista"
+  ],
+  "CNAE 49 Transporte terrestre": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117485",
+   "49 Transporte terrestre"
+  ],
+  "CNAE 50 Transporte aquaviário": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117501",
+   "50 Transporte aquaviário"
+  ],
+  "CNAE 51 Transporte aéreo": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117513",
+   "51 Transporte aéreo"
+  ],
+  "CNAE 52 Armazenagem e apoio ao transporte": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117521",
+   "52 Armazenamento e atividades auxiliares dos transportes"
+  ],
+  "CNAE 52.3 Serviços portuários": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117530",
+   "52.3 Atividades auxiliares dos transportes aquaviários"
+  ],
+  "CNAE 52.4 Serviços aeroportuários": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117534",
+   "52.4 Atividades auxiliares dos transportes aéreos"
+  ],
+  "CNAE 53 Correio e entregas": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117538",
+   "53 Correio e outras atividades de entrega"
+  ],
+  "CNAE 55 Hotéis e pousadas": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117544",
+   "55 Alojamento"
+  ],
+  "CNAE 56 Restaurantes e bares": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117549",
+   "56 Alimentação"
+  ],
+  "CNAE 58 Edição": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117556",
+   "58 Edição e edição integrada à impressão"
+  ],
+  "CNAE 59 Cinema, vídeo e música": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117567",
+   "59 Atividades cinematográficas, produção de vídeos e de programas de televisão; gravação de som e edição de música"
+  ],
+  "CNAE 60 Rádio e televisão": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117575",
+   "60 Atividades de rádio e de televisão"
+  ],
+  "CNAE 61 Telecomunicações": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117581",
+   "61 Telecomunicações"
+  ],
+  "CNAE 62 Tecnologia da informação": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117594",
+   "62 Atividades dos serviços de tecnologia da informação"
+  ],
+  "CNAE 63 Serviços de informação": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117601",
+   "63 Atividades de prestação de serviços de informação"
+  ],
+  "CNAE 64 Bancos e serviços financeiros": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117609",
+   "64 Atividades de serviços financeiros"
+  ],
+  "CNAE 65 Seguros e previdência": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117641",
+   "65 Seguros, resseguros, previdência complementar e planos de saúde"
+  ],
+  "CNAE 66 Apoio a finanças e seguros": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117654",
+   "66 Atividades auxiliares dos serviços financeiros, seguros, previdência complementar e planos de saúde"
+  ],
+  "CNAE 68 Atividades imobiliárias": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117667",
+   "68 Atividades imobiliárias"
+  ],
+  "CNAE 69 Direito e contabilidade": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117674",
+   "69 Atividades jurídicas, de contabilidade e de auditoria"
+  ],
+  "CNAE 70 Sedes de empresas e consultoria": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117680",
+   "70 Atividades de sedes de empresas e de consultoria em gestão empresarial"
+  ],
+  "CNAE 71 Arquitetura e engenharia": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117685",
+   "71 Serviços de arquitetura e engenharia; testes e análises técnicas"
+  ],
+  "CNAE 72 Pesquisa e desenvolvimento": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117692",
+   "72 Pesquisa e desenvolvimento científico"
+  ],
+  "CNAE 73 Publicidade e pesquisa de mercado": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117697",
+   "73 Publicidade e pesquisa de mercado"
+  ],
+  "CNAE 74 Outros serviços técnicos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117704",
+   "74 Outras atividades profissionais, científicas e técnicas"
+  ],
+  "CNAE 75 Veterinária": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117711",
+   "75 Atividades veterinárias"
+  ],
+  "CNAE 77 Aluguel de bens": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117715",
+   "77 Aluguéis não-imobiliários e gestão de ativos intangíveis não-financeiros"
+  ],
+  "CNAE 78 Contratação de mão de obra": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117731",
+   "78 Seleção, agenciamento e locação de mão-de-obra"
+  ],
+  "CNAE 79 Agências de viagens": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117738",
+   "79 Agências de viagens, operadores turísticos e serviços de reservas"
+  ],
+  "CNAE 80 Vigilância e segurança": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117744",
+   "80 Atividades de vigilância, segurança e investigação"
+  ],
+  "CNAE 81 Limpeza e serviços para edifícios": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117752",
+   "81 Serviços para edifícios e atividades paisagísticas"
+  ],
+  "CNAE 82 Apoio administrativo e teleatendimento": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117762",
+   "82 Serviços de escritório, de apoio administrativo e outros serviços prestados às empresas"
+  ],
+  "CNAE 84 Administração pública": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117775",
+   "84 Administração pública, defesa e seguridade social"
+  ],
+  "CNAE 84.22 Defesa": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117782",
+   "84.22-1 Defesa"
+  ],
+  "CNAE 85 Educação": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117789",
+   "85 Educação"
+  ],
+  "CNAE 85.3 Ensino superior": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117796",
+   "85.3 Educação superior"
+  ],
+  "CNAE 86 Saúde": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117811",
+   "86 Atividades de atenção à saúde humana"
+  ],
+  "CNAE 87 Residências assistenciais": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117827",
+   "87 Atividades de atenção à saúde humana integradas com assistência social, prestadas em residências coletivas e particulares"
+  ],
+  "CNAE 88 Assistência social": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117835",
+   "88 Serviços de assistência social sem alojamento"
+  ],
+  "CNAE 90 Artes e espetáculos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117839",
+   "90 Atividades artísticas, criativas e de espetáculos"
+  ],
+  "CNAE 91 Museus, bibliotecas e patrimônio": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117844",
+   "91 Atividades ligadas ao patrimônio cultural e ambiental"
+  ],
+  "CNAE 92 Jogos e apostas": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117849",
+   "92 Atividades de exploração de jogos de azar e apostas"
+  ],
+  "CNAE 93 Esporte e lazer": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117852",
+   "93 Atividades esportivas e de recreação e lazer"
+  ],
+  "CNAE 94 Associações e sindicatos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117862",
+   "94 Atividades de organizações associativas"
+  ],
+  "CNAE 94.91 Organizações religiosas": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117871",
+   "94.91-0 Atividades de organizações religiosas"
+  ],
+  "CNAE 95 Conserto de objetos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117875",
+   "95 Reparação e manutenção de equipamentos de informática e comunicação e de objetos pessoais e domésticos"
+  ],
+  "CNAE 96 Serviços pessoais": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117882",
+   "96 Outras atividades de serviços pessoais"
+  ],
+  "CNAE 97 Serviços domésticos": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117889",
+   "97 Serviços domésticos"
+  ],
+  "CNAE 99 Organismos internacionais": [
+   "9528",
+   "708",
+   "Pessoal ocupado assalariado",
+   "117893",
+   "99 Organismos internacionais e outras instituições extraterritoriais"
+  ],
+  "va_agro": [
+   "5938",
+   "513",
+   "Valor adicionado bruto a preços correntes da agropecuária",
+   "-",
+   "-"
+  ],
+  "va_industry": [
+   "5938",
+   "517",
+   "Valor adicionado bruto a preços correntes da indústria",
+   "-",
+   "-"
+  ],
+  "va_services": [
+   "5938",
+   "6575",
+   "Valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social",
+   "-",
+   "-"
+  ],
+  "va_public": [
+   "5938",
+   "525",
+   "Valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social",
+   "-",
+   "-"
+  ],
+  "resource coffee_arabica": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40140",
+   "Café (em grão) Arábica"
+  ],
+  "resource coffee_canephora": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40141",
+   "Café (em grão) Canephora"
+  ],
+  "resource cocoa": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40138",
+   "Cacau (em amêndoa)"
+  ],
+  "resource orange": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40151",
+   "Laranja"
+  ],
+  "resource cotton": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40099",
+   "Algodão herbáceo (em caroço)"
+  ],
+  "resource grapes": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40274",
+   "Uva"
+  ],
+  "resource apple": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40260",
+   "Maçã"
+  ],
+  "resource acai": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "45982",
+   "Açaí"
+  ],
+  "resource pepper": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40269",
+   "Pimenta-do-reino"
+  ],
+  "resource tobacco": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40113",
+   "Fumo (em folha)"
+  ],
+  "resource buffalo": [
+   "3939",
+   "105",
+   "Efetivo dos rebanhos",
+   "-",
+   "-"
+  ],
+  "resource soy": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40124",
+   "Soja (em grão)"
+  ],
+  "resource corn": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40122",
+   "Milho (em grão)"
+  ],
+  "resource sugarcane": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40106",
+   "Cana-de-açúcar"
+  ],
+  "resource rice": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40102",
+   "Arroz (em casca)"
+  ],
+  "resource cassava": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40119",
+   "Mandioca"
+  ],
+  "resource wheat": [
+   "5457",
+   "214",
+   "Quantidade produzida",
+   "40127",
+   "Trigo (em grão)"
+  ],
+  "resource cattle": [
+   "3939",
+   "105",
+   "Efetivo dos rebanhos",
+   "2670",
+   "Bovino"
+  ],
+  "resource pigs": [
+   "3939",
+   "105",
+   "Efetivo dos rebanhos",
+   "32794",
+   "Suíno - total"
+  ],
+  "resource poultry": [
+   "3939",
+   "105",
+   "Efetivo dos rebanhos",
+   "32796",
+   "Galináceos - total"
+  ]
+ }
+}

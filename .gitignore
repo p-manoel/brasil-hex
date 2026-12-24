@@ -1,0 +1,13 @@
+# downloads and everything derived from them that is not published (raw holds personal data: data/raw/capes)
+/data/
+dist/
+dist.part/
+.venv/
+__pycache__/
+node_modules/
+*.pyc
+*.part
+*.tmp
+.DS_Store
+.claude/
+out/

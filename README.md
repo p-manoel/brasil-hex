@@ -1,0 +1,114 @@
+# Brasil em Hexágonos
+
+O país real como um mapa de estratégia: o Brasil em hexágonos de 25 km, com 467 cidades, 27 unidades da federação, 5.570
+municípios, lentes (renda, escolaridade, saneamento, biomas, queimadas e outras), recursos, rodovias, ferrovias, áreas
+protegidas e maravilhas. Tudo vem de dados públicos. É um site estático: HTML, JavaScript e arquivos JSON, sem servidor,
+sem rastreamento e sem dependências no navegador. Em português, com versão em inglês.
+
+**Adaptação de [usaciv](https://karpathy.ai/usaciv/), de Andrej Karpathy** (© 2026, licença MIT; código original em
+<https://karpathy.ai/usaciv/usaciv-source.zip>). Este projeto não é afiliado ao original.
+
+## Rodar no seu computador
+
+Com os dados já construídos (`web/data/`), basta servir a pasta `web/`:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory web
+```
+
+e abrir <http://127.0.0.1:8765>. (Abrir o `index.html` direto do disco não funciona.)
+
+## Construir os dados
+
+Precisa de Python 3.14.
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/pip install -r requirements.lock
+```
+
+**Com internet** (baixa as fontes, cerca de 1,7 GB em `data/raw/`, processa, constrói e confere):
+
+```sh
+.venv/bin/python -m pipeline all
+```
+
+**Sem internet**, depois que os arquivos já foram baixados:
+
+```sh
+.venv/bin/python -m pipeline all --offline
+```
+
+Se faltar algum arquivo, o comando diz qual fonte e para antes de processar. Passo a passo:
+
+| Comando | O que faz |
+|---|---|
+| `python -m pipeline list` | fontes e construtores |
+| `python -m pipeline fetch [fonte]` | baixa (usa o cache; `--force` baixa de novo) |
+| `python -m pipeline process [fonte]` | `data/raw` → `data/interim` |
+| `python -m pipeline build [construtor]` | `data/interim` → `web/data` (`--force`, `--deps`) |
+| `python -m pipeline check` | confere os contratos, os totais e o tamanho dos arquivos |
+| `python -m pipeline serve` | serve `web/` |
+| `python -m pipeline package` | monta `dist/`, pronto para qualquer hospedagem estática |
+
+(Use `.venv/bin/python` no lugar de `python`.)
+
+## Publicar
+
+`package` cria `dist/` com o site e a licença. CSS, JavaScript e dados ficam em `dist/a/<versão>/` e podem ter cache longo;
+sirva `index.html` com cache curto e ative a compressão gzip ou brotli. O comando **não envia nada**. Antes de publicar, leia
+as licenças em [docs/SOURCES.md](docs/SOURCES.md), em especial a ODbL das usinas da ANEEL, e complete `og:url` e `og:image`
+em `web/index.html` com o seu endereço.
+
+## Testes
+
+```sh
+.venv/bin/python -m unittest discover -s tests
+node --test tests/js/*.test.mjs
+```
+
+## Organização
+
+| Pasta | Conteúdo |
+|---|---|
+| `pipeline/sources/` | um módulo por fonte: baixar e processar |
+| `pipeline/build/` | construtores dos JSON |
+| `pipeline/core/` | grade, projeção, downloads, armazenamento |
+| `web/` | o site |
+| `docs/` | [contratos dos dados](docs/DATA_CONTRACTS.md), [fontes](docs/SOURCES.md), ícones |
+
+## Limites
+
+- Os anos variam por tema (Censo 2022, PIB 2021 e 2023, CAPES 2024, empresas 2024); cada lente mostra o seu.
+- Totais de estados e do país são somas de municípios, não de hexágonos. Um hexágono mistura os municípios que cobre.
+- Valor desconhecido ou sob sigilo aparece como desconhecido, nunca como zero.
+- Recursos mostram só os locais acima de um corte; não são a produção total.
+
+## Licença e créditos
+
+Código: MIT (ver [LICENSE](LICENSE)), mantido o aviso de Andrej Karpathy. **A licença MIT não cobre os dados**, que seguem
+os termos de cada publicador ([docs/SOURCES.md](docs/SOURCES.md)).
+
+---
+
+## English
+
+**Brazil in Hexes** draws the real country as a strategy map: 25 km hexes, 467 cities, 27 federative units, 5,570
+municipalities, lenses, resources, roads, railways, protected areas and wonders, all from public data. It is a static site
+with no server, no tracking and no browser dependencies, in Portuguese and English (`?lang=en`).
+
+It is an **adaptation of [usaciv](https://karpathy.ai/usaciv/) by Andrej Karpathy** (© 2026, MIT licence; original source at
+<https://karpathy.ai/usaciv/usaciv-source.zip>). This project is not affiliated with the original.
+
+**Run it** with the built data: `python3 -m http.server 8765 --bind 127.0.0.1 --directory web`, then open
+<http://127.0.0.1:8765>.
+
+**Build it** (Python 3.14): `python3.14 -m venv .venv && .venv/bin/pip install -r requirements.lock`, then
+`.venv/bin/python -m pipeline all` (downloads about 1.7 GB), or `... all --offline` once the files are cached. `check`
+validates the data; `package` writes a static `dist/` and uploads nothing.
+
+**Test:** `.venv/bin/python -m unittest discover -s tests` and `node --test tests/js/*.test.mjs`.
+
+**Licences:** the code is MIT. The data is **not**: each publisher's terms apply, listed in
+[docs/SOURCES.md](docs/SOURCES.md). The power plant data (ANEEL SIGA) is under the ODbL, which requires attribution and
+share-alike for derived databases.

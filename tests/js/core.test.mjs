@@ -1,0 +1,78 @@
+// The core without a browser: the URL hash with extensions that register late, downloads that fail, and codes of
+// municipalities newer than the census.
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const page = { hash: "", pathname: "/", search: "" };
+const go = (u) => { page.hash = u.includes("#") ? u.slice(u.indexOf("#")) : ""; };
+globalThis.location = page;
+globalThis.window = { addEventListener() {} };
+globalThis.history = { pushState: (a, b, u) => go(u), replaceState: (a, b, u) => go(u) };
+
+const { createHashState } = await import("../../web/js/app/api.js");
+const { loadJSON, retryable } = await import("../../web/js/app/data.js");
+const { createMunis } = await import("../../web/js/munis.js");
+
+/** The hash state of a page opened at `hash`; core is the app's side of it. */
+function openAt(hash) {
+  page.hash = hash;
+  const core = { city: null, at: [10, 20, 1] };
+  const url = createHashState({ read: () => core, apply: (p) => { core.city = p.city; } });
+  url.applyCurrent(true);
+  return { core, url };
+}
+const key = () => { const k = { value: null, get: () => k.value, set: (v) => { k.value = v; } }; return k; };
+
+test("a key keeps its place in the URL until its extension registers, and then arrives", async () => {
+  const { url } = openAt("#city=2927408&view=city&advisor=trabalho");
+  url.flush(); // the flight to the city landed before the extensions are here
+  assert.equal(page.hash, "#city=2927408&at=10,20,1&view=city&advisor=trabalho");
+  const view = key(), advisor = key();
+  url.register("view", view);
+  url.register("advisor", advisor);
+  await null;
+  assert.deepEqual([view.value, advisor.value], ["city", "trabalho"]);
+  view.value = advisor.value = null; // from now on the extensions decide
+  url.flush();
+  assert.equal(page.hash, "#city=2927408&at=10,20,1");
+});
+
+test("a view that was waiting for one city never opens on another", async () => {
+  for (const city of ["3550308", null]) for (const written of [true, false]) {
+    const { core, url } = openAt("#city=2927408&view=city&advisor=trabalho");
+    core.city = city;
+    if (written) {
+      url.flush();
+      assert.equal(page.hash, `#${city ? `city=${city}&` : ""}at=10,20,1&advisor=trabalho`);
+    } // else the extension registers before the URL has caught up
+    const view = key();
+    url.register("view", view);
+    await null;
+    assert.equal(view.value, null);
+  }
+});
+
+test("a failed download is forgotten; a success and a missing file are kept", async () => {
+  const answers = [() => { throw new TypeError("network"); }, () => ({ ok: false, status: 503 }), () => ({ ok: true, status: 200, json: async () => [1] })];
+  let calls = 0;
+  globalThis.fetch = async () => answers[calls++]();
+  const load = retryable(() => loadJSON("citizens", { optional: true }));
+  await assert.rejects(load());
+  await assert.rejects(load());
+  const [a, b] = await Promise.all([load(), load()]);
+  assert.deepEqual([a, b, calls], [[1], [1], 3]);
+  globalThis.fetch = async () => ({ ok: false, status: 404 });
+  assert.equal(await loadJSON("gone", { optional: true }), null);
+  await assert.rejects(loadJSON("munis"));
+});
+
+test("a municipality newer than the census leads to its parent", () => {
+  const world = { states: [{ fips: "51", abbr: "MT", name: "Mato Grosso" }], counties: [{ geoid: "5107925", name: "Sorriso" }, { geoid: "5106240", name: "Nova Ubiratã" }], county: [] };
+  const munis = createMunis({ world, weights: {}, cities: [] });
+  assert.equal(munis.resolve("5101837"), null);
+  assert.deepEqual(munis.resolve("5106240"), { index: 1, extra: null });
+  const extra = { geoid: "5101837", name: "Boa Esperança do Norte", parents: ["5106240", "5107925"] };
+  munis.fill({ fields: [], cols: {}, extra: [extra] }, { cells: [] });
+  assert.deepEqual(munis.resolve("5101837"), { index: 1, extra });
+  assert.equal(munis.resolve("9999999"), null);
+});

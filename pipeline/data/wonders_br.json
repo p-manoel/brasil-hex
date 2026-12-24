@@ -1,0 +1,1293 @@
+{
+ "universities": {
+  "method": "Distinct ID_PESSOA with DS_CATEGORIA_DOCENTE = PERMANENTE per institution, all campus entries of one institution grouped, 2024; top 12, at most 2 per city; city = the campus entry with the most faculty. Counts only; no personal data is kept.",
+  "source": "https://dadosabertos.capes.gov.br/dataset/0be9cfba-56e8-4da1-b3cc-0a05412eba3d/resource/4b256d1c-9448-4598-bf1d-9d8d8df633de/download/br-capes-colsucup-docente-2024-2025-12-01.csv",
+  "rows": [
+   {
+    "abbr": "USP",
+    "faculty": 5345,
+    "name": "Universidade de São Paulo",
+    "muni": "São Paulo",
+    "uf": "SP"
+   },
+   {
+    "abbr": "UFRJ",
+    "faculty": 2592,
+    "name": "Universidade Federal do Rio de Janeiro",
+    "muni": "Rio de Janeiro",
+    "uf": "RJ"
+   },
+   {
+    "abbr": "UNESP",
+    "faculty": 2466,
+    "name": "Universidade Estadual Paulista",
+    "muni": "Botucatu",
+    "uf": "SP"
+   },
+   {
+    "abbr": "UFMG",
+    "faculty": 2048,
+    "name": "Universidade Federal de Minas Gerais",
+    "muni": "Belo Horizonte",
+    "uf": "MG"
+   },
+   {
+    "abbr": "UFRGS",
+    "faculty": 1935,
+    "name": "Universidade Federal do Rio Grande do Sul",
+    "muni": "Porto Alegre",
+    "uf": "RS"
+   },
+   {
+    "abbr": "UNICAMP",
+    "faculty": 1886,
+    "name": "Universidade Estadual de Campinas",
+    "muni": "Campinas",
+    "uf": "SP"
+   },
+   {
+    "abbr": "UnB",
+    "faculty": 1667,
+    "name": "Universidade de Brasília",
+    "muni": "Brasília",
+    "uf": "DF"
+   },
+   {
+    "abbr": "UFSC",
+    "faculty": 1574,
+    "name": "Universidade Federal de Santa Catarina",
+    "muni": "Florianópolis",
+    "uf": "SC"
+   },
+   {
+    "abbr": "UFF",
+    "faculty": 1555,
+    "name": "Universidade Federal Fluminense",
+    "muni": "Niterói",
+    "uf": "RJ"
+   },
+   {
+    "abbr": "UFPR",
+    "faculty": 1507,
+    "name": "Universidade Federal do Paraná",
+    "muni": "Curitiba",
+    "uf": "PR"
+   },
+   {
+    "abbr": "UFBA",
+    "faculty": 1411,
+    "name": "Universidade Federal da Bahia",
+    "muni": "Salvador",
+    "uf": "BA"
+   },
+   {
+    "abbr": "UFPE",
+    "faculty": 1390,
+    "name": "Universidade Federal de Pernambuco",
+    "muni": "Recife",
+    "uf": "PE"
+   }
+  ]
+ },
+ "wonders": [
+  {
+   "id": "iguacu",
+   "rule": "unesco_natural",
+   "motif": "waterfall",
+   "name": "Parque Nacional do Iguaçu",
+   "name_en": "Iguaçu National Park",
+   "short": "Iguaçu",
+   "points": [
+    [
+     -54.4367,
+     -25.6953
+    ]
+   ],
+   "uf": "PR",
+   "muni": "Foz do Iguaçu",
+   "text": "Cataratas do rio Iguaçu, na fronteira com a Argentina, cercadas por Mata Atlântica.",
+   "text_en": "Waterfalls of the Iguaçu River on the border with Argentina, surrounded by Atlantic Forest.",
+   "source": "https://whc.unesco.org/en/list/355",
+   "metrics": {
+    "whc_id": 355
+   },
+   "units": [
+    "do Iguaçu"
+   ],
+   "source_en": "https://whc.unesco.org/en/list/355"
+  },
+  {
+   "id": "veadeiros_emas",
+   "rule": "unesco_natural",
+   "motif": "canyon",
+   "name": "Chapada dos Veadeiros e Emas",
+   "name_en": "Chapada dos Veadeiros and Emas",
+   "short": "Veadeiros",
+   "points": [
+    [
+     -47.41,
+     -13.97
+    ],
+    [
+     -52.91,
+     -18.12
+    ]
+   ],
+   "uf": "GO",
+   "muni": "Alto Paraíso de Goiás",
+   "text": "Dois parques nacionais que protegem paisagens do Cerrado em Goiás.",
+   "text_en": "Two national parks protecting Cerrado landscapes in Goiás.",
+   "source": "https://whc.unesco.org/en/list/1035",
+   "metrics": {
+    "whc_id": 1035
+   },
+   "units": [
+    "Veadeiros",
+    "das Emas"
+   ],
+   "source_en": "https://whc.unesco.org/en/list/1035"
+  },
+  {
+   "id": "lencois",
+   "rule": "unesco_natural",
+   "motif": "dunes",
+   "name": "Lençóis Maranhenses",
+   "name_en": "Lençóis Maranhenses",
+   "short": "Lençóis",
+   "points": [
+    [
+     -43.1333,
+     -2.4833
+    ]
+   ],
+   "uf": "MA",
+   "muni": null,
+   "text": "Campos de dunas brancas com lagoas formadas pelas chuvas, no litoral do Maranhão.",
+   "text_en": "White dune fields with rain-fed lagoons on the coast of Maranhão.",
+   "source": "https://whc.unesco.org/en/list/1611",
+   "metrics": {
+    "whc_id": 1611
+   },
+   "units": [
+    "Lençóis Maranhenses"
+   ],
+   "source_en": "https://whc.unesco.org/en/list/1611"
+  },
+  {
+   "id": "peruacu",
+   "rule": "unesco_natural",
+   "motif": "canyon",
+   "name": "Parque Nacional Cavernas do Peruaçu",
+   "name_en": "Cavernas do Peruaçu National Park",
+   "short": "Peruaçu",
+   "points": [
+    [
+     -44.2239,
+     -15.1111
+    ]
+   ],
+   "uf": "MG",
+   "muni": null,
+   "text": "Cânion calcário com grandes cavernas e pinturas rupestres, no norte de Minas Gerais.",
+   "text_en": "Limestone canyon with large caves and rock art in northern Minas Gerais.",
+   "source": "https://whc.unesco.org/en/list/1747",
+   "metrics": {
+    "whc_id": 1747
+   },
+   "units": [
+    "Peruaçu"
+   ],
+   "source_en": "https://whc.unesco.org/en/list/1747"
+  },
+  {
+   "id": "amazonia_central",
+   "rule": "unesco_natural",
+   "motif": "rainforest",
+   "name": "Complexo de Conservação da Amazônia Central",
+   "name_en": "Central Amazon Conservation Complex",
+   "short": "Amazônia Central",
+   "points": [
+    [
+     -62.0083,
+     -2.3333
+    ]
+   ],
+   "uf": "AM",
+   "muni": null,
+   "text": "Conjunto de áreas protegidas com floresta de terra firme, várzea e igapó.",
+   "text_en": "A group of protected areas with upland, floodplain and flooded forest.",
+   "source": "https://whc.unesco.org/en/list/998",
+   "metrics": {
+    "whc_id": 998
+   },
+   "units": [
+    "do Jaú"
+   ],
+   "source_en": "https://whc.unesco.org/en/list/998"
+  },
+  {
+   "id": "noronha",
+   "rule": "unesco_natural",
+   "motif": "reef",
+   "name": "Fernando de Noronha e Atol das Rocas",
+   "name_en": "Fernando de Noronha and Rocas Atoll",
+   "short": "Noronha",
+   "points": [
+    [
+     -32.4251,
+     -3.8579
+    ]
+   ],
+   "uf": "PE",
+   "muni": "Fernando de Noronha",
+   "text": "Ilhas oceânicas do Atlântico, importantes para golfinhos, tartarugas e aves marinhas.",
+   "text_en": "Atlantic oceanic islands, important for dolphins, turtles and seabirds.",
+   "source": "https://whc.unesco.org/en/list/1000",
+   "metrics": {
+    "whc_id": 1000
+   },
+   "source_en": "https://whc.unesco.org/en/list/1000"
+  },
+  {
+   "id": "pantanal",
+   "rule": "unesco_natural",
+   "motif": "wetland",
+   "name": "Complexo de Áreas Protegidas do Pantanal",
+   "name_en": "Pantanal Conservation Area",
+   "short": "Pantanal",
+   "points": [
+    [
+     -57.5,
+     -17.4
+    ]
+   ],
+   "uf": "MT",
+   "muni": null,
+   "text": "Parte protegida do Pantanal, uma das maiores áreas úmidas do mundo.",
+   "text_en": "A protected part of the Pantanal, one of the world's largest wetlands.",
+   "source": "https://whc.unesco.org/en/list/999",
+   "metrics": {
+    "whc_id": 999
+   },
+   "units": [
+    "do Pantanal"
+   ],
+   "source_en": "https://whc.unesco.org/en/list/999"
+  },
+  {
+   "id": "descobrimento",
+   "rule": "unesco_natural",
+   "motif": "coast",
+   "name": "Costa do Descobrimento",
+   "name_en": "Discovery Coast",
+   "short": "Descobrimento",
+   "points": [
+    [
+     -39.25,
+     -16.5
+    ]
+   ],
+   "uf": "BA",
+   "muni": null,
+   "text": "Reservas de Mata Atlântica no sul da Bahia e norte do Espírito Santo.",
+   "text_en": "Atlantic Forest reserves in southern Bahia and northern Espírito Santo.",
+   "source": "https://whc.unesco.org/en/list/892",
+   "metrics": {
+    "whc_id": 892
+   },
+   "source_en": "https://whc.unesco.org/en/list/892"
+  },
+  {
+   "id": "mata_atlantica_sudeste",
+   "rule": "unesco_natural",
+   "motif": "rainforest",
+   "name": "Reservas de Mata Atlântica do Sudeste",
+   "name_en": "Atlantic Forest South-East Reserves",
+   "short": "Mata Atlântica",
+   "points": [
+    [
+     -48.0,
+     -24.1667
+    ]
+   ],
+   "uf": "SP",
+   "muni": null,
+   "text": "Grandes trechos contínuos de Mata Atlântica no Paraná e em São Paulo.",
+   "text_en": "Large continuous tracts of Atlantic Forest in Paraná and São Paulo.",
+   "source": "https://whc.unesco.org/en/list/893",
+   "metrics": {
+    "whc_id": 893
+   },
+   "source_en": "https://whc.unesco.org/en/list/893"
+  },
+  {
+   "id": "paraty",
+   "rule": "unesco_natural",
+   "motif": "coast",
+   "name": "Paraty e Ilha Grande",
+   "name_en": "Paraty and Ilha Grande",
+   "short": "Paraty",
+   "points": [
+    [
+     -44.6854,
+     -23.0186
+    ]
+   ],
+   "uf": "RJ",
+   "muni": null,
+   "text": "Sítio misto: centro histórico, cultura viva e Mata Atlântica junto ao mar.",
+   "text_en": "A mixed site: historic town, living culture and Atlantic Forest by the sea.",
+   "source": "https://whc.unesco.org/en/list/1308",
+   "metrics": {
+    "whc_id": 1308
+   },
+   "units": [
+    "Serra da Bocaina"
+   ],
+   "source_en": "https://whc.unesco.org/en/list/1308"
+  },
+  {
+   "id": "baleia_franca",
+   "rule": "most_visited",
+   "motif": "coast",
+   "name": "APA da Baleia Franca",
+   "name_en": "Baleia Franca Protected Area",
+   "short": "Baleia Franca",
+   "points": [
+    [
+     -48.6703,
+     -28.24
+    ]
+   ],
+   "uf": "SC",
+   "muni": null,
+   "text": "Área de proteção no litoral sul de Santa Catarina, onde baleias-francas passam o inverno e a primavera.",
+   "text_en": "Protected area on the southern coast of Santa Catarina, where southern right whales spend winter and spring.",
+   "source": "Visitação 2025 em unidades federais, segundo o ICMBio (citado pela imprensa; transcrito à mão)",
+   "metrics": {},
+   "units": [
+    "Baleia Franca"
+   ],
+   "source_en": "2025 visits to federal units, per ICMBio (quoted in the press; typed by hand)"
+  },
+  {
+   "id": "tijuca",
+   "rule": "most_visited",
+   "motif": "sugarloaf",
+   "name": "Parque Nacional da Tijuca",
+   "name_en": "Tijuca National Park",
+   "short": "Tijuca",
+   "points": [
+    [
+     -43.2778,
+     -22.9594
+    ]
+   ],
+   "uf": "RJ",
+   "muni": "Rio de Janeiro",
+   "text": "Floresta urbana no Rio de Janeiro, com mais de 4,9 milhões de visitas em 2025.",
+   "text_en": "An urban forest in Rio de Janeiro, with more than 4.9 million visits in 2025.",
+   "source": "Visitação 2025 em unidades federais, segundo o ICMBio (citado pela imprensa; transcrito à mão)",
+   "metrics": {
+    "visits_2025_min": 4900000
+   },
+   "units": [
+    "da Tijuca"
+   ],
+   "source_en": "2025 visits to federal units, per ICMBio (quoted in the press; typed by hand)"
+  },
+  {
+   "id": "jericoacoara",
+   "rule": "most_visited",
+   "motif": "dunes",
+   "name": "Parque Nacional de Jericoacoara",
+   "name_en": "Jericoacoara National Park",
+   "short": "Jericoacoara",
+   "points": [
+    [
+     -40.5,
+     -2.8167
+    ]
+   ],
+   "uf": "CE",
+   "muni": null,
+   "text": "Dunas, lagoas e praias no Ceará, com mais de 1,3 milhão de visitas em 2025.",
+   "text_en": "Dunes, lagoons and beaches in Ceará, with more than 1.3 million visits in 2025.",
+   "source": "Visitação 2025 em unidades federais, segundo o ICMBio (citado pela imprensa; transcrito à mão)",
+   "metrics": {
+    "visits_2025_min": 1300000
+   },
+   "units": [
+    "Jericoacoara"
+   ],
+   "source_en": "2025 visits to federal units, per ICMBio (quoted in the press; typed by hand)"
+  },
+  {
+   "id": "sao_francisco",
+   "rule": "most_visited",
+   "motif": "canyon",
+   "name": "Monumento Natural do Rio São Francisco",
+   "name_en": "São Francisco River Natural Monument",
+   "short": "São Francisco",
+   "points": [
+    [
+     -38.0034,
+     -9.5147
+    ]
+   ],
+   "uf": null,
+   "muni": null,
+   "text": "Cânion alagado do rio São Francisco, com cerca de 1,17 milhão de visitas em 2025.",
+   "text_en": "A flooded canyon of the São Francisco River, with about 1.17 million visits in 2025.",
+   "source": "Visitação 2025 em unidades federais, segundo o ICMBio (citado pela imprensa; transcrito à mão)",
+   "metrics": {
+    "visits_2025": 1170000
+   },
+   "units": [
+    "Rio São Francisco"
+   ],
+   "source_en": "2025 visits to federal units, per ICMBio (quoted in the press; typed by hand)"
+  },
+  {
+   "id": "neblina",
+   "rule": "extremes",
+   "motif": "peak",
+   "name": "Pico da Neblina",
+   "name_en": "Pico da Neblina",
+   "short": "Neblina",
+   "points": [
+    [
+     -66.0075,
+     0.8
+    ]
+   ],
+   "uf": "AM",
+   "muni": null,
+   "text": "Ponto mais alto do Brasil, na serra do Imeri.",
+   "text_en": "Brazil's highest point, in the Imeri range.",
+   "source": "IBGE, Anuário Estatístico 2024, tabela 1.3.2.1 (altitude e posição): https://anuario.ibge.gov.br/images/aeb/2024/s1/2_pdf/s1t3201.pdf",
+   "metrics": {
+    "elevation_m": 2995
+   },
+   "source_en": "IBGE, Statistical Yearbook 2024, table 1.3.2.1 (altitude and position): https://anuario.ibge.gov.br/images/aeb/2024/s1/2_pdf/s1t3201.pdf"
+  },
+  {
+   "id": "bandeira",
+   "rule": "extremes",
+   "motif": "peak",
+   "name": "Pico da Bandeira",
+   "name_en": "Pico da Bandeira",
+   "short": "Bandeira",
+   "points": [
+    [
+     -41.7958,
+     -20.4347
+    ]
+   ],
+   "uf": null,
+   "muni": null,
+   "text": "Pico mais alto da serra do Caparaó, entre Minas Gerais e Espírito Santo.",
+   "text_en": "Highest peak of the Caparaó range, between Minas Gerais and Espírito Santo.",
+   "source": "IBGE, Anuário Estatístico 2024, tabela 1.3.2.1 (altitude e posição): https://anuario.ibge.gov.br/images/aeb/2024/s1/2_pdf/s1t3201.pdf",
+   "metrics": {
+    "elevation_m": 2891
+   },
+   "source_en": "IBGE, Statistical Yearbook 2024, table 1.3.2.1 (altitude and position): https://anuario.ibge.gov.br/images/aeb/2024/s1/2_pdf/s1t3201.pdf"
+  },
+  {
+   "id": "roraima",
+   "rule": "extremes",
+   "motif": "tepui",
+   "name": "Monte Roraima",
+   "name_en": "Mount Roraima",
+   "short": "Roraima",
+   "points": [
+    [
+     -60.7375,
+     5.2019
+    ]
+   ],
+   "uf": "RR",
+   "muni": "Uiramutã",
+   "text": "Tepui na tríplice fronteira entre Brasil, Venezuela e Guiana.",
+   "text_en": "A tepui where Brazil, Venezuela and Guyana meet.",
+   "source": "IBGE, Anuário Estatístico 2024, tabela 1.3.2.1 (altitude e posição): https://anuario.ibge.gov.br/images/aeb/2024/s1/2_pdf/s1t3201.pdf",
+   "metrics": {
+    "elevation_m": 2735
+   },
+   "source_en": "IBGE, Statistical Yearbook 2024, table 1.3.2.1 (altitude and position): https://anuario.ibge.gov.br/images/aeb/2024/s1/2_pdf/s1t3201.pdf"
+  },
+  {
+   "id": "fumaca",
+   "rule": "extremes",
+   "motif": "waterfall",
+   "name": "Cachoeira da Fumaça",
+   "name_en": "Fumaça Falls",
+   "short": "Fumaça",
+   "points": [
+    [
+     -41.4551,
+     -12.6006
+    ]
+   ],
+   "uf": "BA",
+   "muni": null,
+   "text": "Queda d'água na Chapada Diamantina, tão alta que parte da água se dispersa antes de chegar ao chão.",
+   "text_en": "A fall in the Chapada Diamantina, so high that part of its water turns to spray on the way down.",
+   "source": "Wikidata (CC0)",
+   "metrics": {
+    "height_m": 340
+   },
+   "source_en": "Wikidata (CC0)"
+  },
+  {
+   "id": "encontro_aguas",
+   "rule": "extremes",
+   "motif": "confluence",
+   "name": "Encontro das Águas",
+   "name_en": "Meeting of the Waters",
+   "short": "Encontro das Águas",
+   "points": [
+    [
+     -59.9047,
+     -3.1367
+    ]
+   ],
+   "uf": "AM",
+   "muni": "Careiro da Várzea",
+   "text": "Os rios Negro e Solimões correm lado a lado por quilômetros antes de se misturarem.",
+   "text_en": "The Negro and Solimões rivers run side by side for kilometres before mixing.",
+   "source": "Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Wikidata (CC0)"
+  },
+  {
+   "id": "boa_vista",
+   "rule": "extremes",
+   "motif": "cave",
+   "name": "Toca da Boa Vista",
+   "name_en": "Toca da Boa Vista cave",
+   "short": "Boa Vista",
+   "points": [
+    [
+     -40.8597,
+     -10.1625
+    ]
+   ],
+   "uf": "BA",
+   "muni": "Campo Formoso",
+   "text": "Extenso sistema de cavernas no norte da Bahia.",
+   "text_en": "An extensive cave system in northern Bahia.",
+   "source": "Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Wikidata (CC0)"
+  },
+  {
+   "id": "ouro_preto",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Cidade Histórica de Ouro Preto",
+   "name_en": "Historic Town of Ouro Preto",
+   "short": "Ouro Preto",
+   "points": [
+    [
+     -43.5036,
+     -20.3858
+    ]
+   ],
+   "uf": "MG",
+   "muni": "Ouro Preto",
+   "text": "Cidade do ciclo do ouro, com igrejas barrocas e ruas de pedra.",
+   "text_en": "A gold-rush town with baroque churches and cobbled streets.",
+   "source": "https://whc.unesco.org/en/list/124",
+   "metrics": {
+    "whc_id": 124
+   },
+   "source_en": "https://whc.unesco.org/en/list/124"
+  },
+  {
+   "id": "olinda",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Centro Histórico de Olinda",
+   "name_en": "Historic Centre of Olinda",
+   "short": "Olinda",
+   "points": [
+    [
+     -34.845,
+     -8.0133
+    ]
+   ],
+   "uf": "PE",
+   "muni": "Olinda",
+   "text": "Cidade colonial sobre colinas junto ao mar, com igrejas e conventos.",
+   "text_en": "A colonial town on hills by the sea, with churches and convents.",
+   "source": "https://whc.unesco.org/en/list/189",
+   "metrics": {
+    "whc_id": 189
+   },
+   "source_en": "https://whc.unesco.org/en/list/189"
+  },
+  {
+   "id": "sao_miguel",
+   "rule": "unesco_cultural",
+   "motif": "ruins",
+   "name": "Ruínas de São Miguel das Missões",
+   "name_en": "Ruins of São Miguel das Missões",
+   "short": "São Miguel",
+   "points": [
+    [
+     -54.5559,
+     -28.5491
+    ]
+   ],
+   "uf": "RS",
+   "muni": "São Miguel das Missões",
+   "text": "Ruínas de uma redução jesuítico-guarani dos séculos XVII e XVIII.",
+   "text_en": "Ruins of a Jesuit-Guarani mission of the 17th and 18th centuries.",
+   "source": "https://whc.unesco.org/en/list/275",
+   "metrics": {
+    "whc_id": 275
+   },
+   "source_en": "https://whc.unesco.org/en/list/275"
+  },
+  {
+   "id": "salvador",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Centro Histórico de Salvador",
+   "name_en": "Historic Centre of Salvador",
+   "short": "Pelourinho",
+   "points": [
+    [
+     -38.5,
+     -12.9667
+    ]
+   ],
+   "uf": "BA",
+   "muni": "Salvador",
+   "text": "Primeira capital do Brasil; o Pelourinho reúne sobrados e igrejas coloniais.",
+   "text_en": "Brazil's first capital; the Pelourinho district keeps colonial houses and churches.",
+   "source": "https://whc.unesco.org/en/list/309",
+   "metrics": {
+    "whc_id": 309
+   },
+   "source_en": "https://whc.unesco.org/en/list/309"
+  },
+  {
+   "id": "congonhas",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Santuário do Bom Jesus de Matosinhos",
+   "name_en": "Sanctuary of Bom Jesus do Congonhas",
+   "short": "Congonhas",
+   "points": [
+    [
+     -43.8607,
+     -20.5078
+    ]
+   ],
+   "uf": "MG",
+   "muni": "Congonhas",
+   "text": "Santuário com os profetas em pedra-sabão de Aleijadinho.",
+   "text_en": "A sanctuary with Aleijadinho's soapstone prophets.",
+   "source": "https://whc.unesco.org/en/list/334",
+   "metrics": {
+    "whc_id": 334
+   },
+   "source_en": "https://whc.unesco.org/en/list/334"
+  },
+  {
+   "id": "brasilia",
+   "rule": "unesco_cultural",
+   "motif": "modernist",
+   "name": "Conjunto Urbanístico de Brasília",
+   "name_en": "Brasília",
+   "short": "Brasília",
+   "points": [
+    [
+     -47.8828,
+     -15.7939
+    ]
+   ],
+   "uf": "DF",
+   "muni": "Brasília",
+   "text": "Capital inaugurada em 1960, com plano de Lucio Costa e edifícios de Oscar Niemeyer.",
+   "text_en": "Capital opened in 1960, planned by Lucio Costa with buildings by Oscar Niemeyer.",
+   "source": "https://whc.unesco.org/en/list/445",
+   "metrics": {
+    "whc_id": 445
+   },
+   "source_en": "https://whc.unesco.org/en/list/445"
+  },
+  {
+   "id": "capivara",
+   "rule": "unesco_cultural",
+   "motif": "archaeology",
+   "name": "Parque Nacional Serra da Capivara",
+   "name_en": "Serra da Capivara National Park",
+   "short": "Capivara",
+   "points": [
+    [
+     -42.55,
+     -8.6667
+    ]
+   ],
+   "uf": "PI",
+   "muni": null,
+   "text": "Um dos maiores conjuntos de pinturas rupestres das Américas.",
+   "text_en": "One of the largest collections of rock art in the Americas.",
+   "source": "https://whc.unesco.org/en/list/606",
+   "metrics": {
+    "whc_id": 606
+   },
+   "source_en": "https://whc.unesco.org/en/list/606"
+  },
+  {
+   "id": "sao_luis",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Centro Histórico de São Luís",
+   "name_en": "Historic Centre of São Luís",
+   "short": "São Luís",
+   "points": [
+    [
+     -44.3058,
+     -2.5277
+    ]
+   ],
+   "uf": "MA",
+   "muni": "São Luís",
+   "text": "Centro colonial com sobrados revestidos de azulejos.",
+   "text_en": "A colonial centre with tile-clad town houses.",
+   "source": "https://whc.unesco.org/en/list/821",
+   "metrics": {
+    "whc_id": 821
+   },
+   "source_en": "https://whc.unesco.org/en/list/821"
+  },
+  {
+   "id": "diamantina",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Centro Histórico de Diamantina",
+   "name_en": "Historic Centre of Diamantina",
+   "short": "Diamantina",
+   "points": [
+    [
+     -43.6,
+     -18.2333
+    ]
+   ],
+   "uf": "MG",
+   "muni": "Diamantina",
+   "text": "Cidade colonial ligada à mineração de diamantes.",
+   "text_en": "A colonial town tied to diamond mining.",
+   "source": "https://whc.unesco.org/en/list/890",
+   "metrics": {
+    "whc_id": 890
+   },
+   "source_en": "https://whc.unesco.org/en/list/890"
+  },
+  {
+   "id": "goias",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Centro Histórico da Cidade de Goiás",
+   "name_en": "Historic Centre of the Town of Goiás",
+   "short": "Goiás",
+   "points": [
+    [
+     -50.1334,
+     -15.9333
+    ]
+   ],
+   "uf": "GO",
+   "muni": "Goiás",
+   "text": "Antiga capital de Goiás, com arquitetura colonial preservada.",
+   "text_en": "The former capital of Goiás, with well-kept colonial architecture.",
+   "source": "https://whc.unesco.org/en/list/993",
+   "metrics": {
+    "whc_id": 993
+   },
+   "source_en": "https://whc.unesco.org/en/list/993"
+  },
+  {
+   "id": "paisagens_rio",
+   "rule": "unesco_cultural",
+   "motif": "sugarloaf",
+   "name": "Paisagens Cariocas",
+   "name_en": "Rio's Carioca Landscapes",
+   "short": "Paisagens Cariocas",
+   "points": [
+    [
+     -43.2914,
+     -22.9478
+    ]
+   ],
+   "uf": "RJ",
+   "muni": "Rio de Janeiro",
+   "text": "A paisagem do Rio de Janeiro entre as montanhas e o mar.",
+   "text_en": "Rio de Janeiro's landscape between the mountains and the sea.",
+   "source": "https://whc.unesco.org/en/list/1100",
+   "metrics": {
+    "whc_id": 1100
+   },
+   "source_en": "https://whc.unesco.org/en/list/1100"
+  },
+  {
+   "id": "sao_cristovao",
+   "rule": "unesco_cultural",
+   "motif": "colonial",
+   "name": "Praça São Francisco, em São Cristóvão",
+   "name_en": "São Francisco Square, São Cristóvão",
+   "short": "São Cristóvão",
+   "points": [
+    [
+     -37.2056,
+     -11.0136
+    ]
+   ],
+   "uf": "SE",
+   "muni": "São Cristóvão",
+   "text": "Praça colonial cercada por edifícios históricos, na antiga capital de Sergipe.",
+   "text_en": "A colonial square ringed by historic buildings in Sergipe's former capital.",
+   "source": "https://whc.unesco.org/en/list/1272",
+   "metrics": {
+    "whc_id": 1272
+   },
+   "source_en": "https://whc.unesco.org/en/list/1272"
+  },
+  {
+   "id": "pampulha",
+   "rule": "unesco_cultural",
+   "motif": "modernist",
+   "name": "Conjunto Moderno da Pampulha",
+   "name_en": "Pampulha Modern Ensemble",
+   "short": "Pampulha",
+   "points": [
+    [
+     -43.9736,
+     -19.8519
+    ]
+   ],
+   "uf": "MG",
+   "muni": "Belo Horizonte",
+   "text": "Obras de Niemeyer ao redor de uma lagoa, com jardins de Burle Marx.",
+   "text_en": "Niemeyer buildings around a lake, with Burle Marx gardens.",
+   "source": "https://whc.unesco.org/en/list/1493",
+   "metrics": {
+    "whc_id": 1493
+   },
+   "source_en": "https://whc.unesco.org/en/list/1493"
+  },
+  {
+   "id": "valongo",
+   "rule": "unesco_cultural",
+   "motif": "archaeology",
+   "name": "Cais do Valongo",
+   "name_en": "Valongo Wharf",
+   "short": "Valongo",
+   "points": [
+    [
+     -43.1874,
+     -22.8971
+    ]
+   ],
+   "uf": "RJ",
+   "muni": "Rio de Janeiro",
+   "text": "Vestígios do cais onde desembarcaram centenas de milhares de africanos escravizados; lugar de memória.",
+   "text_en": "Remains of the wharf where hundreds of thousands of enslaved Africans were landed; a place of remembrance.",
+   "source": "https://whc.unesco.org/en/list/1548",
+   "metrics": {
+    "whc_id": 1548
+   },
+   "source_en": "https://whc.unesco.org/en/list/1548"
+  },
+  {
+   "id": "burle_marx",
+   "rule": "unesco_cultural",
+   "motif": "modernist",
+   "name": "Sítio Roberto Burle Marx",
+   "name_en": "Roberto Burle Marx Site",
+   "short": "Burle Marx",
+   "points": [
+    [
+     -43.5447,
+     -23.0239
+    ]
+   ],
+   "uf": "RJ",
+   "muni": "Rio de Janeiro",
+   "text": "Jardim e ateliê do paisagista Burle Marx, com plantas tropicais.",
+   "text_en": "The garden and studio of landscape designer Burle Marx, full of tropical plants.",
+   "source": "https://whc.unesco.org/en/list/1620",
+   "metrics": {
+    "whc_id": 1620
+   },
+   "source_en": "https://whc.unesco.org/en/list/1620"
+  },
+  {
+   "id": "teatros_amazonia",
+   "rule": "unesco_cultural",
+   "motif": "theatre",
+   "name": "Teatros da Amazônia",
+   "name_en": "Theatres of the Amazon",
+   "short": "Teatros",
+   "points": [
+    [
+     -60.0234,
+     -3.1303
+    ],
+    [
+     -48.4938,
+     -1.453
+    ]
+   ],
+   "uf": "AM",
+   "muni": "Manaus",
+   "text": "O Teatro Amazonas, em Manaus, e o Theatro da Paz, em Belém, do período da borracha.",
+   "text_en": "Teatro Amazonas in Manaus and Theatro da Paz in Belém, from the rubber era.",
+   "source": "https://whc.unesco.org/en/list/1774",
+   "metrics": {
+    "whc_id": 1774
+   },
+   "source_en": "https://whc.unesco.org/en/list/1774"
+  },
+  {
+   "id": "belo_monte",
+   "rule": "largest_works",
+   "motif": "dam",
+   "name": "Usina de Belo Monte",
+   "name_en": "Belo Monte Dam",
+   "short": "Belo Monte",
+   "points": [
+    [
+     -51.775,
+     -3.1268
+    ]
+   ],
+   "uf": "PA",
+   "muni": null,
+   "text": "Hidrelétrica no rio Xingu, a maior inteiramente brasileira em potência instalada.",
+   "text_en": "A dam on the Xingu River, the largest wholly Brazilian plant by installed capacity.",
+   "source": "ANEEL SIGA (potência fiscalizada)",
+   "metrics": {},
+   "plant": "Belo Monte",
+   "source_en": "ANEEL SIGA (inspected capacity)"
+  },
+  {
+   "id": "tucurui",
+   "rule": "largest_works",
+   "motif": "dam",
+   "name": "Usina de Tucuruí",
+   "name_en": "Tucuruí Dam",
+   "short": "Tucuruí",
+   "points": [
+    [
+     -49.6431,
+     -3.8316
+    ]
+   ],
+   "uf": "PA",
+   "muni": "Tucuruí",
+   "text": "Grande hidrelétrica no rio Tocantins.",
+   "text_en": "A large dam on the Tocantins River.",
+   "source": "ANEEL SIGA (potência fiscalizada)",
+   "metrics": {},
+   "plant": "Tucuruí",
+   "source_en": "ANEEL SIGA (inspected capacity)"
+  },
+  {
+   "id": "itaipu",
+   "rule": "largest_works",
+   "motif": "dam",
+   "name": "Usina de Itaipu",
+   "name_en": "Itaipu Dam",
+   "short": "Itaipu",
+   "points": [
+    [
+     -54.5874,
+     -25.4083
+    ]
+   ],
+   "uf": "PR",
+   "muni": "Foz do Iguaçu",
+   "text": "Binacional no rio Paraná; o valor mostrado é a metade brasileira.",
+   "text_en": "A binational dam on the Paraná River; the figure shown is the Brazilian half.",
+   "source": "ANEEL SIGA (potência fiscalizada)",
+   "metrics": {},
+   "plant": "Itaipu",
+   "source_en": "ANEEL SIGA (inspected capacity)"
+  },
+  {
+   "id": "porto_santos",
+   "rule": "largest_works",
+   "motif": "port",
+   "name": "Porto de Santos",
+   "name_en": "Port of Santos",
+   "short": "Santos",
+   "points": [
+    [
+     -46.3106,
+     -23.9567
+    ]
+   ],
+   "uf": "SP",
+   "muni": "Santos",
+   "text": "Porto no litoral paulista. A alfândega de Santos despachou cerca de 165 milhões de toneladas de comércio exterior por mar em 2025.",
+   "text_en": "A port on the São Paulo coast. Santos customs cleared about 165 million tonnes of seaborne foreign trade in 2025.",
+   "source": "Wikidata (CC0); Comex Stat 2025",
+   "metrics": {},
+   "port": "BRSSZ",
+   "source_en": "Wikidata (CC0); Comex Stat 2025"
+  },
+  {
+   "id": "sirius",
+   "rule": "curated",
+   "motif": "synchrotron",
+   "name": "Sirius",
+   "name_en": "Sirius",
+   "short": "Sirius",
+   "points": [
+    [
+     -47.0525,
+     -22.8079
+    ]
+   ],
+   "uf": "SP",
+   "muni": "Campinas",
+   "text": "Fonte de luz síncrotron do CNPEM, usada em pesquisas de materiais e biologia.",
+   "text_en": "CNPEM's synchrotron light source, used in materials and biology research.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "alcantara",
+   "rule": "curated",
+   "motif": "launch",
+   "name": "Centro de Lançamento de Alcântara",
+   "name_en": "Alcântara Launch Center",
+   "short": "Alcântara",
+   "points": [
+    [
+     -44.3964,
+     -2.3731
+    ]
+   ],
+   "uf": "MA",
+   "muni": "Alcântara",
+   "text": "Base de lançamento de foguetes próxima à linha do Equador.",
+   "text_en": "A rocket launch base close to the Equator.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "cristo",
+   "rule": "curated",
+   "motif": "statue",
+   "name": "Cristo Redentor",
+   "name_en": "Christ the Redeemer",
+   "short": "Cristo",
+   "points": [
+    [
+     -43.2105,
+     -22.9519
+    ]
+   ],
+   "uf": "RJ",
+   "muni": "Rio de Janeiro",
+   "text": "Estátua no alto do Corcovado, inaugurada em 1931.",
+   "text_en": "The statue on top of Corcovado, opened in 1931.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "lacerda",
+   "rule": "curated",
+   "motif": "obelisk",
+   "name": "Elevador Lacerda",
+   "name_en": "Lacerda Elevator",
+   "short": "Lacerda",
+   "points": [
+    [
+     -38.5131,
+     -12.9742
+    ]
+   ],
+   "uf": "BA",
+   "muni": "Salvador",
+   "text": "Elevador que liga a Cidade Alta à Cidade Baixa de Salvador.",
+   "text_en": "The lift joining Salvador's Upper and Lower Town.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "ver_o_peso",
+   "rule": "curated",
+   "motif": "port",
+   "name": "Ver-o-Peso",
+   "name_en": "Ver-o-Peso Market",
+   "short": "Ver-o-Peso",
+   "points": [
+    [
+     -48.5038,
+     -1.4524
+    ]
+   ],
+   "uf": "PA",
+   "muni": "Belém",
+   "text": "Mercado e feira à beira da baía do Guajará, em Belém.",
+   "text_en": "A market and open fair on Guajará Bay in Belém.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "masp",
+   "rule": "curated",
+   "motif": "modernist",
+   "name": "MASP",
+   "name_en": "São Paulo Museum of Art",
+   "short": "MASP",
+   "points": [
+    [
+     -46.6558,
+     -23.5611
+    ]
+   ],
+   "uf": "SP",
+   "muni": "São Paulo",
+   "text": "Museu de arte na avenida Paulista, em edifício de Lina Bo Bardi.",
+   "text_en": "An art museum on Paulista Avenue, in a building by Lina Bo Bardi.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "barriga",
+   "rule": "curated",
+   "motif": "memorial",
+   "name": "Serra da Barriga",
+   "name_en": "Serra da Barriga",
+   "short": "Palmares",
+   "points": [
+    [
+     -36.0833,
+     -9.1667
+    ]
+   ],
+   "uf": "AL",
+   "muni": "União dos Palmares",
+   "text": "Território do Quilombo dos Palmares, símbolo da resistência à escravidão.",
+   "text_en": "Ground of the Quilombo dos Palmares, a symbol of resistance to slavery.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "inga",
+   "rule": "curated",
+   "motif": "archaeology",
+   "name": "Pedra do Ingá",
+   "name_en": "Ingá Stone",
+   "short": "Ingá",
+   "points": [
+    [
+     -35.5852,
+     -7.3251
+    ]
+   ],
+   "uf": "PB",
+   "muni": "Ingá",
+   "text": "Rocha com inscrições pré-históricas gravadas.",
+   "text_en": "A rock carved with prehistoric inscriptions.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "principe_beira",
+   "rule": "curated",
+   "motif": "fort",
+   "name": "Real Forte Príncipe da Beira",
+   "name_en": "Príncipe da Beira Fort",
+   "short": "Príncipe da Beira",
+   "points": [
+    [
+     -64.4231,
+     -12.4272
+    ]
+   ],
+   "uf": "RO",
+   "muni": "Costa Marques",
+   "text": "Fortaleza portuguesa do século XVIII à margem do rio Guaporé.",
+   "text_en": "An 18th-century Portuguese fort on the Guaporé River.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "fort_macapa",
+   "rule": "curated",
+   "motif": "fort",
+   "name": "Fortaleza de São José de Macapá",
+   "name_en": "São José de Macapá Fortress",
+   "short": "Macapá",
+   "points": [
+    [
+     -51.0491,
+     0.0311
+    ]
+   ],
+   "uf": "AP",
+   "muni": "Macapá",
+   "text": "Fortaleza do século XVIII na foz do Amazonas.",
+   "text_en": "An 18th-century fortress at the mouth of the Amazon.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "hercilio_luz",
+   "rule": "curated",
+   "motif": "bridge",
+   "name": "Ponte Hercílio Luz",
+   "name_en": "Hercílio Luz Bridge",
+   "short": "Hercílio Luz",
+   "points": [
+    [
+     -48.5661,
+     -27.5939
+    ]
+   ],
+   "uf": "SC",
+   "muni": "Florianópolis",
+   "text": "Ponte pênsil que liga a ilha de Santa Catarina ao continente, aberta em 1926.",
+   "text_en": "A suspension bridge linking Santa Catarina Island to the mainland, opened in 1926.",
+   "source": "Escolha editorial; coordenadas do Wikidata (CC0)",
+   "metrics": {},
+   "source_en": "Editorial choice; coordinates from Wikidata (CC0)"
+  },
+  {
+   "id": "aparecida",
+   "rule": "curated",
+   "motif": "memorial",
+   "name": "Santuário Nacional de Aparecida",
+   "name_en": "National Shrine of Aparecida",
+   "short": "Aparecida",
+   "points": [],
+   "uf": "SP",
+   "muni": "Aparecida",
+   "text": "Basílica católica dedicada a Nossa Senhora Aparecida, destino de peregrinação.",
+   "text_en": "A Catholic basilica dedicated to Our Lady of Aparecida, a pilgrimage destination.",
+   "source": "Escolha editorial; posição na sede do município (IBGE)",
+   "metrics": {},
+   "source_en": "Editorial choice; placed at the municipal seat (IBGE)"
+  }
+ ]
+}

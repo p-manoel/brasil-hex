@@ -1,0 +1,66 @@
+import { css } from "../color.js";
+import { esc, int } from "../format.js";
+import { isCapital } from "../world.js";
+import { T, tx } from "../i18n.js";
+import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+
+/** "Capital do país" / "Capital de estado" / "", for a city. */
+export const capitalNote = (city) => (isCapital(city) ? T("Capital do país", "National capital") : city.state_capital ? T("Capital de estado", "State capital") : "");
+export const capitalMark = (city) => (isCapital(city) ? "★ " : city.state_capital ? "☆ " : "");
+
+/**
+ * ctx: {w, nation, munis, onClose, onPedia, onState(stateIndex), onMuni(index)}
+ */
+export function openCityPanel(city, ctx) {
+  const { w, nation, munis } = ctx;
+  const n = nation.nation;
+  const owner = city.cell != null ? w.raw.owner[city.cell] : -1;
+  const col = css(w.stateColor[owner] || [190, 190, 190]);
+
+  // The city's states as links to their state panels.
+  const states = (city.states || [])
+    .map((abbr) => ({ abbr, i: w.raw.states.findIndex((s) => s.abbr === abbr) }))
+    .map(({ abbr, i }) => (i >= 0 && ctx.onState
+      ? `<button class="chip" data-state="${i}" title="${T("Abrir", "Open")} ${esc(w.raw.states[i].name)}">${esc(abbr)}</button>`
+      : `<span class="chip">${esc(abbr)}</span>`))
+    .join("");
+
+  // Member municipalities, biggest first.
+  const members = munis?.loaded ? (city.counties || []).map((g) => munis.index(g)).filter((i) => i >= 0)
+    .sort((a, b) => (munis.value("population", b) ?? 0) - (munis.value("population", a) ?? 0)) : [];
+  const SHOWN = 12;
+  const rows = (list) => list.map((i) => `<button class="city-row" data-muni="${i}"><span class="cr-name">${esc(munis.info(i).name)}</span>
+    <span class="cr-pop">${int(munis.value("population", i))}</span><span class="cr-go" aria-hidden="true">›</span></button>`).join("");
+  const more = members.length - SHOWN;
+  const list = members.length > 1 ? `<div class="city-list">${rows(members.slice(0, SHOWN))}${
+    more > 0 ? `<button class="yr-more" data-more>${T(`Mostrar os outros ${more}`, `Show the other ${more}`)}</button>` : ""}</div>` : "";
+
+  const cap = capitalNote(city), tier = tx(city, "tier_name");
+  showPanel({
+    kind: "city",
+    stripe: col,
+    title: city.name,
+    titleHtml: `${cap ? `<span class="cap" title="${esc(cap)}">${capitalMark(city).trim()}</span> ` : ""}${esc(city.name)}`,
+    sub: `${esc([city.full && !city.full.startsWith(`${city.name}/`) && city.full !== city.name ? city.full : "", cap, tier].filter(Boolean).join(" · "))}${states ? `<div class="chips">${states}</div>` : ""}`,
+    headExtra: popLine(city, growthSpan(city, n)),
+    sections: [
+      { title: T("Rendimentos", "Yields"), html: yieldSection(nation, city) },
+      { title: T("Condições de vida", "Living conditions"), html: amenities(city, n) + gdpRow(city) },
+      { title: T("No que as pessoas trabalham", "What people work in"), html: industries(city, nation) },
+      list && { title: T(`Municípios · ${members.length}`, `Municipalities · ${members.length}`), html: list },
+    ],
+    foot: `${T("Fontes", "Sources")}: ${esc(tx(nation, "vintage"))}${nation.gdp_vintage ? `; ${T("PIB", "GDP")}: ${esc(tx(nation, "gdp_vintage"))}` : ""}.
+      ${T("×N em verde = a atividade ocupa aqui N vezes a parcela que ocupa no país.", "Green ×N = this industry's share of workers is N× the national share.")}`,
+    onClose: ctx.onClose,
+    onPedia: ctx.onPedia,
+    wire(panel) {
+      panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
+      const wireMunis = () => panel.querySelectorAll("[data-muni]").forEach((b) => (b.onclick = () => ctx.onMuni?.(+b.dataset.muni)));
+      wireMunis();
+      const m = panel.querySelector("[data-more]");
+      if (m) m.onclick = () => { m.parentElement.innerHTML = rows(members); wireMunis(); };
+    },
+  });
+}
+
+export const closeCityPanel = hidePanel;

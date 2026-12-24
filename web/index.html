@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brasil em Hexágonos: o país real como um mapa de estratégia</title>
+  <meta name="description" content="O Brasil real desenhado como um mapa de estratégia: hexágonos de 25 km, cidades com rendimentos, lentes e recursos, tudo com dados públicos.">
+  <meta name="theme-color" content="#131e2a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%231f6b45'/%3E%3Cpath fill='%23f2c84b' d='M32 16l13.9 8v16L32 48l-13.9-8V24z'/%3E%3C/svg%3E">
+  <!-- Social cards. Crawlers need absolute URLs, so og:url, og:image (a 1200x630 render of the home view) and the
+       canonical link are to be added with the address this copy is published at. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Brasil em Hexágonos">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Brasil em Hexágonos">
+  <meta property="og:description" content="O país real como um mapa de estratégia: hexágonos, cidades, lentes e recursos, tudo com dados públicos.">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand" data-en-title="Brazil in Hexes" title="Brasil em Hexágonos"><span class="brand-emblem" aria-hidden="true">⬢</span><span class="brand-text" data-en="Brazil in Hexes">Brasil em Hexágonos</span></div>
+    <div id="yields" class="yields" aria-label="Rendimentos do país" data-en-aria-label="National yields"></div>
+    <div class="spacer"></div>
+    <div class="search" role="search">
+      <span class="search-ic" aria-hidden="true"></span>
+      <input id="search-input" type="search" placeholder="Buscar cidade, município ou estado" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Buscar cidade, município ou estado (/ ou Ctrl K)" data-en-aria-label="Search cities, towns and states (/ or Ctrl K)">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <div id="turn" class="turn"></div>
+    <div class="tb-buttons">
+      <button id="btn-share" class="btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Compartilhar esta vista" title="Copiar o link ou baixar uma imagem" data-en-aria-label="Share this view" data-en-title="Copy a link or download an image"></button>
+      <button id="btn-help" class="btn btn-icon" aria-label="Ajuda: teclado e mouse" title="Ajuda (?)" data-en-aria-label="Keyboard and mouse help" data-en-title="Help (?)"></button>
+      <button id="btn-pedia" class="btn" aria-label="Abrir o Almanaque" title="O que cada número significa e de onde vem" data-en-aria-label="Open the Almanac" data-en-title="What every number means and where it comes from"></button>
+      <button id="btn-lang" class="btn btn-lang" type="button"></button>
+    </div>
+  </header>
+  <button id="btn-menu" class="menu-btn" type="button" aria-expanded="false" aria-controls="tb-menu" aria-label="Menu"></button>
+  <div id="tb-menu" class="panel tb-menu" hidden></div>
+
+  <canvas id="map" role="img" aria-label="Mapa do Brasil em hexágonos" data-en-aria-label="Hex map of Brazil"></canvas>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <aside id="city-panel" class="panel" hidden role="region" aria-label="Detalhes" data-en-aria-label="Details"></aside>
+
+  <div id="lens-area">
+    <div id="lens-picker" class="panel lens-picker" hidden role="dialog" aria-label="Escolha uma lente" data-en-aria-label="Choose a lens"></div>
+    <div id="legend" class="panel legend" hidden role="group" aria-label="Legenda da lente" data-en-aria-label="Lens legend"></div>
+    <div id="lens-dock" class="panel lens-dock" role="toolbar" aria-label="Lentes do mapa" data-en-aria-label="Map lenses">
+      <button id="btn-res" class="lens-btn res-toggle" aria-pressed="true" aria-label="Recursos no mapa (R)" title="Mostrar ou esconder recursos (R)" data-en-aria-label="Resources on tiles (R)" data-en-title="Show or hide resources (R)" hidden></button>
+      <div id="lens-quick" class="lens-quick"></div>
+      <button id="btn-lenses" class="lens-btn lens-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="lens-picker"></button>
+    </div>
+  </div>
+
+  <div id="minimap-wrap" class="panel"><canvas id="minimap" aria-label="Minimapa: clique para ir direto" data-en-aria-label="Minimap: click to jump" role="img"></canvas></div>
+  <button id="btn-minimap" class="panel minimap-toggle" aria-pressed="false" aria-controls="minimap-wrap" aria-label="Mostrar o minimapa" data-en-aria-label="Show the minimap"></button>
+
+  <div id="search-results" class="panel search-results" role="listbox" aria-label="Resultados da busca" data-en-aria-label="Search results" hidden></div>
+  <div id="share-pop" class="panel share-pop" role="dialog" aria-label="Compartilhar" data-en-aria-label="Share" hidden></div>
+  <div id="yield-report" class="panel yield-report" role="dialog" aria-label="Relatório nacional" data-en-aria-label="National report" tabindex="-1" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="pedia" class="modal" hidden>
+    <div class="modal-card panel" role="dialog" aria-modal="true" aria-label="Almanaque" data-en-aria-label="Almanac">
+      <button class="close icon-btn" data-close aria-label="Fechar o Almanaque" data-en-aria-label="Close the Almanac">✕</button>
+      <nav id="pedia-nav" aria-label="Páginas do Almanaque" data-en-aria-label="Almanac pages"></nav>
+      <article id="pedia-body"></article>
+    </div>
+  </div>
+
+  <div id="help" class="modal" hidden>
+    <div class="help-card panel" role="dialog" aria-modal="true" aria-labelledby="help-title"></div>
+  </div>
+
+  <div id="loading" data-en="Surveying the land…">Percorrendo o território…</div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

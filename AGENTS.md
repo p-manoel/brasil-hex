@@ -47,6 +47,13 @@ PLAYWRIGHT=<path to playwright-core> node --test tests/js/*.test.mjs    # needs 
 A clone has `web/data` but no `data/`: the site runs, and about 30 Python tests that need downloads skip. Building needs
 `data/interim`, so run `pipeline all` once first (about 2.2 GB). Look at a visual change in a browser at desktop and phone width.
 
+## Worktrees
+
+A Claude session that starts in a worktree gets its own `data/`, `dist/` and `.venv/`, cloned from the main checkout by
+`scripts/setup_worktree.sh` (a hook in `.claude/settings.json`). For a worktree made by hand, run that script inside it.
+The clones are independent: a rebuild, download or `pip install` stays in its worktree and is lost with it. `dist/` shows the
+main checkout's last package, so run `pipeline package` before looking at a change in the browser.
+
 ## Add a statistic
 
 Worked example: commits `7f2a25b` (violence data, map and panels) and `b18c441` (the same data in City View).

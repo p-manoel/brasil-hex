@@ -9,5 +9,8 @@ node_modules/
 *.part
 *.tmp
 .DS_Store
-.claude/
+# shared by every worktree: the session hook and the preview server; the rest is local
+.claude/*
+!.claude/settings.json
+!.claude/launch.json
 out/

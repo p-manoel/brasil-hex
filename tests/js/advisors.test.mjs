@@ -143,7 +143,7 @@ test("years written in the measures match the columns they use", { skip }, async
   const { calcColumns } = await import("../../web/js/ext/advisors/core/model.js");
   for (const m of data.metrics.values()) {
     if (m.raw) continue;
-    const years = new Set(calcColumns(m.calc).map((k) => String(data.table.fields.get(k).year)));
+    const years = new Set(calcColumns(m.calc).flatMap((k) => String(data.table.fields.get(k).year).match(/\d{4}/g) ?? [])); // a column may span years: "2023–2025"
     for (const y of m.year.match(/\d{4}/g)) assert.ok(years.has(y), `${m.key}: ${m.year} against ${[...years]}`);
     assert.ok(m.year.match(/\d{4}/g).length, m.key);
   }

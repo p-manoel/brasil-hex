@@ -46,6 +46,8 @@ export const SRC = {
   sewage: ["IBGE, Censo 2022, tabela 6805", "IBGE, 2022 census, table 6805"],
   commute: ["IBGE, Censo 2022, tabela 10331", "IBGE, 2022 census, table 10331"],
   beds: ["Ministério da Saúde, CNES", "Ministry of Health, CNES"],
+  sinesp: ["Ministério da Justiça, Sinesp VDE", "Ministry of Justice, Sinesp VDE"],
+  sim: ["Ministério da Saúde, SIM", "Ministry of Health, SIM"],
   bolsa: ["MDS, Bolsa Família", "MDS, Bolsa Família"],
   crops: ["IBGE, Produção Agrícola Municipal, tabela 5457", "IBGE, municipal crop survey, table 5457"],
   herds: ["IBGE, Pesquisa da Pecuária Municipal, tabela 3939", "IBGE, municipal livestock survey, table 3939"],
@@ -60,6 +62,7 @@ const M = (key, group, format, label, short, unit, year, basis, src, lens, calc,
   ({ key, group, format, label: T(...label), short: T(...(short || label)), unit: unit ? T(...unit) : "", year, basis, src, lens, calc, desc: T(...desc), ...extra });
 
 const rateOfPeople = ["por 10 mil habitantes", "per 10,000 residents"];
+const PER_100K = ["por 100 mil habitantes por ano", "per 100,000 residents per year"];
 const NEUTRAL = { neutral: true };
 
 function definitions() {
@@ -99,6 +102,8 @@ function definitions() {
     M("internet_pct", "life", "pct", ["Internet em casa", "Internet at home"], ["Internet", "Internet"], ["dos domicílios", "of households"], "2022", "residence", "internet", "internet", { num: "internet", den: ["net_homes"] }, ["Domicílios com conexão à internet.", "Households with an internet connection."]),
     M("commute_pct", "life", "pct", ["Mais de 1 hora até o trabalho", "Over 1 hour to work"], ["Mais de 1 h", "Over 1 h"], ["de quem se desloca para trabalhar", "of those who travel to work"], "2022", "residence", "commute", "commute", { num: "commute_long", den: "commuters" }, ["Entre os moradores que saem de casa para trabalhar e voltam pelo menos três dias por semana.", "Among residents who leave home for work and return at least three days a week."]),
     M("beds_rate", "life", "float", ["Leitos hospitalares", "Hospital beds"], ["Leitos", "Beds"], ["por mil habitantes", "per 1,000 residents"], "beds", "workplace", "beds", "beds", { num: "beds", den: "population", k: 1000 }, ["Leitos por mil habitantes. Conta onde fica o hospital, não onde moram os pacientes.", "Beds per 1,000 residents. Counted where the hospital is, not where patients live."]),
+    M("violent_rate", "life", "float", ["Mortes violentas", "Violent deaths"], ["Mortes viol.", "Violent deaths"], PER_100K, "2023–2025", "territory", "sinesp", "violent_deaths", { num: "violent_deaths", den: "population", k: 1e5 / 3 }, ["Vítimas de homicídio, feminicídio, latrocínio e lesão seguida de morte, média anual ÷ população. Em municípios pequenos, um só caso muda muito a taxa.", "Victims of homicide, femicide, and robbery or assault ending in death, yearly average ÷ population. In small municipalities a single case changes the rate a lot."]),
+    M("undetermined_rate", "life", "float", ["Mortes de intenção indeterminada", "Deaths of undetermined intent"], ["Indeter\u00adminadas", "Undeter\u00admined"], PER_100K, "2023–2025", "residence", "sim", "undetermined_deaths", { num: "undetermined_deaths", den: "population", k: 1e5 / 3 }, ["Mortes por causa externa em que não se apurou se foi acidente, suicídio ou agressão, média anual ÷ população. Uma taxa alta indica registro incompleto.", "Deaths from external causes never established as accident, suicide or assault, yearly average ÷ population. A high rate points to incomplete records."], NEUTRAL),
     M("faith_rate", "life", "float", ["Endereços de organizações religiosas", "Religious organisations' addresses"], ["Org. religiosas", "Religious orgs."], rateOfPeople, "2024/2022", "workplace", "cempre", null, { num: "y_faith", den: "population", k: 1e4 }, ["Organizações registradas de qualquer tradição. Não mede crença nem frequência; cultos sem registro ficam de fora.", "Registered organisations of any tradition. It does not measure belief or attendance; unregistered worship is missing."], NEUTRAL),
 
     M("y_food", "farm", "money", ["Produção do campo", "Farm output"], ["Campo (R$)", "Farm (R$)"], ["R$ de valor adicionado", "R$ of value added"], "2021", "territory", "gdp", null, { sum: "y_food" }, ["Valor adicionado da agropecuária: lavouras, criação, florestas e pesca. 2021 é o último ano publicado por setor.", "Farm value added: crops, livestock, forestry and fishing. 2021 is the last year published by sector."]),
@@ -118,10 +123,10 @@ function definitions() {
 const HIDDEN = new Set(["cell", "state", "cbsa", "region", "tier", "gap_reason", "income_mass", "y_gold"]);
 const FORMATS = { int: "int", brl: "brl", money: "money", pct: "pct", float: "float", years: "years", km2: "km2", ratio: "ratio", signed: "signed" };
 const groupOfColumn = (k) => (/^j_/.test(k) ? "work" : /^f_|^formal/.test(k) ? "formal" : /^(crop|herd|va_agro)/.test(k) ? "farm" : /^va_/.test(k) ? "prosperity"
-  : /^race_/.test(k) ? "race" : /^rel_/.test(k) ? "faith" : /^(edu|enrol|institutions|programs|degree|adults25|literate|pop15)/.test(k) ? "knowledge" : /^(age_|pop)/.test(k) ? "people" : "other");
+  : /^race_/.test(k) ? "race" : /^rel_/.test(k) ? "faith" : /^(edu|enrol|institutions|programs|degree|adults25|literate|pop15)/.test(k) ? "knowledge" : /^(age_|pop)/.test(k) ? "people" : /^(violent|attempted|undetermined)_/.test(k) ? "life" : "other");
 
 // The exact table behind families of raw columns; the rest name the source file's own title.
-const RAW_SRC = [[/^crop_/, "crops"], [/^herd_/, "herds"], [/^j_/, "jobs"], [/^(f_|formal)/, "cempre"], [/^va_/, "gdp"], [/^age_/, "age"], [/^race_/, "race"], [/^rel_/, "religion"]];
+const RAW_SRC = [[/^crop_/, "crops"], [/^herd_/, "herds"], [/^j_/, "jobs"], [/^(f_|formal)/, "cempre"], [/^va_/, "gdp"], [/^age_/, "age"], [/^race_/, "race"], [/^rel_/, "religion"], [/^(violent|attempted)_/, "sinesp"], [/^undetermined_/, "sim"]];
 
 /** A metric for a raw column of a data file, following its `agg` rule. */
 function rawMetric(f, table) {

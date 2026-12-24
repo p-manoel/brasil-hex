@@ -12,7 +12,7 @@ from pipeline.build import lenses as L
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "lens_cases.json").read_text())
 WEB = Path(__file__).parent.parent / "web" / "data"
 IDS = ["density", "growth", "age", "race", "tier", "income", "gdp_pc", "gap", "informality", "bolsa_familia", "degree", "literacy", "internet",
-       "sewage", "commute", "beds", "religion", "biome", "natural", "farmland", "loss", "fires"]
+       "sewage", "commute", "beds", "violent_deaths", "undetermined_deaths", "religion", "biome", "natural", "farmland", "loss", "fires"]
 S = L.SHARE
 WORLD = {"owner": [0, 0, 0, -1, -2], "county": [0, 1, 2, -1, -1], "biome": [1, 2, 3, 0, 0], "cover": [1, 1, 0, 0, 0],
          "pct": {"forest": [60, 10, 0, 0, 0], "open": [5, 30, 0, 0, 0]}}

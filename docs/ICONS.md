@@ -52,6 +52,8 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-sewage` — pipe and drop
 - `l-commute` — bus
 - `l-beds` — hospital bed
+- `l-violent_deaths` — lit candle
+- `l-undetermined_deaths` — question mark
 - `l-religion` — flame (neutral)
 - `l-biome` — leaf and hill
 - `l-natural` — tree

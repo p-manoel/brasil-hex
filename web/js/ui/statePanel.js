@@ -3,6 +3,7 @@ import { esc, int, popShort } from "../format.js";
 import { T, tx } from "../i18n.js";
 import { capitalMark } from "./cityPanel.js";
 import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { safetySection } from "./safety.js";
 
 const REGIONS = { Norte: "North", Nordeste: "Northeast", Sudeste: "Southeast", Sul: "South", "Centro-Oeste": "Central-West" };
 export const regionName = (r) => T(r, REGIONS[r]);
@@ -46,6 +47,7 @@ export function openStatePanel(idx, ctx) {
     sections: [
       st.yields && { title: T("Rendimentos e posição", "Yields and rank"), html: yieldSection(nation, st, { ranks: st.ranks, rankOf: count }) },
       hasEcon && { title: T("Condições de vida", "Living conditions"), html: amenities(st, n) + gdpRow(st) },
+      safetySection(st.safety, st.population, n, st.crime),
       st.jobs && { title: T("No que as pessoas trabalham", "What people work in"), html: industries(st, nation, 8) },
       { title: T("Maiores cidades", "Biggest cities"), html: cityRows },
     ],

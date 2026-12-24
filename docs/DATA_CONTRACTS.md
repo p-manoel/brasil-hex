@@ -97,7 +97,8 @@ and so does its `people` column (largest remainder). `people` comes from the Cen
 `cell` (seat hex), `state` (index), `cbsa` (city id or null), `region`, `tier`, `population`, `area_km2`, `pop2010` (on 2022
 boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `gap_reason`, `workers`,
 `uninsured_workers`, `bolsa_familias`, `households`, `sewage`, `net_homes`, `internet`, `adults25`, `degree`, `pop15`,
-`literate`, `commuters`, `commute_long`, `beds`, `fires`, `race_{white,black,mixed,asian,indigenous}`,
+`literate`, `commuters`, `commute_long`, `beds`, `fires`, `violent_deaths`,
+`attempted_killings`, `undetermined_deaths` (three-year sums, 2023–2025), `race_{white,black,mixed,asian,indigenous}`,
 `rel_{catholic,evangelical,spiritist,afro,other,none,total}`, `y_{food,production,gold,science,culture,faith}`.
 
 `gap` = GDP ÷ (income_pc × population × 12), divided by the national ratio; flagged at ≥ 2.0. `gap_reason`: `farm`,
@@ -130,7 +131,8 @@ and `domain` is `[0, n-1]`). There are no per-hex values.
 
 `w` is the `people` weight; `ratio`, `mean` and `density` may say `"w":"area"` (the fires lens does, so empty land has
 values). Columns a calc reads must be numbers or null. Ids: density, growth, age, race, tier, income, gdp_pc, gap,
-informality, bolsa_familia, degree, literacy, internet, sewage, commute, beds, religion, biome, natural, farmland, loss,
+informality, bolsa_familia, degree, literacy, internet, sewage, commute, beds, violent_deaths,
+undetermined_deaths, religion, biome, natural, farmland, loss,
 fires. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
 compares the two. Domains are the 2nd–98th percentiles of hex values.
 
@@ -151,7 +153,9 @@ Census 2022 population: 203,080,756; 2010: 190,755,799.
 **Economic shape** (nation.nation, every state and city): `population, pop2010, growth, growth_years [2010,2022], yields{},
 workers, jobs{} (by residence), formal_jobs{} (by workplace), formal_lower[] (sections with a suppressed part), formal_total,
 income_pc, median_age, unemployment, informality, tenure_rented, gdp, gdp_year 2023, gdp_by_sector{agro,industry,services,
-public}, gdp_sector_year 2021, gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct`.
+public}, gdp_sector_year 2021, gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct,
+safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths}` (three-year sums). Nation and states also
+have `crime{year, vehicle_robbery, cargo_robbery, rape, police_killings}`, each `{n, rate}` (per 100,000 residents) or null.
 
 `jobs` keys: `agriculture mining manufacturing electricity water construction trade transport accommodation information
 finance real_estate professional admin public_admin education health arts other domestic international undefined`
@@ -243,6 +247,10 @@ sha256, bytes}]}]`
 - `ibge_localidades`: `{"muni":{code:{name, uf, region_immediate, region_immediate_name}}}`; `ibge_sedes`: `{code:[lon,lat]}`
 - `regic`: `{"muni":{code:{city, city_name, tier}}}`; `capes`: `{"muni":{code:{faculty, programs}}}` (counts only)
 - `inep`: `{enrol_inperson, institutions}`; `cnes`: `{beds}`; `bolsa`: `{families, registered}`; `inpe_fires`: `{fires}`
+- `sinesp`: `{"years", "muni":{code:{homicide, femicide, robbery_death, assault_death, attempted_homicide, attempted_femicide}},
+  "unplaced", "state_year", "state":{UF:{vehicle_robbery, cargo_robbery, rape, rape_vulnerable, police_killings}}}`; municipal
+  values add the years up; a state value is null when any month was left blank
+- `sim`: `{"years", "muni":{code:{assault, undetermined}}, "unplaced", "total"}`; a municipality not listed had no such death
 - `_world` (made by `world`): `gridId, owner, county, water, cover, biome, pct, states, counties, pairs{cell, muni, area,
   people}` with fractional weights.
 

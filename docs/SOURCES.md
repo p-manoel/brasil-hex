@@ -41,6 +41,8 @@ Isto não é parecer jurídico.
 | `regic` | [Regiões de Influência das Cidades (REGIC) 2018](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/redes-e-fluxos-geograficos.html) | IBGE | REGIC 2018 | Dados abertos do IBGE (citar a fonte) | não conferida | Fonte: IBGE |
 | `sidra` | [SIDRA: Censo 2022, CEMPRE, PIB dos Municípios, PAM, PPM, PEVS](https://sidra.ibge.gov.br/) | IBGE | Censo 2022; CEMPRE 2024; PIB 2021 and 2023; PAM, PPM, PEVS 2025 | Dados abertos do IBGE (citar a fonte) | não conferida | Fonte: IBGE |
 | `sidra_br` | [Cadastro Central de Empresas 2024, Brasil (SIDRA 9528)](https://sidra.ibge.gov.br/tabela/9528) | IBGE | CEMPRE 2024 | Dados abertos do IBGE (citar a fonte) | não conferida | Fonte: IBGE |
+| `sim` | [Sistema de Informações sobre Mortalidade (SIM): causas externas](https://datasus.saude.gov.br/informacoes-de-saude-tabnet/) | Ministério da Saúde / DataSUS | SIM 2023-2025 | Dados abertos do governo federal | não conferida | Fonte: Ministério da Saúde, SIM |
+| `sinesp` | [Ocorrências criminais registradas pelas polícias (Sinesp VDE)](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica) | Ministério da Justiça e Segurança Pública | VDE 2023-2025 | Dados abertos do governo federal | não conferida | Fonte: MJSP, Sinesp VDE |
 
 ## ODbL: usinas da ANEEL (SIGA)
 

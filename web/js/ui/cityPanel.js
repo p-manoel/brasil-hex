@@ -3,6 +3,7 @@ import { esc, int } from "../format.js";
 import { isCapital } from "../world.js";
 import { T, tx } from "../i18n.js";
 import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { safetySection } from "./safety.js";
 
 /** "Capital do país" / "Capital de estado" / "", for a city. */
 export const capitalNote = (city) => (isCapital(city) ? T("Capital do país", "National capital") : city.state_capital ? T("Capital de estado", "State capital") : "");
@@ -46,6 +47,7 @@ export function openCityPanel(city, ctx) {
     sections: [
       { title: T("Rendimentos", "Yields"), html: yieldSection(nation, city) },
       { title: T("Condições de vida", "Living conditions"), html: amenities(city, n) + gdpRow(city) },
+      safetySection(city.safety, city.population, n),
       { title: T("No que as pessoas trabalham", "What people work in"), html: industries(city, nation) },
       list && { title: T(`Municípios · ${members.length}`, `Municipalities · ${members.length}`), html: list },
     ],

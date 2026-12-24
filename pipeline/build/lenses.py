@@ -25,6 +25,7 @@ REQUIRES = ["_world", "world.json", "weights.json", "munis.json"]
 PRODUCES = ["lenses.json"]
 
 SHARE, HEX_KM2 = 65535, 541.27
+PER_YEAR = round(1e5 / 3, 4)  # a three-year sum -> a year's average per 100,000 residents
 
 GROUPS = [
     {"id": "people", "name": "Pessoas", "name_en": "People"},
@@ -268,6 +269,18 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
               ("por mil habitantes", "per 1,000 residents"), GREEN, "good", "cnes", None,
               ("Leitos de internação registrados no CNES (novembro de 2026) a cada mil habitantes.", "Inpatient beds registered in CNES (November 2026) per 1,000 residents."),
               ("Muitos municípios usam os hospitais da cidade vizinha.", "Many municipalities rely on hospitals in a neighbouring city.")),
+        _lens("violent_deaths", "life", ("Mortes violentas", "Violent deaths"), "🕯️", _ratio("violent_deaths", "population", PER_YEAR), "float",
+              ("por 100 mil habitantes por ano", "per 100,000 residents per year"), RED, "bad", "sinesp", "2023–2025",
+              ("Vítimas de homicídio, feminicídio, latrocínio e lesão corporal seguida de morte registradas pelas polícias, média anual de 2023 a 2025.",
+               "Victims of homicide, femicide, and robbery or assault ending in death recorded by the police, yearly average of 2023 to 2025."),
+              ("Em municípios pequenos, um só caso muda muito a taxa. Não inclui mortes causadas por policiais, publicadas só por estado, nem mortes de intenção indeterminada, que têm lente própria.",
+               "In small municipalities a single case changes the rate a lot. It leaves out killings by the police, published by state only, and deaths of undetermined intent, which have their own lens.")),
+        _lens("undetermined_deaths", "life", ("Intenção indeterminada", "Undetermined intent"), "❔", _ratio("undetermined_deaths", "population", PER_YEAR), "float",
+              ("mortes por 100 mil habitantes por ano", "deaths per 100,000 residents per year"), PURPLE, "neutral", "sim", "2023–2025",
+              ("Mortes por causa externa em que não se apurou se foi acidente, suicídio ou agressão, pelo município em que a pessoa morava, média anual de 2023 a 2025.",
+               "Deaths from external causes where it was not established whether they were an accident, suicide or assault, by the municipality where the person lived, yearly average of 2023 to 2025."),
+              ("Uma taxa alta indica investigação ou registro incompletos. Parte dessas mortes pode ser homicídio: nesses lugares, leia a lente de mortes violentas com cautela.",
+               "A high rate points to incomplete investigation or recording. Some of these deaths may be homicides: in such places, read the violent deaths lens with care.")),
         _lens("religion", "faith", ("Religião", "Religion"), "🕯️", {"kind": "largest", "cols": [r[1] for r in RELIGIONS]}, "category",
               ("grupo mais numeroso", "largest group"), None, "neutral", "sidra", 2022,
               ("Grupo religioso mais numeroso entre os moradores de 10 anos ou mais, segundo a declaração feita ao Censo 2022.",

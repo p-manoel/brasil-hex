@@ -1,5 +1,5 @@
 // The Almanac: what every number means and exactly where it comes from.
-import { esc, fixed, int } from "../format.js";
+import { andList, esc, fixed, int } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
 import { formatLensNumber } from "./lenses.js";
@@ -80,6 +80,35 @@ export function initPedia(data) {
       <p>${T("<b>Posições</b> (“3º de 27”) comparam os 26 estados e o Distrito Federal; 1 é o maior.", "<b>Ranks</b> (“#3 of 27”) compare the 26 states and the Federal District; 1 is the largest.")}</p>
       <p>${T("Cidades que cruzam divisas (Brasília, Teresina, Juazeiro–Petrolina…) aparecem em cada estado que tocam, com os números da cidade inteira.",
         "Cities that cross state lines (Brasília, Teresina, Juazeiro–Petrolina…) are listed under every state they touch, with whole-city numbers.")}</p>`],
+    safety: [T("Segurança", "Safety"), (title) => {
+      const many = data.states.filter((s) => s.safety?.undetermined_deaths >= s.safety?.violent_deaths / 2).map((s) => s.name);
+      return `
+      ${h2("l-violent_deaths", "🕯️", title)}
+      <h4>${T("O que entra", "What is counted")}</h4>
+      <p>${T(`<b>Mortes violentas</b> soma as vítimas de homicídio, feminicídio, latrocínio e lesão corporal seguida de morte registradas pelas
+      polícias em cada município. <b>Tentativas de homicídio</b> ficam à parte, porque cada estado as registra de um jeito. As taxas são a média
+      anual de 2023 a 2025 por 100 mil moradores do Censo 2022. Onde há menos de 10 casos em três anos, o painel avisa e não compara com o Brasil.`,
+      `<b>Violent deaths</b> adds up the victims of homicide, femicide, and robbery or assault ending in death recorded by the police in each
+      municipality. <b>Attempted homicides</b> are kept apart, because each state records them differently. Rates are the yearly average of 2023 to
+      2025 per 100,000 residents in the 2022 census. With fewer than 10 cases in three years, the panel says so and does not compare with Brazil.`)}</p>
+      <h4>${T("Intenção indeterminada", "Undetermined intent")}</h4>
+      <p>${T(`São mortes por causa externa em que a saúde não soube dizer se foi acidente, suicídio ou agressão, contadas onde a pessoa morava.
+      Parte pode ser homicídio. Elas passam da metade das mortes violentas em ${esc(andList(many))}: nesses estados, uma taxa baixa de mortes
+      violentas pode refletir registro incompleto.`,
+      `These are deaths from external causes where the health service could not tell accident, suicide or assault, counted where the person lived.
+      Some may be homicides. They exceed half the number of violent deaths in ${esc(andList(many))}: in those states, a low violent death rate may
+      reflect incomplete records.`)}</p>
+      <h4>${T("Só por estado", "By state only")}</h4>
+      <p>${T(`Roubo de veículo, roubo de carga, estupro e mortes causadas por policiais são publicados por estado, sem o município, e aparecem só no
+      painel do estado. Estupro é muito subnotificado: uma taxa maior pode indicar que mais vítimas conseguem registrar.`,
+      `Vehicle robbery, cargo robbery, rape and killings by the police are published by state, without the municipality, and appear only in the
+      state panel. Rape is heavily under-reported: a higher rate can mean that more victims manage to report it.`)}</p>
+      <h4>${T("O que falta", "What is missing")}</h4>
+      <p>${T(`Assalto na rua, roubo a casa e agressão sem morte não estão no mapa: a base nacional não traz esses crimes, e os números que alguns
+      estados publicam não são comparáveis entre si.`,
+      `Street robbery, home robbery and non-fatal assault are not on the map: the national database does not include them, and the figures some
+      states publish cannot be compared with one another.`)}</p>`;
+    }],
     terrain: [T("Terreno", "Terrain"), (title) => {
       const t = data.w.tables;
       const row = (x) => `<tr><td class="nm">${x.color ? `<span class="swatch" style="background:${esc(x.color)}"></span>` : ""}${

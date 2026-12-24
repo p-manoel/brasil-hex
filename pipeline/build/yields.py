@@ -130,6 +130,40 @@ def gdp_by_sector(b, idx) -> dict:
     return {k: b.total(f"va_{k}", idx)[0] for k in SECTORS}
 
 
+VIOLENT_DEATHS = ["homicide", "femicide", "robbery_death", "assault_death"]
+ATTEMPTS = ["attempted_homicide", "attempted_femicide"]  # kept apart: states record from 0.4 to 3.2 of them per killing
+CRIMES = {"vehicle_robbery": ["vehicle_robbery"], "cargo_robbery": ["cargo_robbery"], "rape": ["rape", "rape_vulnerable"], "police_killings": ["police_killings"]}
+
+
+def safety(b, idx) -> dict:
+    """Killings, attempts and deaths of undetermined intent over `years`, first and last included."""
+    years = (b.others["sinesp"] or {}).get("years")
+    return {"years": [years[0], years[-1]] if years else None, **{k: b.total(k, idx)[0] for k in ("violent_deaths", "attempted_killings", "undetermined_deaths")}}
+
+
+def crime(b, place: str) -> dict:
+    """One year of the crimes published by state only: {n, rate per 100,000 residents} each, None where the state left it blank.
+
+    Brazil's figures cover the states that reported, and its rate counts only their residents.
+    """
+    data = b.others["sinesp"]
+    if data is None:
+        return {"year": None, **dict.fromkeys(CRIMES)}
+    ufs = {c[:2]: uf for c, uf in zip(b.codes, b.uf)}
+    people: dict[str, float] = {}
+    for c, n in zip(b.codes, b.cols["population"]):
+        people[c[:2]] = people.get(c[:2], 0) + float(n)
+    out: dict = {"year": data["state_year"]}
+    for key, parts in CRIMES.items():
+        n = pop = 0
+        for uf in ufs if place == "1" else [place]:
+            got = [data["state"].get(ufs[uf], {}).get(p) for p in parts]
+            if None not in got:
+                n, pop = n + sum(got), pop + people[uf]
+        out[key] = {"n": n, "rate": round(n / pop * 1e5, 2)} if pop else None
+    return out
+
+
 NOT_IN_LIST = {"51": ["5101837"]}  # state -> municipalities newer than the 2022 list, counted apart by the newest sources
 
 
@@ -187,5 +221,6 @@ def economy(b, idx=None, place: str | None = None) -> dict:
         "degree_pct": b.rate("degree", "adults25", idx),
         "sewage_pct": b.rate("sewage", "households", idx),
         "internet_pct": b.rate("internet", "net_homes", idx),
-        **({"survey": survey_totals(b, idx, place)} if place else {}),
+        "safety": safety(b, idx),
+        **({"survey": survey_totals(b, idx, place), "crime": crime(b, place)} if place else {}),
     }

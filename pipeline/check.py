@@ -41,18 +41,18 @@ INDUSTRY_KEYS = ("agriculture mining manufacturing electricity water constructio
 SECTOR_KEYS = ["agro", "industry", "services", "public"]
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth", *YIELD_KEYS]
 ECON_KEYS = ("population pop2010 growth growth_years yields workers jobs formal_jobs formal_total income_pc unemployment "
-             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct").split()
+             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety").split()
 RATES = ["unemployment", "informality", "tenure_rented", "degree_pct", "sewage_pct", "internet_pct"]
 TIERS = ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"]
 MUNI_KEYS = ("cell state cbsa region tier population area_km2 pop2010 median_age income_pc gdp gdp_pc gap gap_reason workers "
              "uninsured_workers bolsa_familias households adults25 degree pop15 literate internet sewage commuters commute_long "
-             "beds race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
+             "beds violent_deaths attempted_killings undetermined_deaths race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
              "rel_other rel_none rel_total y_food y_production y_gold y_science y_culture y_faith").split()
 TEXT_COLS = {"cbsa", "region", "gap_reason", "tier"}  # may hold strings (unless a lens reads them)
 PARTS = [("degree", "adults25"), ("literate", "pop15"), ("sewage", "households"), ("uninsured_workers", "workers"),
          ("commute_long", "commuters")]
 LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia degree literacy internet sewage commute "
-            "beds religion biome natural farmland loss fires").split()
+            "beds violent_deaths undetermined_deaths religion biome natural farmland loss fires").split()
 LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "category"}
 CALC_KINDS = {"ratio", "mean", "density", "change", "largest", "muni", "cell"}
 PCT_KEYS = ["forest", "open", "pasture", "crop", "mosaic", "wetland", "developed", "bare", "plantation", "loss"]

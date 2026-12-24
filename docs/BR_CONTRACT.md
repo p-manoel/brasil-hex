@@ -69,7 +69,7 @@ Weights are scaled so that each municipality sums to exactly 65535 in each colum
 `munis.json` holds every column a lens or top-level panel uses, target <= 330 KB gzip; everything else goes to `munis_more.json`, same shape.
 Fixed keys in munis.json (add numerators as needed): `cell` (its land hex: seat), `state` (index), `cbsa` (city id or null), `region` (immediate region code),
 `tier`, `population, area_km2, pop2010, median_age, income_pc, gdp, gdp_pc, gap, gap_reason, workers, uninsured_workers, bolsa_familias, households,
-adults25, degree, pop15, literate, internet, sewage, commuters, commute_long, beds, race_white, race_black, race_mixed, race_asian, race_indigenous,
+adults25, degree, pop15, literate, internet, sewage, commuters, commute_long, beds, violent_deaths, attempted_killings, undetermined_deaths, race_white, race_black, race_mixed, race_asian, race_indigenous,
 rel_catholic, rel_evangelical, rel_spiritist, rel_afro, rel_other, rel_none, rel_total, y_food, y_production, y_gold, y_science, y_culture, y_faith`.
 `gap` = (GDP / (income_pc x population x 12)) / national ratio. Flag when >= 2.0. `gap_reason`: farm | industry | offices | null.
 `munis_more.json`: the 21 CNAE sections by residence (`j_*`) and formal jobs (`f_*`), GDP by sector 2021, tenure, unemployment, crops, herds and the rest.
@@ -89,7 +89,7 @@ No per-hex values. Original fields (id, group, name, icon, emoji, unit, format, 
 | `{"kind":"cell","path":"pct.forest","k":0.01}` | world.json column. `path` may be a list to add; `biome` allowed |
 
 Ids: density, growth, age, race, tier, income, gdp_pc, gap, informality, bolsa_familia, degree, literacy, internet, sewage, commute, beds,
-religion, biome, natural, farmland, loss, fires. Domains are p2-p98 of hex values, computed in Python with the same formulas.
+violent_deaths, undetermined_deaths, religion, biome, natural, farmland, loss, fires. Domains are p2-p98 of hex values, computed in Python with the same formulas.
 `web/js/lensEngine.js` exports `computeLens(def, {world, weights, munis}) -> (number|null)[]`; the Python twin is `pipeline/build/lenses.py: hex_values`.
 `fires` uses `munis.cols.fires` (count 2025, ratio to area_km2). They must agree: a shared test compares both.
 
@@ -105,7 +105,8 @@ real_estate professional admin public_admin education health arts other domestic
 
 Economic shape shared by nation, state and city: `population, pop2010, growth, growth_years:[2010,2022], yields, workers, jobs{} (residence), formal_jobs{} (workplace),
 formal_total, income_pc, unemployment, informality, tenure_rented, gdp, gdp_year:2023, gdp_by_sector{agro,industry,services,public} with gdp_sector_year:2021,
-gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct`. Rates are 0..1.
+gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct, safety{years, violent_deaths, attempted_killings, undetermined_deaths}`. Rates are 0..1; `safety`
+holds three-year sums. Nation and states also have `crime{year, vehicle_robbery, cargo_robbery, rape, police_killings}`, each `{n, rate}` or null.
 
 - **cities.json**: 467 REGIC cities (tier 1A-3B, or >= 100,000 people), sorted by population. `id` = REGIC city code (string), `name, full, states[], capital`
   (Brasília only), `state_capital`, `tier`, `tier_name`, `x, y, cell, footprint[], counties[]` (member codes), `ranks`, `peers` + the shape above.

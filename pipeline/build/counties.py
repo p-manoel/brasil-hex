@@ -55,6 +55,7 @@ def _f(key, label, unit, year, basis, agg, source, description="", description_e
 
 
 PEOPLE, HOMES, WORKERS = ("pessoas", "people"), ("domicílios", "homes"), ("trabalhadores", "workers")
+VICTIMS, SPAN, LAST = ("vítimas", "victims"), "2023 a 2025", "2023–2025"
 JOBS, TONNES, HEAD = ("empregos", "jobs"), ("toneladas", "tonnes"), ("cabeças", "head")
 
 
@@ -107,6 +108,12 @@ def main_fields() -> list[dict]:
         _f("commute_long", ("Mais de 1 hora até o trabalho", "Over 1 hour to work"), WORKERS, 2022, r, "sum", "sidra", "Dos que trabalham fora de casa, os que costumam levar mais de uma hora até o trabalho principal.", "Of those who work outside the home, the ones who usually take over an hour to reach their main job."),
         _f("beds", ("Leitos hospitalares", "Hospital beds"), ("leitos", "beds"), _year("cnes"), "workplace", "sum", "cnes", "Leitos de internação registrados no CNES.", "Inpatient beds registered in CNES."),
         _f("fires", ("Focos de fogo", "Fire detections"), ("focos", "detections"), 2025, t, "sum", "inpe_fires", "Focos vistos pelo satélite de referência do INPE em 2025.", "Fires seen by INPE's reference satellite in 2025."),
+        _f("violent_deaths", ("Mortes violentas", "Violent deaths"), VICTIMS, LAST, t, "sum", "sinesp", f"Vítimas de homicídio, feminicídio, latrocínio e lesão corporal seguida de morte registradas pelas polícias, soma de {SPAN}. Não inclui mortes causadas por policiais, publicadas só por estado.",
+           "Victims of homicide, femicide, and robbery or assault ending in death recorded by the police, 2023 to 2025 added up. Killings by the police, published by state only, are not included."),
+        _f("attempted_killings", ("Tentativas de homicídio", "Attempted homicides"), VICTIMS, LAST, t, "sum", "sinesp", f"Vítimas de tentativa de homicídio ou de feminicídio registradas pelas polícias, soma de {SPAN}. Cada estado registra de um jeito: compare com cautela.",
+           "Victims of attempted homicide or femicide recorded by the police, 2023 to 2025 added up. Each state records them differently: compare with care."),
+        _f("undetermined_deaths", ("Mortes de intenção indeterminada", "Deaths of undetermined intent"), ("mortes", "deaths"), LAST, r, "sum", "sim", f"Mortes por causa externa em que não se apurou se foi acidente, suicídio ou agressão, pelo município em que a pessoa morava, soma de {SPAN}.",
+           "Deaths from external causes where it was not established whether they were an accident, suicide or assault, by the municipality where the person lived, 2023 to 2025 added up."),
         *(_f(f"race_{k}", (pt, en), PEOPLE, 2022, r, "sum", "sidra", "Cor ou raça declarada ao Censo 2022.", "Colour or race declared to the 2022 census.") for k, pt, en in race),
         *(_f(f"rel_{k}", (pt, en), PEOPLE, 2022, r, "sum", "sidra", "Religião declarada ao Censo 2022, pessoas de 10 anos ou mais.", "Religion declared to the 2022 census, people aged 10 and over.") for k, pt, en in faith),
         _f("rel_total", ("Pessoas de 10 anos ou mais", "People aged 10 and over"), PEOPLE, 2022, r, "sum", "sidra", "Base da pergunta sobre religião. Inclui quem não declarou.", "Base of the religion question. It includes people who did not answer."),

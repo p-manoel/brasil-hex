@@ -4,12 +4,20 @@ import { glyph } from "./icon.js";
 import { capitalNote } from "./cityPanel.js";
 import { FOREIGN } from "../world.js";
 import { needsPeople } from "../lensEngine.js";
+import { fewCases } from "./safety.js";
 import { T, tx } from "../i18n.js";
 
 const el = () => document.getElementById("tooltip");
 /** Why a hex has no value in a lens weighted by residents. */
 const emptyText = (peopled) => (peopled === false ? T("sem moradores", "no residents") : peopled == null ? T("sem moradores ou quase", "no or almost no residents") : T("sem dados", "no data"));
 const nameOf = (table, id) => tx(table.find((t) => t.id === id), "name");
+
+/** Marks a rate of deaths that rests on a handful of cases in all the municipalities of the hex together. */
+function unstable(lens, munis, i) {
+  if (!/_deaths$/.test(lens.id) || lens.values[i] == null || !munis?.loaded) return "";
+  const n = munis.inCell(i).reduce((a, m) => a + (munis.value(lens.id, m.index) ?? 0), 0);
+  return fewCases(n) ? ` <span class="muted">(${T("poucos casos", "few cases")})</span>` : "";
+}
 
 /** Hex tooltip. opts: {lens, munis, showResources, opens: "muni" | "state" (what a click on plain land does here)} */
 export function showCellTooltip(mx, my, w, i, { lens = null, munis = null, showResources = true, opens = "muni" } = {}) {
@@ -36,7 +44,7 @@ export function showCellTooltip(mx, my, w, i, { lens = null, munis = null, showR
   } else if (o === FOREIGN) {
     lines.push(`<span class="muted">${T("Fora do Brasil (não mapeado)", "Outside Brazil (not mapped)")} · ${int(raw.elev[i])} m</span>`);
   }
-  if (lens && o >= 0) lines.push(`${glyph(lens, 13)} ${esc(tx(lens, "name"))}: ${lens.pending ? `<span class="muted">${munis?.failed ? T("não carregou", "did not load") : T("carregando…", "loading…")}</span>` : `<b>${esc(lens.values[i] == null && needsPeople(lens) ? emptyText(munis?.peopled(i)) : formatLensValue(lens, lens.values[i]))}</b>`}`);
+  if (lens && o >= 0) lines.push(`${glyph(lens, 13)} ${esc(tx(lens, "name"))}: ${lens.pending ? `<span class="muted">${munis?.failed ? T("não carregou", "did not load") : T("carregando…", "loading…")}</span>` : `<b>${esc(lens.values[i] == null && needsPeople(lens) ? emptyText(munis?.peopled(i)) : formatLensValue(lens, lens.values[i]))}</b>${unstable(lens, munis, i)}`}`);
   const res = showResources && w.resources?.byCell.get(i);
   if (res) {
     for (const it of res.slice(0, 4)) {

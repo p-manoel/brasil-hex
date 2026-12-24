@@ -7,6 +7,7 @@ import { capitalMark } from "./cityPanel.js";
 import { yieldSection, statRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
 import { munisStatus } from "./munisStatus.js";
 import { regionName } from "./statePanel.js";
+import { safetySection } from "./safety.js";
 
 const share = (a, b) => (a != null && b > 0 ? a / b : null);
 
@@ -78,6 +79,7 @@ export function openMuniPanel(i, ctx, extra = null) {
           `<div class="stat-row"><span class="sl">${T("Área", "Area")}</span><span><b>${int(v("area_km2"))} km²</b></span></div>`,
         ].join(""),
       },
+      safetySection({ violent_deaths: v("violent_deaths"), attempted_killings: v("attempted_killings"), undetermined_deaths: v("undetermined_deaths") }, population, n),
       mates.length && {
         title: T("No mesmo hexágono", "On the same hex"),
         html: `<div class="chips">${mates.map((x) => `<button class="chip" data-muni="${x.index}">${esc(munis.info(x.index).name)}</button>`).join("")}</div>`,

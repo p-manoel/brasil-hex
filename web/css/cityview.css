@@ -78,12 +78,12 @@
 
 /* tabs */
 .cv-tabs {
-  position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 5px 8px;
+  position: sticky; top: 0; z-index: 3; display: flex; gap: 2px; padding: 5px 8px;
   background: linear-gradient(180deg, #1b2939, #142030); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   box-shadow: 0 4px 10px rgba(0,0,0,.35);
 }
 .cv-tabs button {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0 4px; min-width: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0 4px; flex: 1 1 auto; min-width: 0; cursor: pointer;
   background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--ink-dim);
   font: 10.5px var(--sans); white-space: nowrap;
 }
@@ -379,5 +379,5 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
 .cv-retry[aria-disabled] { cursor: progress; opacity: .8; }
 @media (max-width: 400px) {
   .cv-tabs { gap: 0; padding: 5px 2px; }
-  .cv-tabs button { font-size: 9.5px; letter-spacing: -.02em; }
+  .cv-tabs button { font-size: 9px; letter-spacing: -.03em; }
 }

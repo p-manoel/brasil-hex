@@ -41,6 +41,7 @@ export const SRC = {
   cempre: ["IBGE, Cadastro Central de Empresas, tabela 9528", "IBGE, Central Register of Enterprises, table 9528"],
   degree: ["IBGE, Censo 2022, tabela 10061", "IBGE, 2022 census, table 10061"],
   literacy: ["IBGE, Censo 2022, tabela 9543", "IBGE, 2022 census, table 9543"],
+  ideb: ["INEP, Ideb 2025", "INEP, Ideb 2025"],
   capes: ["CAPES, docentes da pós-graduação", "CAPES, graduate-programme faculty"],
   internet: ["IBGE, Censo 2022, tabela 9936", "IBGE, 2022 census, table 9936"],
   sewage: ["IBGE, Censo 2022, tabela 6805", "IBGE, 2022 census, table 6805"],
@@ -70,6 +71,9 @@ function definitions() {
     { num: `race_${k}`, den: "population" }, ["Moradores que se declaram assim no Censo. Composição da população, sem ordem de valor.", "Residents who describe themselves this way in the census. A composition, with no order of merit."], NEUTRAL);
   const rel = (k, pt, en) => M(`rel_${k}_pct`, "faith", "pct", [pt, en], null, ["das pessoas de 10 anos ou mais", "of people aged 10 and over"], "2022", "residence", "religion", "religion",
     { num: `rel_${k}`, den: "rel_total" }, ["Religião declarada no Censo por pessoas de 10 anos ou mais. Composição da população, sem ordem de valor.", "Religion stated in the census by people aged 10 and over. A composition, with no order of merit."], NEUTRAL);
+  const ideb = (k, lens, label, short) => M(`ideb_${k}`, "knowledge", "float", label, short, ["nota de 0 a 10", "score from 0 to 10"], "2025", "territory", "ideb", lens, { mean: `ideb_${k}`, approx: true },
+    [`Nota das escolas públicas: taxa de aprovação combinada com as provas do Saeb. Estados e Brasil usam a nota publicada pelo INEP${k === "high" ? " (nos estados, a da rede estadual)" : ""}; outros grupos de municípios, a média ponderada pela população, uma aproximação.`,
+      `Score of public schools: pass rate combined with the Saeb tests. States and Brazil use the score INEP publishes${k === "high" ? " (for states, that of state-run schools)" : ""}; other groups of municipalities use the population-weighted mean, an approximation.`]);
   return [
     M("population", "people", "int", ["População", "Population"], ["Pessoas", "People"], ["moradores", "residents"], "2022", "residence", "pop", "density", { sum: "population" }, ["Moradores no Censo 2022.", "Residents in the 2022 census."]),
     M("density", "people", "float", ["Densidade", "Density"], null, ["moradores por km²", "residents per km²"], "2022", "residence", "pop", "density", { num: "population", den: "area_km2" }, ["População ÷ área.", "Population ÷ area."]),
@@ -95,6 +99,9 @@ function definitions() {
 
     M("degree_pct", "knowledge", "pct", ["Ensino superior completo", "University degree"], ["Curso superior", "Degree"], ["das pessoas de 25 anos ou mais", "of people aged 25 and over"], "2022", "residence", "degree", "degree", { num: "degree", den: "adults25" }, ["Pessoas de 25 anos ou mais com superior completo.", "People aged 25 and over with a completed degree."]),
     M("literacy", "knowledge", "pct", ["Alfabetização", "Literacy"], null, ["das pessoas de 15 anos ou mais", "of people aged 15 and over"], "2022", "residence", "literacy", "literacy", { num: "literate", den: "pop15" }, ["Taxa de alfabetização das pessoas de 15 anos ou mais publicada pelo IBGE.", "IBGE's published literacy rate for people aged 15 and over."]),
+    ideb("early", "ideb", ["Ideb, anos iniciais", "Ideb, years 1 to 5"], ["Ideb 1º–5º", "Ideb 1–5"]),
+    ideb("late", null, ["Ideb, anos finais", "Ideb, years 6 to 9"], ["Ideb 6º–9º", "Ideb 6–9"]),
+    ideb("high", null, ["Ideb, ensino médio", "Ideb, secondary school"], ["Ideb médio", "Ideb sec."]),
     M("faculty_rate", "knowledge", "float", ["Docentes de pós-graduação", "Graduate faculty"], ["Docentes pós", "Grad faculty"], rateOfPeople, "2024/2022", "workplace", "capes", null, { num: "y_science", den: "population", k: 1e4 }, ["Docentes permanentes de mestrado e doutorado por 10 mil habitantes. Zero é um valor real.", "Permanent master's and doctoral faculty per 10,000 residents. Zero is a real value."]),
     M("y_science", "knowledge", "int", ["Docentes de pós-graduação (total)", "Graduate faculty (total)"], ["Docentes (total)", "Faculty (total)"], ["docentes", "faculty"], "2024", "workplace", "capes", null, { sum: "y_science" }, ["Docentes permanentes de mestrado e doutorado, onde fica o programa.", "Permanent master's and doctoral faculty, where the programme is."]),
 
@@ -123,7 +130,7 @@ function definitions() {
 const HIDDEN = new Set(["cell", "state", "cbsa", "region", "tier", "gap_reason", "income_mass", "y_gold"]);
 const FORMATS = { int: "int", brl: "brl", money: "money", pct: "pct", float: "float", years: "years", km2: "km2", ratio: "ratio", signed: "signed" };
 const groupOfColumn = (k) => (/^j_/.test(k) ? "work" : /^f_|^formal/.test(k) ? "formal" : /^(crop|herd|va_agro)/.test(k) ? "farm" : /^va_/.test(k) ? "prosperity"
-  : /^race_/.test(k) ? "race" : /^rel_/.test(k) ? "faith" : /^(edu|enrol|institutions|programs|degree|adults25|literate|pop15)/.test(k) ? "knowledge" : /^(age_|pop)/.test(k) ? "people" : /^(violent|attempted|undetermined)_/.test(k) ? "life" : "other");
+  : /^race_/.test(k) ? "race" : /^rel_/.test(k) ? "faith" : /^(edu|ideb|enrol|institutions|programs|degree|adults25|literate|pop15)/.test(k) ? "knowledge" : /^(age_|pop)/.test(k) ? "people" : /^(violent|attempted|undetermined)_/.test(k) ? "life" : "other");
 
 // The exact table behind families of raw columns; the rest name the source file's own title.
 const RAW_SRC = [[/^crop_/, "crops"], [/^herd_/, "herds"], [/^j_/, "jobs"], [/^(f_|formal)/, "cempre"], [/^va_/, "gdp"], [/^age_/, "age"], [/^race_/, "race"], [/^rel_/, "religion"], [/^(violent|attempted)_/, "sinesp"], [/^undetermined_/, "sim"]];

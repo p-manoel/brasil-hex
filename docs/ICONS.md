@@ -48,6 +48,7 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-bolsa_familia` — family under a roof
 - `l-degree` — mortarboard
 - `l-literacy` — open book
+- `l-ideb` — school with a flag
 - `l-internet` — wifi arcs
 - `l-sewage` — pipe and drop
 - `l-commute` — bus

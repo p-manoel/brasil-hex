@@ -109,6 +109,22 @@ export function initPedia(data) {
       `Street robbery, home robbery and non-fatal assault are not on the map: the national database does not include them, and the figures some
       states publish cannot be compared with one another.`)}</p>`;
     }],
+    schools: [T("Escolas", "Schools"), (title) => `
+      ${h2("l-ideb", "🏫", title)}
+      <h4>${T("O que é o Ideb", "What the Ideb is")}</h4>
+      <p>${T(`O Ideb vai de 0 a 10 e é publicado pelo INEP a cada dois anos. Ele multiplica duas coisas: quanto os alunos acertam nas provas de
+      português e matemática do Saeb e a parcela que passa de ano. O mapa usa as notas de 2025 das escolas públicas, em três etapas: anos
+      iniciais (1º ao 5º), anos finais (6º ao 9º) e ensino médio. A lente mostra os anos iniciais.`,
+      `The Ideb runs from 0 to 10 and INEP publishes it every two years. It multiplies two things: how well pupils do in the Saeb Portuguese and
+      mathematics tests, and the share who pass the year. The map uses the 2025 scores of public schools at three stages: years 1 to 5, years 6 to 9
+      and secondary school. The lens shows years 1 to 5.`)}</p>
+      <h4>${T("Como ler", "How to read it")}</h4>
+      <p>${T(`Compare lugares dentro da mesma etapa: as notas caem do primeiro ciclo ao ensino médio em todo o país. As notas do Brasil e dos estados
+      são as do INEP; no ensino médio, a do estado é a da rede estadual. Cidades com vários municípios e hexágonos mostram uma média ponderada
+      pela população, que é uma aproximação. Escolas particulares ficam de fora.`,
+      `Compare places within the same stage: scores fall from the first years to secondary school across the country. Scores for Brazil and the states
+      are INEP's; for secondary school, the state's is that of state-run schools. Cities of several municipalities and hexes show a
+      population-weighted mean, which is an approximation. Private schools are left out.`)}</p>`],
     terrain: [T("Terreno", "Terrain"), (title) => {
       const t = data.w.tables;
       const row = (x) => `<tr><td class="nm">${x.color ? `<span class="swatch" style="background:${esc(x.color)}"></span>` : ""}${

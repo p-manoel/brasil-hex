@@ -5,7 +5,7 @@ import { citizensHtml, largestRemainder, oneIn, shareOf } from "../../web/js/ext
 import { deepLink } from "../../web/js/ext/cityView/deepLink.js";
 import { badgeOf, cityDistricts, districtsHtml, mapDistricts } from "../../web/js/ext/cityView/districts.js";
 import { jobSections, memberRows, placeDistricts } from "../../web/js/ext/cityView/model.js";
-import { compareTable, gapNote, membersTable, safety } from "../../web/js/ext/cityView/screen.js";
+import { compareTable, gapNote, membersTable, safety, schools } from "../../web/js/ext/cityView/screen.js";
 import { cityFull } from "../../web/js/ui/infoPanel.js";
 import { tierWords, val } from "../../web/js/ext/cityView/text.js";
 
@@ -110,6 +110,21 @@ test("safety: rates per year, few cases marked and not compared, unknown is not 
   assert.match(html, /Leia com cautela/);
   assert.doesNotMatch(html, /Só existem por estado/);
   assert.match(of(undefined), /sem dados/);
+  noZero(html);
+});
+
+test("schools: compared with Brazil, unknown is not zero, a mean of several municipalities says so", () => {
+  const n = { nation: { ideb: { year: 2025, early: 6.1, late: 5, high: 4.3 } } };
+  const of = (ideb, counties) => schools({ city: { ...city, counties, ideb }, nation: n });
+  const html = of({ early: 7, late: null, high: 4 }, ["1", "2"]);
+  assert.match(html, /<b>7,0<\/b><span class="cmp good">▲ Brasil 6,1/);
+  assert.match(html, /<b>sem nota<\/b><\/span>/);
+  assert.match(html, /<b>4,0<\/b><span class="cmp bad">▼ Brasil 4,3/);
+  assert.match(html, /uma aproximação/);
+  assert.match(html, /não publicou resultado/);
+  assert.doesNotMatch(of({ early: 7, late: 6, high: 4 }, ["1"]), /aproximação|sem nota/);
+  assert.match(of({ early: null, late: null, high: null }, ["1"]), /sem dados/);
+  assert.match(of(undefined, ["1"]), /sem dados/);
   noZero(html);
 });
 

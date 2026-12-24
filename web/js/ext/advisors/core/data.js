@@ -25,7 +25,7 @@ const MACRO_EN = { Norte: "North", Nordeste: "Northeast", "Centro-Oeste": "Centr
 export const macroName = (m) => T(m, MACRO_EN[m] || m);
 
 // Rates these files give for a place. The panels print the same fields, so both screens always agree.
-const RATES = ["income_pc", "unemployment", "informality", "degree_pct", "sewage_pct", "internet_pct", "growth"];
+const RATES = ["income_pc", "unemployment", "informality", "degree_pct", "sewage_pct", "internet_pct", "growth", "ideb_early", "ideb_late", "ideb_high"];
 /** IBGE's own totals for a state or Brazil: they include the lagoons, withheld cells and the municipality installed in 2025. */
 function publishedTotals(o) {
   const out = {}, low = new Set(o.formal_lower || []);
@@ -121,7 +121,9 @@ export function createData(files) {
     })),
   };
   const give = (idx, o) => data.given.set(idx, Object.fromEntries(RATES.map((k) => [k, o[k]])));
-  const publish = (idx, o) => { if (o) { table.publish(idx, publishedTotals(o)); give(idx, o); } };
+  // INEP's own scores; a city's are a mean of its municipalities, which the table computes and marks "≈".
+  const scores = (o) => Object.fromEntries(["early", "late", "high"].map((k) => [`ideb_${k}`, o.ideb?.[k]]));
+  const publish = (idx, o) => { if (o) { table.publish(idx, publishedTotals(o)); give(idx, { ...o, ...scores(o) }); } };
   publish(all, nation.nation);
   for (const r of data.levels.states.rows) publish(r.idx, states[r.ref]);
   for (const r of data.levels.cities.rows) give(r.idx, r.ref);

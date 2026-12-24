@@ -90,6 +90,21 @@ Sources: police records by the Ministry of Justice (`sinesp`) and death records 
 - **The police file has no municipality codes.** Names are matched within the state; seven spellings are in `ALIASES`
   (`pipeline/sources/sinesp.py`), and an unknown name stops the build.
 
+### School scores (Ideb)
+
+Source: INEP's result files for 2025 (`ideb`). The index multiplies the pass rate by the standardised Saeb score.
+
+- **Public schools only** (network "Pública": municipal, state and federal together). It is the only network with a score in nearly
+  every municipality at all three stages.
+- **The lens shows years 1 to 5**; panels show the three stages. INEP publishes no single score for all of them, so none is made up here.
+- **A score cannot be added up.** Brazil and the states use INEP's own figures. Cities of several municipalities and hexes use the mean
+  weighted by population, labelled an approximation: the right weights (pupils enrolled at each stage) are not in the files. Against
+  INEP's state scores the method is off by 0.09 at most for years 1 to 5 and 0.18 for secondary school.
+- **For secondary school the state file has no "Pública" row**, so a state shows its state-run schools (Federal District: 3.6, against
+  3.7 for all public schools in the municipal file).
+- **No published score is unknown**, never 0: 93 of the 5,570 municipalities for years 1 to 5, 80 for years 6 to 9 and 143 for secondary school.
+- The next edition (2027) should come out in 2028; the file names carry the year (`YEAR` in `pipeline/sources/ideb.py`).
+
 ## Site
 
 **A fork, with the original's look.** The source and its hand-coded art are MIT; a rewrite would have rebuilt some 25,000

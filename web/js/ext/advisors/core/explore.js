@@ -61,8 +61,8 @@ export const sourceOf = (m, sources = []) => {
   return s ? `${s.publisher ? `${tx(s, "publisher")}: ` : ""}${tx(s, "title")}` : m.source || "";
 };
 
-/** States and Brazil do not rely on sums where IBGE publishes the total. */
-export const PUBLISHED_NOTE = () => T("Nos estados, área, empregos formais, lavouras e rebanhos são os totais publicados pelo IBGE.", "For states, area, formal jobs, crops and herds are the totals IBGE publishes.");
+/** States and Brazil do not rely on sums where the total, or the score, is published. */
+export const PUBLISHED_NOTE = () => T("Nos estados, área, empregos formais, lavouras e rebanhos são os totais publicados pelo IBGE. O Ideb é a nota publicada pelo INEP.", "For states, area, formal jobs, crops and herds are the totals IBGE publishes. The Ideb is the score INEP publishes.");
 
 /** CSV of the rows on screen: raw numbers, codes as text, then notes and sources. Portuguese spreadsheets expect ";" and ",". */
 export function toCsv(level, rows, metrics, { lang = LANG, date = new Date(), sources = [] } = {}) {

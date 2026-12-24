@@ -139,6 +139,7 @@ def test_new_municipality_travels_with_its_values(data):
     assert (v["bolsa_familias"], v["crop_soy"], v["crop_maize"], v["herd_cattle"]) == (125, 972_000, 1_344_000, 51_001)
     assert "demais dados" not in e["note"] and "other data" not in e["note_en"]
     cols = {**m, **more}
+    assert [v.pop(f"ideb_{k}") for k in ("early", "late", "high")] == [6.7, 5.0, 4.5]  # scores: in no total
     for key, x in v.items():
         assert nation["survey"][key] == pytest.approx(sum(y or 0 for y in cols[key]) + x, rel=1e-4), key
         here = sum(y or 0 for y, s in zip(cols[key], m["state"]) if s == [w["abbr"] for w in data[3]["states"]].index("MT"))

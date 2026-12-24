@@ -8,6 +8,7 @@ import { yieldSection, statRow, popLine, growthSpan, showPanel } from "./infoPan
 import { munisStatus } from "./munisStatus.js";
 import { regionName } from "./statePanel.js";
 import { safetySection } from "./safety.js";
+import { schoolSection } from "./schools.js";
 
 const share = (a, b) => (a != null && b > 0 ? a / b : null);
 
@@ -79,6 +80,7 @@ export function openMuniPanel(i, ctx, extra = null) {
           `<div class="stat-row"><span class="sl">${T("Área", "Area")}</span><span><b>${int(v("area_km2"))} km²</b></span></div>`,
         ].join(""),
       },
+      schoolSection({ early: v("ideb_early"), late: v("ideb_late"), high: v("ideb_high") }, n, "muni"),
       safetySection({ violent_deaths: v("violent_deaths"), attempted_killings: v("attempted_killings"), undetermined_deaths: v("undetermined_deaths") }, population, n),
       mates.length && {
         title: T("No mesmo hexágono", "On the same hex"),

@@ -14,7 +14,7 @@ import numpy as np
 
 from ..core.store import load_interim_payload, write_web
 from .munibase import AGE_GROUPS, INTERIMS, base
-from .yields import CROPS, GAP_FLAG, HERDS, INDUSTRIES, SECTORS, YIELDS
+from .yields import CROPS, GAP_FLAG, HERDS, IDEB_STAGES, INDUSTRIES, SECTORS, YIELDS
 
 REQUIRES = list(INTERIMS)
 PRODUCES = ["munis.json", "munis_more.json"]
@@ -26,9 +26,9 @@ TIER_INDEX = {"1": 0, "2": 1, "3": 2, "4": 3, "5": 4}  # REGIC class -> category
 EXTRA = [{
     "geoid": "5101837", "name": "Boa Esperança do Norte", "state": "MT", "parents": ["5106240", "5107925"],
     "note": "Município instalado em 2025 com terras de Nova Ubiratã e Sorriso. O Censo 2022 e o PIB de 2023 ainda o contam nesses dois municípios. O Bolsa Família (2026), "
-    "as lavouras e os rebanhos (2025) já são publicados em separado e não entram nos números deles.",
+    "o Ideb, as lavouras e os rebanhos (2025) já são publicados em separado e não entram nos números deles.",
     "note_en": "Municipality installed in 2025 with land from Nova Ubiratã and Sorriso. The 2022 census and the 2023 GDP still count it in those two. Bolsa Família (2026), "
-    "crops and herds (2025) are already published separately and are not in their figures.",
+    "the Ideb, crops and herds (2025) are already published separately and are not in their figures.",
 }]
 
 
@@ -39,7 +39,9 @@ def extra(b) -> list[dict]:
         t, code = b.s.tables, e["geoid"]
         crops, herds = t["pam_soy_etc"]["muni"][code], t["ppm"]["muni"][code]
         families = (b.others["bolsa"] or {"muni": {}})["muni"].get(code, {})
+        schools = (b.others["ideb"] or {"muni": {}})["muni"].get(code, {})
         out.append({**e, "values": {
+            **{f"ideb_{k}": schools.get(k) for k in IDEB_STAGES},
             "bolsa_familias": families.get("families"),
             **{f"crop_{k}": crops[f"214|{c}"] for k, c in CROPS.items()}, "crop_value": t["pam_total"]["muni"][code]["215|-"] * 1000,
             **{f"herd_{k}": herds[f"105|{c}"] for k, c in HERDS.items()},
@@ -114,6 +116,8 @@ def main_fields() -> list[dict]:
            "Victims of attempted homicide or femicide recorded by the police, 2023 to 2025 added up. Each state records them differently: compare with care."),
         _f("undetermined_deaths", ("Mortes de intenção indeterminada", "Deaths of undetermined intent"), ("mortes", "deaths"), LAST, r, "sum", "sim", f"Mortes por causa externa em que não se apurou se foi acidente, suicídio ou agressão, pelo município em que a pessoa morava, soma de {SPAN}.",
            "Deaths from external causes where it was not established whether they were an accident, suicide or assault, by the municipality where the person lived, 2023 to 2025 added up."),
+        *(_f(f"ideb_{k}", (f"Ideb, {pt}", f"Ideb, {en}"), ("nota de 0 a 10", "score from 0 to 10"), 2025, t, "mean", "ideb", "Nota das escolas públicas do município. Vazio quando o INEP não publicou.", "Score of the municipality's public schools. Empty where INEP published none.", "float")
+          for k, pt, en in zip(IDEB_STAGES, ("anos iniciais (1º ao 5º)", "anos finais (6º ao 9º)", "ensino médio"), ("years 1 to 5", "years 6 to 9", "secondary school"))),
         *(_f(f"race_{k}", (pt, en), PEOPLE, 2022, r, "sum", "sidra", "Cor ou raça declarada ao Censo 2022.", "Colour or race declared to the 2022 census.") for k, pt, en in race),
         *(_f(f"rel_{k}", (pt, en), PEOPLE, 2022, r, "sum", "sidra", "Religião declarada ao Censo 2022, pessoas de 10 anos ou mais.", "Religion declared to the 2022 census, people aged 10 and over.") for k, pt, en in faith),
         _f("rel_total", ("Pessoas de 10 anos ou mais", "People aged 10 and over"), PEOPLE, 2022, r, "sum", "sidra", "Base da pergunta sobre religião. Inclui quem não declarou.", "Base of the religion question. It includes people who did not answer."),
@@ -157,7 +161,7 @@ def more_fields() -> list[dict]:
     ]
 
 
-DIGITS = {"income_mass": -3, "area_km2": 1, "median_age": 1, "income_pc": 2, "income_median": 2, "gap": 2}
+DIGITS = {"income_mass": -3, "area_km2": 1, "median_age": 1, **{f"ideb_{k}": 1 for k in IDEB_STAGES}, "income_pc": 2, "income_median": 2, "gap": 2}
 
 
 def values(b, key: str) -> list:

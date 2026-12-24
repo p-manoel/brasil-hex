@@ -157,6 +157,8 @@ def build() -> None:
         "notes": {
             "median_age": "Média das idades medianas dos municípios, ponderada pela população: uma aproximação.",
             "median_age_en": "Population-weighted mean of the municipalities' median ages: an approximation.",
+            "ideb": "Notas do INEP para o Brasil e os estados; no ensino médio, a do estado é a da rede estadual. Nas cidades de vários municípios, média ponderada pela população: uma aproximação.",
+            "ideb_en": "INEP's scores for Brazil and the states; for secondary school, the state's is that of state-run schools. In cities of several municipalities, the population-weighted mean: an approximation.",
             "formal_lower": "O IBGE oculta valores quando há poucas empresas. Nas cidades, a soma dos municípios é então um limite inferior. "
             "No Brasil e nos estados, os empregos por setor são os que o IBGE publica para eles; onde até o valor do estado é oculto, vale a soma dos municípios.",
             "formal_lower_en": "IBGE withholds values when there are few companies. In cities, the sum of the municipalities is then a lower bound. "

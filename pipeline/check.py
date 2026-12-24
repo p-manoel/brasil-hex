@@ -41,17 +41,17 @@ INDUSTRY_KEYS = ("agriculture mining manufacturing electricity water constructio
 SECTOR_KEYS = ["agro", "industry", "services", "public"]
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth", *YIELD_KEYS]
 ECON_KEYS = ("population pop2010 growth growth_years yields workers jobs formal_jobs formal_total income_pc unemployment "
-             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety").split()
+             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety ideb").split()
 RATES = ["unemployment", "informality", "tenure_rented", "degree_pct", "sewage_pct", "internet_pct"]
 TIERS = ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"]
 MUNI_KEYS = ("cell state cbsa region tier population area_km2 pop2010 median_age income_pc gdp gdp_pc gap gap_reason workers "
              "uninsured_workers bolsa_familias households adults25 degree pop15 literate internet sewage commuters commute_long "
-             "beds violent_deaths attempted_killings undetermined_deaths race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
+             "beds violent_deaths attempted_killings undetermined_deaths ideb_early ideb_late ideb_high race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
              "rel_other rel_none rel_total y_food y_production y_gold y_science y_culture y_faith").split()
 TEXT_COLS = {"cbsa", "region", "gap_reason", "tier"}  # may hold strings (unless a lens reads them)
 PARTS = [("degree", "adults25"), ("literate", "pop15"), ("sewage", "households"), ("uninsured_workers", "workers"),
          ("commute_long", "commuters")]
-LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia degree literacy internet sewage commute "
+LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia degree literacy ideb internet sewage commute "
             "beds violent_deaths undetermined_deaths religion biome natural farmland loss fires").split()
 LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "category"}
 CALC_KINDS = {"ratio", "mean", "density", "change", "largest", "muni", "cell"}
@@ -386,6 +386,9 @@ def _econ(bag: Bag, o, who) -> bool:
     if is_num(o["growth"]) and is_num(o["population"]) and is_num(o["pop2010"]) and o["pop2010"]:
         if abs(o["growth"] - (o["population"] / o["pop2010"] - 1)) > 1e-3:
             bag.add("growth does not match population and pop2010", who)
+    i = o["ideb"]
+    if not (isinstance(i, dict) and set(i) == {"year", "early", "late", "high"} and all(i[k] is None or is_num(i[k]) and 0 <= i[k] <= 10 for k in ("early", "late", "high"))):
+        bag.add("ideb must be {year, early, late, high}, scores 0..10 or null", who)
     g = o["gap"]
     if not (isinstance(g, dict) and is_num(g.get("ratio")) and isinstance(g.get("flag"), bool)
             and g.get("reason") in (("farm", "industry", "offices") if g.get("flag") else (None,))

@@ -11,7 +11,6 @@ Two kinds of job count live side by side and are never mixed or subtracted:
 from __future__ import annotations
 
 import math
-import re
 from functools import lru_cache
 
 import numpy as np
@@ -237,7 +236,6 @@ class Base:
         regic = load_interim("regic")["muni"]
         self.regic_city = [str(regic[g]["city"]) for g in self.codes]
         self.regic_tier = [regic[g]["tier"] for g in self.codes]
-        self.city_full = {str(r["city"]): r["city_name"] for r in regic.values()}
         groups: dict[str, list[int]] = {}
         for i, cid in enumerate(self.regic_city):
             groups.setdefault(cid, []).append(i)
@@ -292,8 +290,3 @@ class Base:
 @lru_cache(maxsize=1)
 def base() -> Base:
     return Base()
-
-
-def short_name(full: str) -> str:
-    """'Arranjo Populacional de Petrolina/PE - Juazeiro/BA' -> 'Petrolina/PE - Juazeiro/BA'."""
-    return re.sub(r"^Arranjo Populacional (Internacional )?d[eoa]s? ", "", full)

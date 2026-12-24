@@ -2,7 +2,7 @@ import { css } from "../color.js";
 import { esc, int } from "../format.js";
 import { isCapital } from "../world.js";
 import { T, tx } from "../i18n.js";
-import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, cityFull, showPanel, hidePanel } from "./infoPanel.js";
 import { safetySection } from "./safety.js";
 
 /** "Capital do país" / "Capital de estado" / "", for a city. */
@@ -42,7 +42,7 @@ export function openCityPanel(city, ctx) {
     stripe: col,
     title: city.name,
     titleHtml: `${cap ? `<span class="cap" title="${esc(cap)}">${capitalMark(city).trim()}</span> ` : ""}${esc(city.name)}`,
-    sub: `${esc([city.full && !city.full.startsWith(`${city.name}/`) && city.full !== city.name ? city.full : "", cap, tier].filter(Boolean).join(" · "))}${states ? `<div class="chips">${states}</div>` : ""}`,
+    sub: `${esc([city.counties?.length > 1 ? cityFull(city) : "", cap, tier].filter(Boolean).join(" · "))}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growthSpan(city, n)),
     sections: [
       { title: T("Rendimentos", "Yields"), html: yieldSection(nation, city) },

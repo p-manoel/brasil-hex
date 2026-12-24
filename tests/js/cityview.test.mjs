@@ -6,6 +6,7 @@ import { deepLink } from "../../web/js/ext/cityView/deepLink.js";
 import { badgeOf, cityDistricts, districtsHtml, mapDistricts } from "../../web/js/ext/cityView/districts.js";
 import { jobSections, memberRows, placeDistricts } from "../../web/js/ext/cityView/model.js";
 import { compareTable, gapNote, membersTable, safety } from "../../web/js/ext/cityView/screen.js";
+import { cityFull } from "../../web/js/ui/infoPanel.js";
 import { tierWords, val } from "../../web/js/ext/cityView/text.js";
 
 const nation = {
@@ -35,6 +36,15 @@ test("unknown values", () => {
   assert.equal(val(0, String), "0");
   assert.equal(shareOf({ total: 10, counts: { a: null } }, "a"), null);
   assert.equal(oneIn(null), null);
+});
+
+test("a joined city says which municipalities it holds", () => {
+  const c = (full, n) => cityFull({ name: "X", full, counties: Array(n).fill("0") });
+  assert.equal(c("Santos/SP", 1), "Santos/SP");
+  assert.equal(c("Teresina/PI, Timon/MA", 2), "Arranjo populacional: Teresina/PI e Timon/MA");
+  assert.equal(c("A/SP, B/SP, C/SP", 3), "Arranjo populacional: A/SP, B/SP e C/SP");
+  assert.equal(c("A/SP, B/SP, C/SP", 4), "Arranjo populacional: A/SP, B/SP, C/SP e mais 1 município");
+  assert.equal(c("A/SP, B/SP, C/SP", 37), "Arranjo populacional: A/SP, B/SP, C/SP e mais 34 municípios");
 });
 
 test("figures add up", () => {

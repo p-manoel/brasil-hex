@@ -503,6 +503,8 @@ def check_cities(r: Report, ctx: Ctx, doc) -> None:
         members.update(c["counties"])
         if not c["counties"] or (ctx.codes and not set(c["counties"]) <= set(ctx.codes)):
             bag.add("counties must be municipality codes", who)
+        if c["full"].count("/") != min(3, len(c["counties"])) or not c["full"].startswith(f"{who}/"):
+            bag.add("full must name the main municipality and up to two others", who)
         peers = c["peers"]
         if not (len(peers) == 5 == len(set(peers)) and c["id"] not in peers and set(peers) <= ctx.city_ids):
             bag.add("peers must be 5 other city ids", who)
@@ -861,7 +863,7 @@ CHECKS = {
 
 # ---------------------------------------------------------------- language, wording, references
 
-TEXT_KEYS = ("label", "description", "note", "rule", "text", "detail", "caveat", "path_note", "tier_name", "full",
+TEXT_KEYS = ("label", "description", "note", "rule", "text", "detail", "caveat", "path_note", "tier_name",
              "pay_note", "title", "none", "source")
 MAPS = ("industries", "sectors", "reasons", "hubs", "rows")  # {key: pt text} with a `<name>_en` sibling
 BOTH = ("notes", "rules")  # {key: pt, key_en: en} in one object

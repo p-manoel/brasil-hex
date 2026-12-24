@@ -2,7 +2,7 @@ import { css } from "../color.js";
 import { esc, int, popShort } from "../format.js";
 import { T, tx } from "../i18n.js";
 import { capitalMark } from "./cityPanel.js";
-import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, cityFull, showPanel } from "./infoPanel.js";
 import { safetySection } from "./safety.js";
 
 const REGIONS = { Norte: "North", Nordeste: "Northeast", Sudeste: "Southeast", Sul: "South", "Centro-Oeste": "Central-West" };
@@ -26,7 +26,7 @@ export function openStatePanel(idx, ctx) {
     ? `<div class="city-list">${cities
         .map((c) => {
           const multi = (c.states || []).length > 1 ? `<span class="muted"> · ${esc(c.states.join("–"))}</span>` : "";
-          return `<button class="city-row" data-city="${esc(c.id)}" title="${esc(c.full || c.name)}">
+          return `<button class="city-row" data-city="${esc(c.id)}" title="${esc(cityFull(c))}">
             <span class="cr-name">${capitalMark(c)}${esc(c.name)}${multi}</span>
             <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
         })

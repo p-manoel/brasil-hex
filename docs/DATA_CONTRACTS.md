@@ -179,7 +179,8 @@ unit(_en), label(_en), year, basis, source, industries, column, description(_en)
 ## cities.json
 
 467 REGIC 2018 city units (tier 1A–3B, or ≥ 100,000 residents), sorted by population: the economic shape plus `id` (REGIC
-code, a string), `name, full(_en), states[], capital` (Brasília only), `state_capital, tier, tier_name(_en), x, y, cell,
+code, a string), `name, full (the main municipality and
+the two most populous others, "Teresina/PI, Timon/MA"; `cityFull()` in JS turns it into a phrase), states[], capital` (Brasília only), `state_capital, tier, tier_name(_en), x, y, cell,
 footprint[]` (land hexes, sorted, including `cell`), `counties[]` (member codes; no municipality is in two cities),
 `ranks`, `peers` (5 ids).
 

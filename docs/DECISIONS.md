@@ -33,7 +33,8 @@ also cross state lines.
 
 - **Which ones get a banner:** tiers 1A to 3B, or at least 100,000 residents: 467 cities, 165 of them with more than one
   municipality, 16 across a state line. Every other municipality opens from the map or the search.
-- **Name:** the main municipality's, so the label "Teresina" alone does not say that Timon is included.
+- **Name:** the main municipality's, so the map says just "Teresina". The panel, City View and
+  search also use the other members ("Arranjo populacional: Teresina/PI e Timon/MA").
 - **Numbers:** the sum of the member municipalities, whole and exact.
 - **Hexes (`footprint`):** those where members hold at least half of the municipal land, plus the hex of the banner. Used for
   drawing, for linking a hex to a city, and for deciding whether a port is near enough for a harbour district. No statistic

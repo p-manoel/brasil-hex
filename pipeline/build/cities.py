@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 
 from ..core.store import write_web
-from .munibase import INTERIMS, base, nearest_land, short_name
+from .munibase import INTERIMS, base, nearest_land
 from .yields import GAP_FLAG, INDUSTRIES, SECTORS, YIELDS, economy
 
 REQUIRES = list(INTERIMS)
@@ -33,6 +33,7 @@ TIER_NAMES = {  # REGIC 2018 classes
 }
 FOOTPRINT_SHARE = 0.5  # of a cell's municipal land that must belong to member municipalities
 PEERS = 5
+NAMED = 3  # municipalities named in `full`; web/js/ui/infoPanel.js cityFull() says how many more there are
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth"] + [y["key"] for y in YIELDS]
 
 
@@ -95,19 +96,24 @@ def place_banners(b, cities: list[dict]) -> tuple[list[str], list[str]]:
     return moved, shared
 
 
+def full_name(b, seat: int, idx: list[int]) -> str:
+    """The main municipality, then the most populous others, each with its state: "Teresina/PI, Timon/MA"."""
+    pop = b.cols["population"]
+    others = sorted((i for i in idx if i != seat), key=lambda i: (-pop[i], b.codes[i]))
+    return ", ".join(f"{b.names[i]}/{b.uf[i]}" for i in [seat, *others][:NAMED])
+
+
 def build() -> None:
     b = base()
     capitals = set(STATE_CAPITALS.values())
     cities = []
     for cid, idx in b.members.items():
         seat = b.index[cid]
-        full, tier = b.city_full[cid], b.city_tier[cid]
-        group = full.startswith("Arranjo")
+        tier = b.city_tier[cid]
         cities.append({
             "id": cid,
             "name": b.names[seat],
-            "full": full if group else f"{b.names[seat]}/{b.uf[seat]}",
-            "full_en": f"Population arrangement of {short_name(full)}" if group else f"{b.names[seat]}/{b.uf[seat]}",
+            "full": full_name(b, seat, idx),
             "states": sorted({b.uf[i] for i in idx}, key=lambda u: (u != b.uf[seat], u)),
             "capital": cid == FEDERAL_CAPITAL,
             "state_capital": cid in capitals,

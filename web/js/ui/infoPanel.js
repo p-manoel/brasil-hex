@@ -129,6 +129,15 @@ export function growthSpan(o, n = null) {
 export const popLine = (o, extra = "") =>
   `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <span><b>${int(o.population)}</b> ${T("habitantes", "people")}</span>${o.workers != null ? `<span>${T(`${compact(o.workers)} ocupados`, `${compact(o.workers)} working`)}</span>` : ""}${extra}</div>`;
 
+/** What a city is made of: "Santos/SP", or "Arranjo populacional: Teresina/PI e Timon/MA" for several municipalities. */
+export function cityFull(city) {
+  const total = city.counties?.length ?? 1;
+  if (total < 2 || !city.full) return city.full || city.name;
+  const parts = city.full.split(", "), more = total - parts.length;
+  if (more > 0) parts.push(T(more > 1 ? `mais ${int(more)} municípios` : "mais 1 município", more > 1 ? `${int(more)} more municipalities` : "1 more municipality"));
+  return `${T("Arranjo populacional", "Population arrangement")}: ${parts.slice(0, -1).join(", ")} ${T("e", "and")} ${parts.at(-1)}`;
+}
+
 const KIND = { city: () => T("Cidade", "City"), state: () => T("Estado", "State"), muni: () => T("Município", "Municipality") };
 
 /**

@@ -7,6 +7,7 @@ import { compact, dollars, esc, int, money, pct, popShort, signedPct, yieldValue
 import { icon, glyph } from "../../ui/icon.js";
 import { css } from "../../color.js";
 import { isCapital } from "../../world.js";
+import { cityFull } from "../../ui/infoPanel.js";
 import { safetySection } from "../../ui/safety.js";
 import { rankCount, resourceValue, jobSections, memberRows, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
@@ -73,7 +74,7 @@ function header(m) {
       <div class="cv-tt">
         <h2 class="cv-name" tabindex="-1">${isCapital(c) ? `<span class="cv-cap">★</span> ` : ""}${esc(c.name)}</h2>
         <div class="cv-full">${tier ? `<b>${esc(tier.name)}</b>: ${esc(tier.about)}` : esc(official || "")}</div>
-        ${(c.counties || []).length > 1 ? `<div class="cv-full">${esc(tx(c, "full"))} · ${int(c.counties.length)} ${T("municípios", "municipalities")}</div>` : ""}
+        ${(c.counties || []).length > 1 ? `<div class="cv-full">${esc(cityFull(c))}</div>` : ""}
         <div class="cv-typeslot" data-ctype></div>
         ${chips ? `<div class="chips">${chips}</div>` : ""}
       </div>

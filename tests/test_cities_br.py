@@ -25,6 +25,18 @@ def test_selection(d):
     assert sum(c["population"] for c in cities) / d["nation"]["nation"]["population"] == pytest.approx(0.703, abs=0.001)
 
 
+def test_full_name_says_what_the_city_is_made_of(d):
+    uf = {s["fips"]: s["abbr"] for s in d["world"]["states"]}
+    name = {c["geoid"]: f"{c['name']}/{uf[c['geoid'][:2]]}" for c in d["world"]["counties"]}
+    pop = {c["geoid"]: p for c, p in zip(d["world"]["counties"], d["munis"]["cols"]["population"])}
+    for c in d["cities"]:
+        others = sorted((g for g in c["counties"] if g != c["id"]), key=lambda g: (-pop[g], g))
+        assert c["full"] == ", ".join(name[g] for g in [c["id"], *others][:3])
+    full = {c["name"]: c["full"] for c in d["cities"]}
+    assert full["Teresina"] == "Teresina/PI, Timon/MA" and full["Petrolina"] == "Petrolina/PE, Juazeiro/BA"
+    assert sum(len(c["counties"]) > 1 for c in d["cities"]) == 165
+
+
 def test_banners_and_footprints(d):
     owner, cells = d["world"]["owner"], [c["cell"] for c in d["cities"]]
     assert len(set(cells)) == len(cells) and all(owner[c] >= 0 for c in cells)

@@ -15,7 +15,7 @@ export function createTable(file) {
   const cols = {}, fields = new Map(), cache = new Map(), published = new WeakMap();
   const table = {
     n: 0, cols, fields,
-    /** Add the columns of a file with the shape of munis.json (contract section 4). */
+    /** Add the columns of a file with the shape of munis.json (docs/DATA_CONTRACTS.md). */
     add(f) {
       if (!f?.cols) return table;
       for (const fd of f.fields || []) if (!fields.has(fd.key)) fields.set(fd.key, fd);

@@ -1,5 +1,5 @@
 // Derived, render-ready data computed once from world.json (+ lens colours on demand).
-// Reads world.json v3 (docs/BR_CONTRACT.md section 2).
+// Reads world.json v3 (docs/DATA_CONTRACTS.md).
 import { makeGrid, hash01 } from "./hex.js";
 import { resolveTables, landRGB, OCEAN_DEEP } from "./terrain.js";
 import { css, mix, shade, desaturate, rampColor, parseHex, STATE_PALETTE } from "./color.js";

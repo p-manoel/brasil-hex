@@ -4,7 +4,7 @@
 //
 // THE APP API (built in main.js, also window.__app). These names are stable.
 //
-// Data (docs/BR_CONTRACT.md for the shapes)
+// Data (docs/DATA_CONTRACTS.md for the shapes)
 //   app.data            {world, cities, nation, states, lenses} at start; {munis, weights} and then {infrastructure, protected,
 //                       resources, wonders} soon after the first frame (null until then, and null when the file is missing);
 //                       every other file after loadData(name). `sources` is [] until something asks for it.
@@ -19,7 +19,7 @@
 //   app.cityById, app.lensById      Maps by id
 // Lenses
 //   app.setLens(id | lens | null), app.setBand([t0, t1] | null)
-//   app.computeLens(calc) → value per cell for any `calc` of contract section 5, null = unknown (needs app.munis)
+//   app.computeLens(calc) → value per cell for any `calc` of docs/DATA_CONTRACTS.md, "lenses.json", null = unknown (needs app.munis)
 //   app.makeLens({col} | {calc, name, format, unit, ramp, scale, domain...}) → a lens for setLens(), from any municipal
 //                       column (munis.js lensTools explains the defaults)
 // Selection and camera

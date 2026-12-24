@@ -73,7 +73,7 @@ NOT_ADDITIVE = {"oil", "gas"}  # summary value is null, as it is for a type whos
 FORBIDDEN = re.compile(r"\b(?:Civ|Civilization|Civilopedia|Eureka)\b|(?i:theater square|holy site|encampment|government plaza|commercial hub)")
 COLOR = re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$")
 
-# gzip budgets in KB (RESEARCH_AND_ARCHITECTURE section 5.4; munis.json from the contract)
+# gzip budgets in KB (targets set before the build, docs/history; world, weights and munis are knowingly above them)
 BUDGETS = {"world": 320, "weights": 230, "munis": 330, "cities": 200, "munis_more": 750}
 GROUP_BUDGETS = {("states", "nation", "lenses"): 40, ("infrastructure", "resources", "wonders", "districts", "sources"): 450}
 LENS_NULL_WARN = 0.05

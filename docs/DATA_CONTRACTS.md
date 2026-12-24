@@ -1,7 +1,7 @@
 # Data contracts (Brazil)
 
-What the pipeline (Python) writes into `web/data/` and the browser (`web/js`) reads, **as built**. `BR_CONTRACT.md` is the
-build-time instruction it was merged from and is kept for the record. Change a shape here first, then on both sides.
+What the pipeline (Python) writes into `web/data/` and the browser (`web/js`) reads, **as built**. This is the
+only binding contract. Change a shape here first, then on both sides. The reasons behind the numbers: `DECISIONS.md`.
 `python -m pipeline check` validates it. Icon, figure and motif ids: `ICONS.md`. Sources and licences: `SOURCES.md`.
 
 ## Conventions

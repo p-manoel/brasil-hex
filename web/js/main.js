@@ -1250,7 +1250,7 @@ async function main() {
     return true;
   }
   Object.assign(app, {
-    // data. Everything after the first frame arrives via loadData(name) (and the "data" event); docs/BR_CONTRACT.md.
+    // data. Everything after the first frame arrives via loadData(name) (and the "data" event); docs/DATA_CONTRACTS.md.
     data: { world, cities, states, nation, lenses: lensFile, munis: null, weights: null, infrastructure: null, protected: null, resources: null, wonders: null, sources: [] },
     loadData,
     loadCounties: () => loadMunis().then(() => loadData("munis_more")),

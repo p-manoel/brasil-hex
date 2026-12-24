@@ -93,7 +93,7 @@ const RAMP = ["#1b1035", "#4b2377", "#9a3b8a", "#e0645e", "#f9b24a", "#fff3a8"];
 export function lensTools(data) {
   const compute = (calc) => computeLens(calc, data);
   /**
-   * A lens object ready for app.setLens(), from a calc (contract section 5) or just a municipal column:
+   * A lens object ready for app.setLens(), from a calc (docs/DATA_CONTRACTS.md, "lenses.json") or just a municipal column:
    *   makeLens({ col: "beds" })                       sums → per km²; means → weighted by people; the rest → the hex's main municipality
    *   makeLens({ name, format, unit, ramp, scale, domain, calc: { kind: "ratio", num: "j_arts", den: "workers" } })
    * Anything not given comes from the column's description; the domain is p2 to p98 of the values.

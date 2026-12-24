@@ -1,6 +1,6 @@
 """The municipal table every other municipal builder starts from: 5,570 rows, one numpy array per column.
 
-Reads the interims of the municipal sources (docs/BR_CONTRACT.md section 9) once per run. NaN = unknown (a suppressed or
+Reads the interims of the municipal sources (docs/DATA_CONTRACTS.md, "Interims") once per run. NaN = unknown (a suppressed or
 unpublished value), never 0. Money is converted to whole reais here (SIDRA publishes thousands).
 
 Two kinds of job count live side by side and are never mixed or subtracted:

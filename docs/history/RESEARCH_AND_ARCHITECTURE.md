@@ -1,5 +1,7 @@
 # Brazil as a strategy-game map: research and architecture
 
+> **Historical record**, written before the build; current facts are in `docs/DECISIONS.md`. See `docs/history/README.md`.
+
 Tested on 2026-12-23. Nothing has been built yet.
 
 **How to read the evidence.** "Tested" means a real request, computation or code read done that day. "Estimate" and "not tested" are marked where they apply. The five detailed research reports are in [`research/`](research/); where one disagrees with this document, this document wins.

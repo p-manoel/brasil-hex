@@ -1,0 +1,67 @@
+# Brasil em Hexágonos: guide for agents
+
+A static site that draws real, public Brazilian data on a hex map. A Python pipeline turns official files into JSON; plain
+JavaScript modules draw it on a canvas. Fork of `usaciv` (MIT), so some names are American: `county` = municipality,
+`cbsa` = city, `fips` = state code.
+
+`data/raw` → **sources** (`pipeline/sources/`) → `data/interim` → **builders** (`pipeline/build/`) → `web/data` → `web/js` → `dist/`
+
+## Which document to trust
+
+| Question | Read |
+|---|---|
+| Why is it done this way? What are the limits of a number? | `docs/DECISIONS.md`: read it before changing geography, a statistic or its wording |
+| What is in a data file, field by field? Pipeline and browser conventions | `docs/DATA_CONTRACTS.md`, the only binding contract |
+| Where does the data come from, under which licence? | `docs/SOURCES.md` |
+| Which icon ids exist? | `docs/ICONS.md` |
+| What may an extension call? | the header of `web/js/ext/index.js` |
+| What was researched and rejected before the build? | `docs/history/`: a record, out of date in places. The documents above win |
+
+Formulas live in code: columns in `pipeline/build/munibase.py`, yields and shared figures in `yields.py`, lenses in
+`lenses.py`. Each module opens with a comment that explains it.
+
+## Rules that are easy to break
+
+- **Unknown is `null`, zero is a measurement.** A withheld or unpublished value stays `null` through every step.
+- **State, city and national totals add up municipalities, never hexes.** The exceptions are listed in `docs/DECISIONS.md`.
+- **The grid is frozen** (`pipeline/core/brgrid.py`). Every layer reuses it.
+- **Every text exists in Portuguese and English:** `name` + `name_en` in data, `T("pt", "en")` and `tx(obj, "name")` in JS.
+  Numbers are formatted only by `web/js/format.js`.
+- **A lens formula exists twice**, in `web/js/lensEngine.js` and `pipeline/build/lenses.py: hex_values`. Change both.
+- **`web/data` is generated and committed.** Change the builder and rebuild; the JSON itself is output.
+- **`data/raw/capes` holds personal data** (names, document numbers). Only counts may leave `data/`, which stays out of git.
+- The product's text avoids the names of the game series and its trademarks; `check` enforces the list.
+
+## Commands
+
+Run from the repository root.
+
+```sh
+.venv/bin/python -m pipeline build [name ...]     # rebuild what changed (needs data/interim); --force, --deps
+.venv/bin/python -m pipeline check                # contracts, totals, sizes: expect 0 fail; size and empty-hex warnings are known
+.venv/bin/python -m pytest -q                     # all Python tests (unittest finds only about half)
+PLAYWRIGHT=<path to playwright-core> node --test tests/js/*.test.mjs    # without PLAYWRIGHT the browser tests are skipped
+.venv/bin/python -m pipeline package              # writes dist/; uploads nothing
+```
+
+A clone has `web/data` but no `data/`, so the site runs and tests that need downloads skip. `pipeline all` fetches about
+1.7 GB. Look at a visual change in a browser at desktop and phone width.
+
+## Add a statistic
+
+Commit `7f2a25b` (violence data) is a worked example that touches every step.
+
+1. **Source:** a `Source` subclass in `pipeline/sources/` with `info`, `info_en` and, if it reads another interim,
+   `requires`. Its licence text must be in `LICENSE_EN` (`pipeline/build/catalog.py`). Add its row to `docs/SOURCES.md`.
+2. **Municipal column:** `munibase.py` (`INTERIMS`, then `_other_sources`), described in `counties.py`: `main_fields()` if a
+   lens or panel uses it, otherwise `more_fields()`. Store counts, not rates, so that cities and states can add them up.
+3. **City, state and national figure:** `economy()` in `yields.py`.
+4. **Lens** (optional): `definitions()` in `lenses.py`, icon `l-<id>` in `web/js/icons.js` and `docs/ICONS.md`, a short unit
+   in `web/js/ui/lenses.js`.
+5. **Screens:** a city appears in two places, the side panel (`web/js/ui/cityPanel.js`) and the full-screen City View
+   (`web/js/ext/cityView/screen.js`). Then `statePanel.js`, `muniPanel.js`, and the Explorer (`ext/advisors/core/metrics.js`).
+6. **Checks:** `MUNI_KEYS` and `LENS_IDS` in `pipeline/check.py`, `IDS` in `tests/test_lenses_br.py`, then
+   `.venv/bin/python -m tests.make_lens_fixture`. Add a test that ties a total to the published one.
+7. **Documents:** the field in `docs/DATA_CONTRACTS.md`; the choice and its limits in `docs/DECISIONS.md`.
+
+Done when a known place's figure matches the publisher's own table, `check` reports 0 fail and both test suites pass.

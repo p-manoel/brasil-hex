@@ -1,5 +1,7 @@
 # Brief for every implementation agent
 
+> **Historical record**, superseded by `AGENTS.md`. See `docs/history/README.md`.
+
 Project: "Brasil em Hexágonos", a fork of karpathy.ai/usaciv (MIT) with real Brazilian data. Static site, no backend.
 Root = the current directory (`brasil-hex/`). SCRATCH = a temporary folder outside the repository.
 

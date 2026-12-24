@@ -1,4 +1,4 @@
-"""Municipal yields: national totals (contract section 6) and the 18 test municipalities of the domain report (2.5)."""
+"""Municipal yields: national totals (docs/DATA_CONTRACTS.md) and the 18 test municipalities of docs/history/research/5_domain.md (2.5)."""
 
 import json
 from pathlib import Path

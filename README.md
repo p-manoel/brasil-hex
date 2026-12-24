@@ -63,8 +63,8 @@ em `web/index.html` com o seu endereço.
 ## Testes
 
 ```sh
-.venv/bin/python -m unittest discover -s tests
-node --test tests/js/*.test.mjs
+.venv/bin/python -m pytest -q
+node --test tests/js/*.test.mjs   # com PLAYWRIGHT=<pasta do playwright-core>, roda também os testes no navegador
 ```
 
 ## Organização
@@ -75,7 +75,9 @@ node --test tests/js/*.test.mjs
 | `pipeline/build/` | construtores dos JSON |
 | `pipeline/core/` | grade, projeção, downloads, armazenamento |
 | `web/` | o site |
-| `docs/` | [contratos dos dados](docs/DATA_CONTRACTS.md), [fontes](docs/SOURCES.md), ícones |
+| `docs/` | [decisões e seus motivos](docs/DECISIONS.md), [contratos dos dados](docs/DATA_CONTRACTS.md), [fontes](docs/SOURCES.md), ícones, [histórico](docs/history/README.md) |
+
+Para mudar o projeto, com ou sem um agente de IA, comece por [AGENTS.md](AGENTS.md).
 
 ## Limites
 
@@ -107,7 +109,10 @@ It is an **adaptation of [usaciv](https://karpathy.ai/usaciv/) by Andrej Karpath
 `.venv/bin/python -m pipeline all` (downloads about 1.7 GB), or `... all --offline` once the files are cached. `check`
 validates the data; `package` writes a static `dist/` and uploads nothing.
 
-**Test:** `.venv/bin/python -m unittest discover -s tests` and `node --test tests/js/*.test.mjs`.
+**Test:** `.venv/bin/python -m pytest -q` and `node --test tests/js/*.test.mjs`.
+
+**Change it:** start with [AGENTS.md](AGENTS.md); the reasons behind the map and its numbers are in
+[docs/DECISIONS.md](docs/DECISIONS.md).
 
 **Licences:** the code is MIT. The data is **not**: each publisher's terms apply, listed in
 [docs/SOURCES.md](docs/SOURCES.md). The power plant data (ANEEL SIGA) is under the ODbL, which requires attribution and

@@ -1,7 +1,9 @@
 # Brazil contract (overrides docs/DATA_CONTRACTS.md)
 
+> **Historical record**, superseded by `docs/DATA_CONTRACTS.md`. See `docs/history/README.md`.
+
 `docs/DATA_CONTRACTS.md` describes the original US project and still holds for anything not mentioned here. **Where they
-differ, this file wins.** Decisions and numbers come from `../RESEARCH_AND_ARCHITECTURE.md` and `../research/*.md`.
+differ, this file wins.** Decisions and numbers come from `RESEARCH_AND_ARCHITECTURE.md` and `research/*.md`.
 Change this file only through the coordinator.
 
 ## 1. Conventions
@@ -118,7 +120,7 @@ holds three-year sums. Nation and states also have `crime{year, vehicle_robbery,
 
 - **citizens.json**: original shape. Rows `workforce` (occupation groups, 10264), `age` (9514), `commute` (mode, 10332), `education` (10061), `religion` (9537, no specialists, no ranking).
 - **districts.json**: original shape. `naics` keys hold CNAE divisions. 17 ids: `campus industry commerce business logistics harbor airfield culture leisure sanctuary garrison
-  civic health agro mine utilities homes`. Mapping, rules and Portuguese names: `../research/5_domain.md` section 4 (max 4 per city; `homes` never ranked). `counties` map omitted.
+  civic health agro mine utilities homes`. Mapping, rules and Portuguese names: `research/5_domain.md` section 4 (max 4 per city; `homes` never ranked). `counties` map omitted.
   Harbor needs a port from infrastructure.json within the footprint or one hex away. `icon` = `d-<id>`.
 
 ## 8. Map layers

@@ -2,7 +2,7 @@
 // are the fallbacks. Colours are the exception: they belong to the art, so the colours below always win and the tiles,
 // the legends and the almanac can never disagree.
 //
-//   COVER, BIOME, RELIEF, FEATURE   ids fixed by docs/BR_CONTRACT.md section 2
+//   COVER, BIOME, RELIEF, FEATURE   ids fixed by docs/DATA_CONTRACTS.md, "world.json"
 //   landRGB(w, i)                   tile colour of a land cell: cover × biome, blended with the cell's mixture
 //                                   (world.js terrainColors uses it; hill-shading and fog of war are added there)
 import { mix, parseHex } from "./color.js";

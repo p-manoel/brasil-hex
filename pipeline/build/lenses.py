@@ -1,4 +1,4 @@
-"""Lenses = map overlays. lenses.json holds definitions only; the browser computes the hex values (contract section 5).
+"""Lenses = map overlays. lenses.json holds definitions only; the browser computes the hex values (docs/DATA_CONTRACTS.md, "lenses.json").
 
 `hex_values` is the Python twin of web/js/lensEngine.js `computeLens`: it gives the colour domains here, and
 tests/fixtures/lens_cases.json holds its results so both are tested on the same cases. Municipal people are spread over

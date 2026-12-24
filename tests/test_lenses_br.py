@@ -1,4 +1,4 @@
-"""Lens definitions and the hex-value formulas (contract section 5). Needs a built web/data for the last tests."""
+"""Lens definitions and the hex-value formulas (docs/DATA_CONTRACTS.md, "lenses.json"). Needs a built web/data for the last tests."""
 
 import itertools
 import json

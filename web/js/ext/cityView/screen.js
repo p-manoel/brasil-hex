@@ -1,5 +1,5 @@
 // The city screen: a docked dashboard (a bottom sheet on phones) with the header, Moradores (figure rows and member
-// municipalities), Distritos, Economia, Emprego (residents' jobs and formal jobs, apart), Recursos and Comparar.
+// municipalities), Distritos, Economia, Segurança, Emprego (residents' jobs and formal jobs, apart), Recursos and Comparar.
 // Plain HTML strings; render(el, model, handlers) fills `el`. citizens.json, districts.json and munis.json load on
 // demand (h.loadData) and fill their sections when they arrive.
 import { T, tx } from "../../i18n.js";
@@ -7,6 +7,7 @@ import { compact, dollars, esc, int, money, pct, popShort, signedPct, yieldValue
 import { icon, glyph } from "../../ui/icon.js";
 import { css } from "../../color.js";
 import { isCapital } from "../../world.js";
+import { safetySection } from "../../ui/safety.js";
 import { rankCount, resourceValue, jobSections, memberRows, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
 import { badgeHtml, districtsHtml, mapDistricts } from "./districts.js";
@@ -16,6 +17,7 @@ const TABS = [
   ["citizens", T("Moradores", "Residents"), "pop"],
   ["districts", T("Distritos", "Districts"), "d-civic"],
   ["economy", T("Economia", "Economy"), "y-gold"],
+  ["safety", T("Segurança", "Safety"), "l-violent_deaths"],
   ["jobs", T("Emprego", "Jobs"), "y-production"],
   ["resources", T("Recursos", "Resources"), "resources"],
   ["compare", T("Comparar", "Compare"), "layers"],
@@ -213,6 +215,14 @@ function economy(m) {
     ${source(T("IBGE, Censo 2022.", "IBGE, 2022 census."))}`);
 }
 
+// --- safety --------------------------------------------------------------------------------------------------------
+export function safety(m) {
+  const s = safetySection(m.city.safety, m.city.population, m.nation.nation);
+  return section("safety", T("Segurança", "Safety"), "l-violent_deaths", !s ? `<p class="muted cv-note">${noData()}</p>` : `${s.html}
+    ${source(T("Ministério da Justiça, Sinesp VDE (mortes violentas e tentativas, onde ocorreram); Ministério da Saúde, SIM (intenção indeterminada, onde a pessoa morava).",
+      "Ministry of Justice, Sinesp VDE (violent deaths and attempts, where they happened); Ministry of Health, SIM (undetermined intent, where the person lived)."))}`);
+}
+
 // --- jobs: residence and workplace, side by side but never added -------------------------------------------------------
 function jobList(rows) {
   if (!rows.length) return `<p class="muted cv-note">${noData()}</p>`;
@@ -364,7 +374,7 @@ export function render(el, m, h) {
   el.classList.add("cv-dock");
   el.style.setProperty("--sc", css(m.stateRGB));
   el.innerHTML = header(m) + citizens(m) + section("districts", T("Distritos", "Districts"), "d-civic", `<div data-districts>${districtsHtml(m, undefined)}</div>`)
-    + economy(m) + jobs(m) + resources(m) + compare(m) + footer();
+    + economy(m) + safety(m) + jobs(m) + resources(m) + compare(m) + footer();
   el.scrollTop = 0;
 
   el.querySelector("[data-close]").onclick = () => h.onClose();

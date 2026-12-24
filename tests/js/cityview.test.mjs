@@ -5,7 +5,7 @@ import { citizensHtml, largestRemainder, oneIn, shareOf } from "../../web/js/ext
 import { deepLink } from "../../web/js/ext/cityView/deepLink.js";
 import { badgeOf, cityDistricts, districtsHtml, mapDistricts } from "../../web/js/ext/cityView/districts.js";
 import { jobSections, memberRows, placeDistricts } from "../../web/js/ext/cityView/model.js";
-import { compareTable, gapNote, membersTable } from "../../web/js/ext/cityView/screen.js";
+import { compareTable, gapNote, membersTable, safety } from "../../web/js/ext/cityView/screen.js";
 import { tierWords, val } from "../../web/js/ext/cityView/text.js";
 
 const nation = {
@@ -89,6 +89,18 @@ test("members, GDP note and compare with unknowns", () => {
   assert.match(gapNote(city), /2,4×/);
   assert.equal(gapNote({ gap: { flag: false } }), "");
   noZero(compareTable({ city, peers: [] }));
+});
+
+test("safety: rates per year, few cases marked and not compared, unknown is not zero", () => {
+  const n = { nation: { population: 1e6, safety: { years: [2023, 2025], violent_deaths: 600, attempted_killings: 600, undetermined_deaths: 300 } } };
+  const of = (s) => safety({ city: { ...city, population: 100000, safety: s }, nation: n });
+  const html = of({ violent_deaths: 90, attempted_killings: 4, undetermined_deaths: 60 });
+  assert.match(html, /<b>30,0<\/b><span class="cmp bad">▲ Brasil 20,0/);
+  assert.match(html, /<b>1,3<\/b><\/span><\/div><p class="stat-note">4 em três anos · <b>poucos casos/);
+  assert.match(html, /Leia com cautela/);
+  assert.doesNotMatch(html, /Só existem por estado/);
+  assert.match(of(undefined), /sem dados/);
+  noZero(html);
 });
 
 test("REGIC tiers in plain words", () => {

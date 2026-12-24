@@ -78,7 +78,7 @@
 
 /* tabs */
 .cv-tabs {
-  position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 5px 8px;
+  position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 5px 8px;
   background: linear-gradient(180deg, #1b2939, #142030); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   box-shadow: 0 4px 10px rgba(0,0,0,.35);
 }
@@ -360,7 +360,7 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
   .cv-medal { min-width: 34px; height: 34px; font-size: 12px; }
   .cv-sec { padding: 10px 14px 4px; }
   .cv-tabs { padding: 5px 4px; }
-  .cv-tabs button { font-size: 10px; }
+  .cv-tabs button { font-size: 10px; padding-left: 0; padding-right: 0; }
   .cv-yields { gap: 4px; }
   .cv-yield .val { font-size: 12px; }
   .cv-dc-f, .cv-dc-sub, .cv-dc-cav { margin-left: 0; }
@@ -377,3 +377,7 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
 .cv-error p { margin: 0 0 6px; }
 .cv-retry { padding: 6px 14px; min-height: 32px; cursor: pointer; font: 600 12px var(--sans); color: var(--gold-bright); background: rgba(201,164,92,.14); border: 1px solid rgba(201,164,92,.6); border-radius: 4px; }
 .cv-retry[aria-disabled] { cursor: progress; opacity: .8; }
+@media (max-width: 400px) {
+  .cv-tabs { gap: 0; padding: 5px 2px; }
+  .cv-tabs button { font-size: 9.5px; letter-spacing: -.02em; }
+}

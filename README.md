@@ -64,7 +64,7 @@ em `web/index.html` com o seu endereço.
 
 ```sh
 .venv/bin/python -m pytest -q
-node --test tests/js/*.test.mjs   # com PLAYWRIGHT=<pasta do playwright-core>, roda também os testes no navegador
+node --test tests/js/*.test.mjs   # com PLAYWRIGHT=<pasta do playwright-core> e o Google Chrome, roda também os testes no navegador
 ```
 
 ## Organização

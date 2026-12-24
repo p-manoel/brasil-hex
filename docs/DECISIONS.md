@@ -35,7 +35,9 @@ also cross state lines.
   municipality, 16 across a state line. Every other municipality opens from the map or the search.
 - **Name:** the main municipality's, so the label "Teresina" alone does not say that Timon is included.
 - **Numbers:** the sum of the member municipalities, whole and exact.
-- **Hexes (`footprint`):** those where members hold at least half of the municipal land. This is only the drawn shape.
+- **Hexes (`footprint`):** those where members hold at least half of the municipal land, plus the hex of the banner. Used for
+  drawing, for linking a hex to a city, and for deciding whether a port is near enough for a harbour district. No statistic
+  is summed from them.
 - **Why not immediate regions:** in the median region the main city has only 45% of the residents, so its name would
   mislabel the rest. They remain a level in the Explorer.
 
@@ -44,8 +46,8 @@ also cross state lines.
 **Counts are stored and rates are computed.** A rate for a group is the sum of numerators ÷ the sum of denominators.
 Averaging rates would give a village the weight of a capital.
 
-**Exceptions to "totals are sums of municipalities":** state and national area and formal jobs by section use IBGE's own
-rows, because municipal sums miss large lagoons and withheld cells. The state-only crimes below come from the state rows.
+**Exceptions to "totals are sums of municipalities":** state and national area, formal jobs by section, crops and herds use
+IBGE's own rows, because municipal sums miss large lagoons and withheld cells. The state-only crimes below come from the state rows.
 
 **Years differ by subject** (2022 census, 2023 GDP, 2021 GDP by sector, 2025 police data). Each field carries its `year`.
 Per-person rates divide by the 2022 census population, also when the numerator is newer.

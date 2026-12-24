@@ -40,28 +40,35 @@ Run from the repository root.
 .venv/bin/python -m pipeline build [name ...]     # rebuild what changed (needs data/interim); --force, --deps
 .venv/bin/python -m pipeline check                # contracts, totals, sizes: expect 0 fail; size and empty-hex warnings are known
 .venv/bin/python -m pytest -q                     # all Python tests (unittest finds only about half)
-PLAYWRIGHT=<path to playwright-core> node --test tests/js/*.test.mjs    # without PLAYWRIGHT the browser tests are skipped
+PLAYWRIGHT=<path to playwright-core> node --test tests/js/*.test.mjs    # needs Google Chrome; without PLAYWRIGHT the browser tests are skipped
 .venv/bin/python -m pipeline package              # writes dist/; uploads nothing
 ```
 
-A clone has `web/data` but no `data/`, so the site runs and tests that need downloads skip. `pipeline all` fetches about
-1.7 GB. Look at a visual change in a browser at desktop and phone width.
+A clone has `web/data` but no `data/`: the site runs, and about 30 Python tests that need downloads skip. Building needs
+`data/interim`, so run `pipeline all` once first (about 1.7 GB). Look at a visual change in a browser at desktop and phone width.
 
 ## Add a statistic
 
-Commit `7f2a25b` (violence data) is a worked example that touches every step.
+Worked example: commits `7f2a25b` (violence data, map and panels) and `b18c441` (the same data in City View).
 
-1. **Source:** a `Source` subclass in `pipeline/sources/` with `info`, `info_en` and, if it reads another interim,
-   `requires`. Its licence text must be in `LICENSE_EN` (`pipeline/build/catalog.py`). Add its row to `docs/SOURCES.md`.
-2. **Municipal column:** `munibase.py` (`INTERIMS`, then `_other_sources`), described in `counties.py`: `main_fields()` if a
-   lens or panel uses it, otherwise `more_fields()`. Store counts, not rates, so that cities and states can add them up.
+1. **Source:** a `Source` subclass in `pipeline/sources/` (`bolsa.py` is a short model) with `info`, `info_en` and, if it
+   reads another interim, `requires`. Its licence text must be in `LICENSE_EN` (`pipeline/build/catalog.py`). Add its row to
+   `docs/SOURCES.md`. Settle whether a municipality missing from the file means 0 or unknown, and handle 5101837 (Boa
+   Esperança do Norte), which has no row among the 5,570. Then run `pipeline fetch <id>` and `pipeline process <id>`.
+2. **Municipal column:** `munibase.py` (`INTERIMS`, `OPTIONAL`, then `_other_sources`), described in `counties.py`:
+   `main_fields()` if a lens or panel uses it, otherwise `more_fields()`. Store counts, not rates, so that cities and states
+   can add them up.
 3. **City, state and national figure:** `economy()` in `yields.py`.
 4. **Lens** (optional): `definitions()` in `lenses.py`, icon `l-<id>` in `web/js/icons.js` and `docs/ICONS.md`, a short unit
    in `web/js/ui/lenses.js`.
 5. **Screens:** a city appears in two places, the side panel (`web/js/ui/cityPanel.js`) and the full-screen City View
-   (`web/js/ext/cityView/screen.js`). Then `statePanel.js`, `muniPanel.js`, and the Explorer (`ext/advisors/core/metrics.js`).
-6. **Checks:** `MUNI_KEYS` and `LENS_IDS` in `pipeline/check.py`, `IDS` in `tests/test_lenses_br.py`, then
-   `.venv/bin/python -m tests.make_lens_fixture`. Add a test that ties a total to the published one.
+   (`web/js/ext/cityView/screen.js`). Then `statePanel.js`, `muniPanel.js`, the rows that city and state share
+   (`amenities()` in `infoPanel.js`), the hex tooltip (`tooltip.js`), the Almanac (`pedia.js`) and the Explorer
+   (`web/js/ext/advisors/core/metrics.js`).
+6. **Checks:** `MUNI_KEYS`, `ECON_KEYS` and `LENS_IDS` in `pipeline/check.py`, `IDS` in `tests/test_lenses_br.py`, and a test
+   that ties a total to the published one. A lens with a new kind of formula also goes in `PICK`
+   (`tests/make_lens_fixture.py`); then run `.venv/bin/python -m tests.make_lens_fixture`.
 7. **Documents:** the field in `docs/DATA_CONTRACTS.md`; the choice and its limits in `docs/DECISIONS.md`.
 
-Done when a known place's figure matches the publisher's own table, `check` reports 0 fail and both test suites pass.
+Done when a known place's figure matches the publisher's own table, a city of several municipalities equals their sum,
+`check` reports 0 fail and both test suites pass. Commit the rebuilt `web/data` with the code.

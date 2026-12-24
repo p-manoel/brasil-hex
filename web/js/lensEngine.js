@@ -1,5 +1,5 @@
 // Lens values computed in the browser from the municipal columns (munis.json) and the hex weights (weights.json).
-// Contract section 5; the Python twin is pipeline/build/lenses.py hex_values(), and tests/js/lensEngine.test.mjs
+// Definitions: docs/DATA_CONTRACTS.md, "lenses.json". The Python twin is pipeline/build/lenses.py hex_values(), and tests/js/lensEngine.test.mjs
 // compares both on tests/fixtures/lens_cases.json.
 //
 // weights.json: hex cells[h] holds the pairs start[h] .. start[h+1]-1; pair k is municipality muni[k] with a share

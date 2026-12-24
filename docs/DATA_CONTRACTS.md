@@ -15,7 +15,8 @@ only binding contract. Change a shape here first, then on both sides. The reason
 - `null` = unknown, never 0. SIDRA: `-` is 0; `X` (suppressed), `...` and `..` are null.
 - **Statistical units:** 5,570 municipalities, sorted by code; that order is `world.counties` and every municipal array.
   5101837 Boa Esperança do Norte is not one of them: it is in `munis.json.extra`, pointing at its parents.
-- State, city and national totals are **summed from municipalities**, never from hexes.
+- State, city and national totals are **summed from municipalities**, never from hexes. A few state and national figures
+  use the publisher's own rows instead: see `DECISIONS.md`.
 - **Grid** (only `pipeline/core/brgrid.py`): pointy-top, odd-r, 193 × 214 cells, index `row * cols + col`, R = 14.4338 km
   (hex area 541.27 km²), grid id `br-laea-13s54w-w25-v1`. Coordinates are **map km**, origin top-left, y down.
 - Outputs are reproducible: sorted, fixed rounding, no timestamps.
@@ -155,7 +156,9 @@ workers, jobs{} (by residence), formal_jobs{} (by workplace), formal_lower[] (se
 income_pc, median_age, unemployment, informality, tenure_rented, gdp, gdp_year 2023, gdp_by_sector{agro,industry,services,
 public}, gdp_sector_year 2021, gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct,
 safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths}` (three-year sums). Nation and states also
-have `crime{year, vehicle_robbery, cargo_robbery, rape, police_killings}`, each `{n, rate}` (per 100,000 residents) or null.
+have `crime{year, vehicle_robbery, cargo_robbery, rape, police_killings}`, each `{n, rate}` (per 100,000 residents) or null,
+and `survey{bolsa_familias, crop_<id>, crop_value, herd_<id>}`: farm totals from IBGE's own rows, and Bolsa Família with Boa
+Esperança do Norte included.
 
 `jobs` keys: `agriculture mining manufacturing electricity water construction trade transport accommodation information
 finance real_estate professional admin public_admin education health arts other domestic international undefined`
@@ -275,4 +278,5 @@ Rules beyond it:
 - A lens's `unit` should be a plain phrase; legends print it once under the ticks.
 
 **Publishing.** `pipeline package` moves `js/`, `css/` and `data/` under `a/<version>/`. Keep paths relative to the module
-that asks; the only rewritten ones are the two in `index.html` and `fetch(\`data/` in `main.js` (`pipeline/package.py`).
+that asks; the only rewritten ones are the two in `index.html` and `fetch(\`data/` in `js/app/data.js`
+(`pipeline/package.py`).

@@ -164,6 +164,22 @@ def crime(b, place: str) -> dict:
     return out
 
 
+IDEB_STAGES = ("early", "late", "high")  # years 1-5, years 6-9, secondary school
+
+
+def ideb(b, idx, place: str | None) -> dict:
+    """Ideb scores of public schools: INEP's own for Brazil and the states, else the population-weighted mean of the municipalities.
+
+    A score cannot be added up, so a city's mean is an approximation and is labelled so.
+    """
+    data = b.others["ideb"]
+    if data is None:
+        return {"year": None, **dict.fromkeys(IDEB_STAGES)}
+    if place:
+        return {"year": data["year"], **{k: data["published"][place][k] for k in IDEB_STAGES}}
+    return {"year": data["year"], **{k: b.mean(f"ideb_{k}", "population", idx, 1) for k in IDEB_STAGES}}
+
+
 NOT_IN_LIST = {"51": ["5101837"]}  # state -> municipalities newer than the 2022 list, counted apart by the newest sources
 
 
@@ -222,5 +238,6 @@ def economy(b, idx=None, place: str | None = None) -> dict:
         "sewage_pct": b.rate("sewage", "households", idx),
         "internet_pct": b.rate("internet", "net_homes", idx),
         "safety": safety(b, idx),
+        "ideb": ideb(b, idx, place),
         **({"survey": survey_totals(b, idx, place), "crime": crime(b, place)} if place else {}),
     }

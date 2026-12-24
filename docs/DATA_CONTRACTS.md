@@ -99,7 +99,7 @@ and so does its `people` column (largest remainder). `people` comes from the Cen
 boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `gap_reason`, `workers`,
 `uninsured_workers`, `bolsa_familias`, `households`, `sewage`, `net_homes`, `internet`, `adults25`, `degree`, `pop15`,
 `literate`, `commuters`, `commute_long`, `beds`, `fires`, `violent_deaths`,
-`attempted_killings`, `undetermined_deaths` (three-year sums, 2023–2025), `race_{white,black,mixed,asian,indigenous}`,
+`attempted_killings`, `undetermined_deaths` (three-year sums, 2023–2025), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `race_{white,black,mixed,asian,indigenous}`,
 `rel_{catholic,evangelical,spiritist,afro,other,none,total}`, `y_{food,production,gold,science,culture,faith}`.
 
 `gap` = GDP ÷ (income_pc × population × 12), divided by the national ratio; flagged at ≥ 2.0. `gap_reason`: `farm`,
@@ -132,7 +132,7 @@ and `domain` is `[0, n-1]`). There are no per-hex values.
 
 `w` is the `people` weight; `ratio`, `mean` and `density` may say `"w":"area"` (the fires lens does, so empty land has
 values). Columns a calc reads must be numbers or null. Ids: density, growth, age, race, tier, income, gdp_pc, gap,
-informality, bolsa_familia, degree, literacy, internet, sewage, commute, beds, violent_deaths,
+informality, bolsa_familia, degree, literacy, ideb, internet, sewage, commute, beds, violent_deaths,
 undetermined_deaths, religion, biome, natural, farmland, loss,
 fires. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
 compares the two. Domains are the 2nd–98th percentiles of hex values.
@@ -155,7 +155,7 @@ Census 2022 population: 203,080,756; 2010: 190,755,799.
 workers, jobs{} (by residence), formal_jobs{} (by workplace), formal_lower[] (sections with a suppressed part), formal_total,
 income_pc, median_age, unemployment, informality, tenure_rented, gdp, gdp_year 2023, gdp_by_sector{agro,industry,services,
 public}, gdp_sector_year 2021, gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct,
-safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths}` (three-year sums). Nation and states also
+safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths}` (three-year sums), `ideb{year 2025, early, late, high}` (0–10 or null: years 1–5, years 6–9, secondary). Nation and states also
 have `crime{year, vehicle_robbery, cargo_robbery, rape, police_killings}`, each `{n, rate}` (per 100,000 residents) or null,
 and `survey{bolsa_familias, crop_<id>, crop_value, herd_<id>}`: farm totals from IBGE's own rows, and Bolsa Família with Boa
 Esperança do Norte included.
@@ -168,7 +168,7 @@ finance real_estate professional admin public_admin education health arts other 
 
 `{"vintage"(_en), "year":2022, "gdp_vintage"(_en), "nation":{shape}, "yields":[{key, icon "y-<key>", emoji, color, format,
 unit(_en), label(_en), year, basis, source, industries, column, description(_en), note(_en)}], "industries"(_en),
-"sectors"(_en), "gap":{national_ratio, flag, text(_en), reasons(_en)}, "notes":{median_age(_en), formal_lower(_en)}}`
+"sectors"(_en), "gap":{national_ratio, flag, text(_en), reasons(_en)}, "notes":{median_age(_en), ideb(_en), formal_lower(_en), area_km2(_en)}}`
 
 ## states.json
 
@@ -256,6 +256,8 @@ sha256, bytes}]}]`
   "unplaced", "state_year", "state":{UF:{vehicle_robbery, cargo_robbery, rape, rape_vulnerable, police_killings}}}`; municipal
   values add the years up; a state value is null when any month was left blank
 - `sim`: `{"years", "muni":{code:{assault, undetermined}}, "unplaced", "total"}`; a municipality not listed had no such death
+- `ideb`: `{"year", "muni":{code:{early, late, high}}, "published":{"1" or state code:{early, late, high}}}`; null = no published
+  score. Includes 5101837, which is in no column
 - `_world` (made by `world`): `gridId, owner, county, water, cover, biome, pct, states, counties, pairs{cell, muni, area,
   people}` with fractional weights.
 

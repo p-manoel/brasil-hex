@@ -23,6 +23,7 @@ const SHORT_UNIT = {
   gdp_pc: ["por ano", "a year"],
   gap: ["× a razão do Brasil", "× Brazil's ratio"],
   degree: ["dos adultos (25+)", "of adults (25+)"],
+  ideb: ["de 10", "out of 10"],
   literacy: ["das pessoas (15+)", "of people (15+)"],
   violent_deaths: ["por 100 mil hab. por ano", "per 100,000 people a year"],
   undetermined_deaths: ["por 100 mil hab. por ano", "per 100,000 people a year"],

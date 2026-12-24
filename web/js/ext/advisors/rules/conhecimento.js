@@ -1,4 +1,4 @@
-// Conhecimento: schooling, literacy and graduate programmes.
+// Conhecimento: schooling, literacy, school scores and graduate programmes.
 import { T, b, int, share, fixed, esc, counted, few, rateRule, rangeRule } from "./engine.js";
 
 function literacy(c) {
@@ -47,6 +47,12 @@ export const rules = [
     national: (c, v) => T(`O Brasil tem ${v} docentes permanentes de pós-graduação por 10 mil habitantes`, `Brazil has ${v} permanent graduate faculty per 10,000 residents`),
     src: ["capes", "pop"], year: "2024 · 2022", basis: "workplace", lens: null, explore: { level: "cities", x: "faculty_rate", y: "degree_pct" },
   }),
+  rateRule({
+    id: "ideb", title: ["Nota das escolas públicas", "Public school scores"], key: "ideb_early", f: (v) => fixed(v, 1),
+    sentence: (c, v) => T(`As escolas públicas ${esc(c.of)} têm nota ${v} no Ideb dos anos iniciais (1º ao 5º)`, `Public schools ${esc(c.in)} score ${v} out of 10 on the Ideb for years 1 to 5`),
+    national: (c, v) => T(`As escolas públicas do Brasil têm nota ${v} no Ideb dos anos iniciais (1º ao 5º)`, `Public schools in Brazil score ${v} out of 10 on the Ideb for years 1 to 5`),
+    src: ["ideb"], year: "2025", basis: "territory", lens: "ideb", explore: { level: "munis", x: "income_pc", y: "ideb_early" },
+  }),
   facultyPlaces,
   literacy,
   rangeRule({
@@ -55,4 +61,4 @@ export const rules = [
     src: ["degree"], year: "2022", basis: "residence", lens: "degree", explore: { level: "munis", x: "degree_pct", y: "income_pc" },
   }),
 ];
-export const measures = ["degree_pct", "literacy", "faculty_rate"];
+export const measures = ["degree_pct", "literacy", "ideb_early", "faculty_rate"];

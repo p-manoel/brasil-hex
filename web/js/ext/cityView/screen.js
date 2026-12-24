@@ -9,6 +9,7 @@ import { css } from "../../color.js";
 import { isCapital } from "../../world.js";
 import { cityFull } from "../../ui/infoPanel.js";
 import { safetySection } from "../../ui/safety.js";
+import { schoolSection } from "../../ui/schools.js";
 import { rankCount, resourceValue, jobSections, memberRows, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
 import { badgeHtml, districtsHtml, mapDistricts } from "./districts.js";
@@ -18,6 +19,7 @@ const TABS = [
   ["citizens", T("Moradores", "Residents"), "pop"],
   ["districts", T("Distritos", "Districts"), "d-civic"],
   ["economy", T("Economia", "Economy"), "y-gold"],
+  ["schools", T("Escolas", "Schools"), "l-ideb"],
   ["safety", T("Segurança", "Safety"), "l-violent_deaths"],
   ["jobs", T("Emprego", "Jobs"), "y-production"],
   ["resources", T("Recursos", "Resources"), "resources"],
@@ -216,6 +218,13 @@ function economy(m) {
     ${source(T("IBGE, Censo 2022.", "IBGE, 2022 census."))}`);
 }
 
+// --- schools -------------------------------------------------------------------------------------------------------
+export function schools(m) {
+  const s = schoolSection(m.city.ideb, m.nation.nation, m.city.counties?.length > 1 ? "city" : "muni");
+  return section("schools", T("Escolas públicas", "Public schools"), "l-ideb", !s ? `<p class="muted cv-note">${noData()}</p>` : `${s.html}
+    ${source(`INEP, Ideb ${m.nation.nation.ideb?.year ?? ""}.`)}`);
+}
+
 // --- safety --------------------------------------------------------------------------------------------------------
 export function safety(m) {
   const s = safetySection(m.city.safety, m.city.population, m.nation.nation);
@@ -375,7 +384,7 @@ export function render(el, m, h) {
   el.classList.add("cv-dock");
   el.style.setProperty("--sc", css(m.stateRGB));
   el.innerHTML = header(m) + citizens(m) + section("districts", T("Distritos", "Districts"), "d-civic", `<div data-districts>${districtsHtml(m, undefined)}</div>`)
-    + economy(m) + safety(m) + jobs(m) + resources(m) + compare(m) + footer();
+    + economy(m) + schools(m) + safety(m) + jobs(m) + resources(m) + compare(m) + footer();
   el.scrollTop = 0;
 
   el.querySelector("[data-close]").onclick = () => h.onClose();

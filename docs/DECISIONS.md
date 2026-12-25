@@ -625,6 +625,10 @@ lines. **No server, framework or bundler**, so any static host works.
 **The browser computes lens values** from municipal columns and weights. That keeps one set of numbers for panels and map,
 and makes any column mappable.
 
+**On a touch screen only the map zooms.** The page itself never does: on iOS a zoomed page leaves no way back from the map. A tap
+may stray 12 px and counts where the finger landed. In the far view it selects the state, never an undrawn city hex two pixels
+wide; the city's banner opens the city. Panels on phones are sheets with three stops (`web/js/ui/sheet.js`).
+
 **The data's licences are mostly unverified.** `SOURCES.md` marks which were read. On 25 December 2026
 the owner chose to publish the site, free, on GitHub Pages, with every source kept. That includes WorldClim, whose terms bar redistribution without
 permission and do not say whether derived values count; no permission has been asked. If WorldClim objects, remove the source, its four columns and the

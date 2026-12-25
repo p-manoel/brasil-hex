@@ -9,6 +9,7 @@
 //   * Screen: a right-hand dock (a bottom sheet on phones), see screen.js.
 //   * Banners: zoomed in, the banners that show their yield row also carry the city-type badge, handed to
 //     render/banners.js as app.state.cityBadges.
+import { installSheet } from "../../ui/sheet.js";
 import { deepLink } from "./deepLink.js";
 import { buildModel, placeDistricts } from "./model.js";
 import { badgeOf } from "./districts.js";
@@ -231,35 +232,15 @@ export async function install(app) {
     }
   }
 
-  // --- swipe the bottom sheet down to close (phones) ----------------------------------------------------------------
+  // --- the bottom sheet (phones) ------------------------------------------------------------------------------------
   function installSwipe(el) {
     if (el._cvSwipe) return;
     el._cvSwipe = true;
-    let st = null;
-    el.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" || !app.isMobile() || !el.classList.contains("cv-dock")) return;
-      const fromHead = e.target.closest(".cv-grip, .cv-head");
-      if ((!fromHead && el.scrollTop > 0) || e.target.closest("button, a, input, summary")) return;
-      st = { y: e.clientY, id: e.pointerId, dy: 0, head: !!fromHead };
+    installSheet(el, {
+      head: ".cv-grip, .cv-head", grip: ".cv-grip", dragging: "cv-dragging",
+      active: () => el.classList.contains("cv-dock"),
+      onClose: () => { if (app.mode === MODE) leave(true); },
     });
-    el.addEventListener("pointermove", (e) => {
-      if (!st || e.pointerId !== st.id) return;
-      st.dy = Math.max(0, e.clientY - st.y);
-      if (st.dy > 6 && (st.head || el.scrollTop <= 0)) {
-        el.classList.add("cv-dragging");
-        el.style.transform = `translateY(${st.dy}px)`;
-      }
-    });
-    const end = (e) => {
-      if (!st || e.pointerId !== st.id) return;
-      const dy = st.dy;
-      st = null;
-      el.classList.remove("cv-dragging");
-      el.style.transform = "";
-      if (dy > 80 && app.mode === MODE) leave(true);
-    };
-    el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", end);
   }
 
   // --- animation (the border's glow and marching line) -------------------------------------------------------------

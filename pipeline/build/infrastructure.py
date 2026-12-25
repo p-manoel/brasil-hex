@@ -1,4 +1,4 @@
-"""Tile improvements: federal highways, railways, waterways and power lines rasterised onto hex links, plus ports and
+"""Tile improvements: federal highways, state roads, railways, waterways and power lines rasterised onto hex links, plus ports and
 airports.
 
 Lines are never shipped as polylines. Each line is sampled every SAMPLE_KM, each sample is mapped to its hex, repeats
@@ -19,13 +19,14 @@ from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from .resources import Places, fmt
 
-REQUIRES = ["_world", "ibge_malhas", "ibge_sedes", "dnit_roads", "dnit_rail", "dnit_waterways", "ons_grid",
+REQUIRES = ["_world", "ibge_malhas", "ibge_sedes", "dnit_roads", "ibge_roads", "dnit_rail", "dnit_waterways", "ons_grid",
             "dnit_ports", "comex", "anac_airports", "cities.json"]
 PRODUCES = ["infrastructure.json"]
 
 SAMPLE_KM = 4.0
 MIN_BOARDINGS = 10_000
 ROAD_CLASSES = [{"id": "br", "name": "Rodovia federal", "name_en": "Federal highway"}]
+STATE_ROAD_CLASSES = [{"id": "paved", "name": "Rodovia estadual pavimentada", "name_en": "Paved state road"}, {"id": "unpaved", "name": "Rodovia estadual sem pavimento", "name_en": "Unpaved state road"}]
 RAIL_TIERS = [{"id": "main", "name": "Ferrovia", "name_en": "Railway"}]
 HUBS = {"L": "Grande", "M": "Médio", "S": "Pequeno", "N": "Local"}
 HUBS_EN = {"L": "Large hub", "M": "Medium hub", "S": "Small hub", "N": "Local"}
@@ -66,8 +67,12 @@ URF_PORTS = {
 }
 
 RULES = {
-    "roads": "Rodovias federais (BR) do SNV 202610A, eixo principal, sem trechos planejados. Estradas estaduais não entram.",
-    "roads_en": "Federal (BR) highways of the SNV 202610A, main axis, planned stretches dropped. State roads are not covered.",
+    "roads": "Rodovias federais (BR) do SNV 202610A, eixo principal, sem trechos planejados. As estaduais têm camada própria.",
+    "roads_en": "Federal (BR) highways of the SNV 202610A, main axis, planned stretches dropped. State roads have a layer of their own.",
+    "state_roads": "Rodovias que o IBGE marca como estaduais ou distritais (BC250, versão 2025). Tracejado: sem pavimento. Entre dois hexágonos já ligados por uma BR, só a BR aparece. "
+                   "Estradas de responsável desconhecido, quase todas de terra e sem número, ficam fora.",
+    "state_roads_en": "Roads that IBGE marks as belonging to a state or the Federal District (BC250, version 2025). Dashed: unpaved. Between two hexes already linked by a BR highway, only the BR shows. "
+                      "Roads with no known authority, nearly all dirt and unnumbered, are left out.",
     "rail": "Ferrovias da base do DNIT, sem trechos marcados como interrompidos.",
     "rail_en": "Railways in DNIT's base, without stretches marked as interrupted.",
     "waterways": "Vias interiores classificadas como navegáveis (ANTAQ).",
@@ -294,21 +299,24 @@ def build() -> None:
     for (a, b), names in on_land(links_from(grid, load_interim("dnit_roads")["lines"]), owner):
         best = min(Counter(names).items(), key=lambda kv: (-kv[1], int(kv[0]) if kv[0].isdigit() else 999))[0]
         roads.append([a, b, 0, f"BR-{best}"])
+    federal = {(a, b) for a, b, *_ in roads}
+    state_roads = [[a, b, min(kinds)] for (a, b), kinds in on_land(links_from(grid, load_interim("ibge_roads")["lines"]), owner) if (a, b) not in federal]
     rail = [[a, b, 0] for (a, b), _ in on_land(links_from(grid, ((0, ln) for ln in load_interim("dnit_rail")["lines"])), owner)]
     water = [[a, b] for (a, b), _ in sorted(links_from(grid, ((0, ln) for ln in load_interim("dnit_waterways")["lines"])).items())]
     power = power_links(grid, load_interim("ons_grid")["lines"], owner)
     ports, airports = build_ports(places), build_airports(places)
 
-    ids = ["dnit_roads", "dnit_rail", "dnit_waterways", "ons_grid", "dnit_ports", "comex", "anac_airports"]
+    ids = ["dnit_roads", "ibge_roads", "dnit_rail", "dnit_waterways", "ons_grid", "dnit_ports", "comex", "anac_airports"]
     vintage = {k: load_interim_payload(s).get("vintage") for k, s in
-               (("roads", "dnit_roads"), ("rail", "dnit_rail"), ("waterways", "dnit_waterways"),
+               (("roads", "dnit_roads"), ("state_roads", "ibge_roads"), ("rail", "dnit_rail"), ("waterways", "dnit_waterways"),
                 ("power_lines", "ons_grid"), ("ports", "comex"), ("airports", "anac_airports"))}
     write_web("infrastructure.json", {
         "version": 1, "vintage": vintage, "sources": ids, "rules": RULES, "road_classes": ROAD_CLASSES,
-        "rail_tiers": RAIL_TIERS, "hubs": HUBS, "hubs_en": HUBS_EN, "roads": roads, "rail": rail,
+        "rail_tiers": RAIL_TIERS, "hubs": HUBS, "hubs_en": HUBS_EN, "roads": roads,
+        "state_road_classes": STATE_ROAD_CLASSES, "state_roads": state_roads, "rail": rail,
         "waterways": water, "power_lines": power, "ports": ports, "airports": airports,
     })
-    print(f"    links: {len(roads)} road, {len(rail)} rail, {len(water)} waterway, {len(power)} power; "
+    print(f"    links: {len(roads)} road, {len(state_roads)} state road, {len(rail)} rail, {len(water)} waterway, {len(power)} power; "
           f"{len(ports)} ports, {len(airports)} airports")
 
 
@@ -325,7 +333,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
         return [("NOTE", "infrastructure.json not built (optional; run: build infrastructure --deps)")]
     out = []
     doc = json.loads(path.read_text())
-    for k in ("version", "vintage", "sources", "road_classes", "roads", "rail", "ports", "airports"):
+    for k in ("version", "vintage", "sources", "road_classes", "roads", "state_road_classes", "state_roads", "rail", "ports", "airports"):
         if k not in doc:
             out.append(("FAIL", f"infrastructure.json lacks '{k}'"))
     if any(lv == "FAIL" for lv, _ in out):
@@ -366,7 +374,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
             return "class"
         return None
 
-    for key, ncls in (("roads", len(doc["road_classes"])), ("rail", len(doc.get("rail_tiers") or [0, 1])), ("power_lines", 1000)):
+    for key, ncls in (("roads", len(doc["road_classes"])), ("state_roads", len(doc["state_road_classes"])), ("rail", len(doc.get("rail_tiers") or [0, 1])), ("power_lines", 1000)):
         links = doc[key]
         bad = [(l, why) for l in links if (why := bad_link(l, ncls))]
         pairs = [tuple(l[:2]) for l in links if isinstance(l, list)]

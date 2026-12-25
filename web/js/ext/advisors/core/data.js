@@ -25,7 +25,8 @@ const MACRO_EN = { Norte: "North", Nordeste: "Northeast", "Centro-Oeste": "Centr
 export const macroName = (m) => T(m, MACRO_EN[m] || m);
 
 // Rates these files give for a place. The panels print the same fields, so both screens always agree.
-const RATES = ["income_pc", "unemployment", "informality", "degree_pct", "sewage_pct", "internet_pct", "growth", "ideb_early", "ideb_late", "ideb_high", "child_literacy", "child_literacy_goal"];
+const RATES = ["income_pc", "unemployment", "informality", "degree_pct", "sewage_pct", "internet_pct", "growth", "ideb_early", "ideb_late", "ideb_high", "child_literacy", "child_literacy_goal",
+  "dropout", "dropout_primary", "outage_hours", "outage_times", "outage_hours_all"];
 const CLIMATE = ["temp", "warm", "cold", "rain"];
 // measure → field of the `services` block; null there (no usable answer) is blank here.
 const SERVICES = { water_loss_pct: "water_lost", sewage_treated_pct: "sewage_treated", full_time_pct: "full_time", mobile_4g_pct: "net_4g", mobile_5g_pct: "net_5g" };
@@ -135,8 +136,9 @@ export function createData(files) {
   });
   const give = (idx, o, file = o) => data.given.set(idx, { ...Object.fromEntries(RATES.map((k) => [k, o[k]])), ...Object.fromEntries(CLIMATE.map((k) => [k, file.climate?.[k]])),
     ...Object.fromEntries(Object.entries(SERVICES).map(([k, f]) => [k, file.services?.[f]])), ...blank(file) });
-  // INEP's own scores; a city's are a mean of its municipalities, which the table computes and marks "≈".
-  const scores = (o) => ({ ...Object.fromEntries(["early", "late", "high"].map((k) => [`ideb_${k}`, o.ideb?.[k]])), child_literacy: o.child_literacy?.value, child_literacy_goal: o.child_literacy?.goal_2030 });
+  // INEP's own scores and rates, and ANEEL's hours; a city's are a mean of its municipalities, which the table computes and marks "≈".
+  const scores = (o) => ({ ...Object.fromEntries(["early", "late", "high"].map((k) => [`ideb_${k}`, o.ideb?.[k]])), child_literacy: o.child_literacy?.value, child_literacy_goal: o.child_literacy?.goal_2030,
+    dropout: o.dropout?.secondary, dropout_primary: o.dropout?.primary, ...Object.fromEntries(["hours", "times", "hours_all"].map((k) => [`outage_${k}`, o.outages?.[k]])) });
   const publish = (idx, o) => { if (o) { table.publish(idx, publishedTotals(o)); give(idx, { ...o, ...scores(o) }, o); } };
   publish(all, nation.nation);
   for (const r of data.levels.states.rows) publish(r.idx, states[r.ref]);

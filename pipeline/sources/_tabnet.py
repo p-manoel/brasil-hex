@@ -15,7 +15,7 @@ from urllib.parse import quote
 from ..core import fetch
 from .ibge_localidades import by_prefix6
 
-URL = "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?"
+URL = "https://tabnet.datasus.gov.br/cgi/tabcgi.exe?"
 NO_COLUMN = "--Não-Ativa--"
 
 

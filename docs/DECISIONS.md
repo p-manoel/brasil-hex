@@ -400,6 +400,105 @@ Source: INPE's PRODES maps (`prodes`), through the files its public dashboard re
   little; the older lens (IBGE, 2000–2020) shows that loss. The two use different maps and are never added.
 - **Licence CC BY-SA 4.0:** what derives from it may have to be shared under the same licence.
 
+### Federal money that comes back
+
+Sources: Portal da Transparência (`federal_transfers`), the Treasury (`transfers`), INSS (`inss`), the social development ministry (`bolsa_paid`) and Receita Federal (`receita`).
+
+- **What is counted:** money paid to town halls and state governments, Bolsa Família and INSS benefits, against the federal taxes paid in the place. In all, R$ 1,842.9 billion received and 2,758.6 paid.
+- **It is not all federal spending, and every text says so.** Left out are the federal government's own staff, purchases and works, interest, tax breaks, and the fund that pays for the Federal District's police, health and
+  schools. No official file places those by municipality of the people who benefit.
+- **`fiscal_return` is shown for states and Brazil only**, and the column repeats the state's value on its municipalities, as `icms_pc` does. For a city it would mostly say which companies have their head office there. Even for a state it does not say who
+  supports whom: tax counts at the head office, so the Federal District (0.03) and São Paulo (0.34) look like larger payers than they are.
+- **The FPM comes from the Treasury**, the rest of the town halls' money from the portal. The portal's file leaves out the extra instalments of July, September and December (R$ 171.3 billion against 198.0).
+- **INSS is 2024, the rest is 2025.** 2024 is the last year published by municipality. INSS counts where the benefit is paid and includes the welfare benefit BPC.
+- **A city's figure has no state government money in it**, so its panel compares it with Brazil without that part.
+- **Boa Esperança do Norte** shows its own amounts and is in no total, as with taxes.
+
+### Exports
+
+Source: MDIC's Comex Stat (`comex_muni`), 2025: US$ 348.3 billion, equal to the ministry's published total. US$ 7 million has no municipality and is in no place.
+
+- **The municipality is that of the exporting company**, not where the goods were made. Rio de Janeiro leads because oil companies sit there, Paranaguá because traders do. The ministry's figures by state follow the origin of the goods, so a
+  state here can differ from them.
+- **A municipality that is not in the file exported nothing: zero, not unknown.** The file lists every export declaration.
+- **Values stay in US dollars**, as published. Converting them would add an exchange rate nobody chose.
+- **The server does not send the certificate that links it to its authority.** `pipeline/data/serpro_ca.pem` adds that one, and the check stays on.
+
+### Poverty and inequality
+
+Source: the 2022 census, tables 10296 (`sidra`) and 10301 (`census_gini`).
+
+- **The line is half a minimum wage per person** (R$ 606 a month in 2022), the limit of the federal social register, and a quarter for the second row. Brazil has no official poverty line. Both counts include homes with no income.
+- **Municipalities add up to within a few dozen people of the published total**: IBGE perturbs small cells.
+- **The Gini index exists for Brazil and the states only.** It cannot be averaged, so cities and municipalities do not show one.
+
+### Social programmes
+
+Sources: the social development ministry (`bolsa`, `bpc`), Portal da Transparência (`pe_de_meia`), the Ministry of Cities (`mcmv`) and the 2022 census (`quilombola`).
+
+- **"Reliance on Bolsa Família" is families on the programme per 100 formal jobs.** It crosses a residence figure with a workplace one, so commuter towns look more reliant, and every text says so. It also says that many of the families work. The share of
+  residents and of households stays available beside it. Bolsa Família as a share of income was not used: the census income is of 2022 and the payments of 2025.
+- **BPC is of September, Bolsa Família of November 2026.** The ministry fills BPC in a month or two later: until then the column is all zeros, which the import refuses. October 2026 was out but unfinished on 25 December (Barbosa, SP, went from 178 people to 0, with its two groups blank), so it is not used. The money is already inside INSS benefits and is not shown apart.
+- **Pé-de-Meia pupils are those paid for one month of classes**, April 2026, in the latest file. The portal blanks the names of children, so the different pupils of a year cannot be counted. Late payments are missing. The rate uses residents aged
+  15 to 19 as its base, though adult pupils are paid too. The money is all of 2025: R$ 10.63 billion, less than the press reports, because the file has only what was paid to pupils.
+- **The files of Pé-de-Meia hold names.** They are read in a temporary folder and deleted; only totals per municipality are saved, even in `data/raw`.
+- **Minha Casa, Minha Vida adds two kinds of homes**, subsidised (2.15 million, without 55,995 cancelled) and financed by the FGTS fund (8.12 million), and every panel shows them apart. The file of loans does not say which homes are ready. 1,981 loans without a year or a
+  municipality, or dated before 2009, are left out.
+- **A municipality missing from the files of Pé-de-Meia and Minha Casa, Minha Vida is a zero**: they list every payment and every contract.
+
+### State roads
+
+Source: IBGE's continuous map at 1:250,000 (`ibge_roads`, BC250 version 2025), for the map layer only.
+
+- **IBGE's own mark of who owns the road decides** (`Estadual/Distrital`): 140,205 km paved and 100,906 km unpaved, in all 27 units. Half of the stretches in the file have no known owner, nearly all of them dirt and without a number; they are left out, so a state road that IBGE has not
+  marked is missing. The base is a map, not a register: the states keep their own, in 27 formats.
+- **A link that a federal highway already makes is not repeated.** Paved wins where a link has both kinds.
+- **Crashes stay on federal highways only:** no national file covers the state ones.
+
+### Everyday life: power, roads, violence against women, dropout, rural credit, immigrants
+
+Sources: ANEEL (`aneel_outages`), PRF (`prf`), the Ministry of Health (`women_violence`), INEP (`inep_flow`), the Central Bank (`sicor`) and the 2022 census (`foreigners`).
+
+- **Hours without power are ANEEL's official indicator (DEC)**, which leaves out storms, critical days and rationing; panels show the figure with them too. ANEEL measures by set of customers, not by municipality: a municipality has the mean of the sets that serve it, weighted
+  by all customers of each set. Brazil comes to 9.34 hours and 4.68 cuts; ANEEL published 9.30 and 4.66. 15 municipalities have no figure.
+- **Crashes are per 100 km²**, as fire detections are, because the traffic on each highway by municipality is not published. Residents would be the wrong base: most drivers are passing through. A municipality without a federal highway shows 0, and the text says so.
+  The file gives 72,529 crashes and 6,043 deaths; the PRF's yearly balance, closed earlier, 72,483 and 6,044.
+- **Notified violence against women is never called better or worse.** The number depends on how many health services notify (285 per 10,000 women in Ijuí, RS, under 1 in Sousa, PB), so the lens and the panels say that a low value does not mean a safe place. A municipality
+  missing from the file had no case notified, which is a zero of notifications and not of violence. Self-inflicted cases are left out. 2025 is still subject to revision.
+- **Femicides are already in `violent_deaths`** and are shown apart, never added. Under ten in three years, there is no comparison with Brazil.
+- **Dropout is leaving during the year**, for all schools, public and private. It is not evasion, which is not coming back the next year.
+- **Rural credit counts where the project is**, at the value contracted. Guararema (SP) leads with R$ 3.0 billion, contracts of agricultural companies, so the lens says that large contracts show in the town of the cooperative or factory. A municipality missing from the file had none.
+  Boa Esperança do Norte's R$ 146 million is in no total.
+- **Immigrants are foreigners plus naturalised Brazilians of the 2022 census**, a sample estimate. Federal Police registrations are published only as reports and panels.
+- **Not added for want of a usable file (December 2026):** vaccination coverage (the open tables stop in 2022; the recent figures are only in the ministry's panels), Ibama's fines (its portal closed and moved to dados.gov.br), BNDES loans and Incra's settlements (their servers did not answer).
+
+### Mining
+
+Sources: ANM's royalties (`cfem`) and MapBiomas (`mapbiomas_mined`), both 2025.
+
+- **Royalties measure what is declared**, so garimpos hardly appear in them. Oil and gas pay other royalties. ANM lists every payer: a municipality that is absent paid nothing. R$ 7.91 billion in 2,851 municipalities.
+- **The garimpo area includes legal and illegal sites.** The image does not tell them apart, and the texts never call a place illegal.
+- **The garimpo lens is per area**, the royalties lens per resident.
+
+### Defence and borders
+
+Sources: IBGE's border strip of 2024 (`ibge_border`) and a list of the Ministry of Defence (`military_units`).
+
+- **588 municipalities have land in the strip, 120 touch the line, 33 are twin cities.** IBGE's file also has the two lagoons of Rio Grande do Sul, which are not municipalities.
+- **The list of military units is partial, and every text says so.** It has the 218 units that took part in a sports programme in 2020. No complete official list with places was found, nor one of border posts. None on the list is never written
+  as none in the town.
+- **The lens has one category per municipality.** A twin city stays a twin city when it also has a unit; its panel shows both.
+
+### Projected climate
+
+Source: WorldClim's CMIP6 layers, 10 arc-minutes (`worldclim_future`): 24 models, 2041–2060 against 1970–2000.
+
+- **One scenario, SSP2-4.5**, the middle one. The screens say "projection", never "forecast".
+- **Each figure is the median of the models' changes.** The models practically agree on heat. On rain many do not, so the panel gives the share of them that agree on its sign, and calls it uncertain under two thirds.
+- **The driest three months are left out where they already have under 30 mm**: a percentage of almost nothing says nothing.
+- **Places follow the climate normals**: seats for municipalities and cities, the mean of the hexes for states and Brazil.
+- **AdaptaBrasil was not used.** Its public interface gives risk indices from 0 to 1, not degrees, days or millimetres.
+
 ### Climate
 
 Source: WorldClim 2.1, 5 arc-minute normals for 1970–2000 (`worldclim`). WorldClim interpolates weather stations with satellite data and elevation.

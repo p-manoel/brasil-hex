@@ -151,6 +151,14 @@ def test_new_municipality_travels_with_its_values(data):
     assert [v.pop(k) for k in ("water_in", "water_lost", "water_used", "sewage_treated")] == [269.7, 27.73, 231.23, 0]  # the nation has the ministry's row
     assert v.pop("prison_crowding") is None and v.pop("gov_votes") is None and v.pop("judge_pay") is None  # figures of the state
     assert v.pop("town_staff") == 115  # in payroll.json's totals
+    assert [v.pop(k) for k in ("federal_town", "bolsa_paid", "future_temp", "future_warm", "future_rain", "future_dry", "future_agree")] == [13_365_973, 48_405, 2.32, 3.36, -1.4, None, 0.71]
+    nothing = ("royalties", "garimpo_ha", "mined_ha", "inss_paid", "federal_money", "fiscal_return", "exports", "poor", "very_poor", "income_base", "border", "border_line", "twin", "units", "defence")
+    assert not any(v.pop(k) for k in nothing)  # no source has a row for it
+    assert [v.pop(k) for k in ("bolsa_people", "bpc")] == [422, 41]  # in the social totals
+    social = ("pdm_students", "pdm_paid", "mcmv_subsidised", "mcmv_pending", "mcmv", "quilombola", "formal_total", "age_15")
+    assert [v.pop(k) for k in social] == [None] * len(social)  # no row in those files
+    everyday = ("rural_credit", "pronaf", "dropout", "dropout_primary", "crashes", "crash_deaths", "crash_serious", "outage_hours", "outage_times", "outage_hours_all", "women_violence", "women", "femicides", "foreigners")
+    assert [v.pop(k) for k in everyday] == [146_040_368, 2_763_135, 0, 0.2] + [None] * 10  # credit and dropout have a row of its own, in no total
     v.pop("town_payroll")  # its first accounts, if it sent any: in payroll.json's totals
     for key, x in v.items():
         assert nation["survey"][key] == pytest.approx(sum(y or 0 for y in cols[key]) + x, rel=1e-4), key

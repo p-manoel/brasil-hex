@@ -28,12 +28,12 @@ class Cfem(Source):
         homepage="https://dadosabertos.anm.gov.br/CFEM/",
         license="Dados abertos do governo federal",
         description=f"Royalties sobre a produção mineral recolhidos em {YEAR}, por município e substância.",
-        used_for=["Recursos minerais"],
+        used_for=["Recursos minerais", "Royalties da mineração"],
     )
     info_en = {
         "title": "ANM, CFEM mineral royalties by municipality and substance",
         "description": f"Royalties on mineral output paid in {YEAR}, by municipality and substance.",
-        "used_for": ["Mineral resources"],
+        "used_for": ["Mineral resources", "Mining royalties"],
     }
 
     def fetch(self, force=False):

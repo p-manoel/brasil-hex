@@ -7,7 +7,7 @@ import { compact, dollars, esc, int, money, pct, popShort, signedPct, yieldValue
 import { icon, glyph } from "../../ui/icon.js";
 import { css } from "../../color.js";
 import { isCapital } from "../../world.js";
-import { cityFull, transferRows, clearingRow, climateSection } from "../../ui/infoPanel.js";
+import { cityFull, transferRows, clearingRow, climateSection, futureSection } from "../../ui/infoPanel.js";
 import { safetySection } from "../../ui/safety.js";
 import { electionSection, mountVotes } from "../../ui/election.js";
 import { mountPower, powerSection } from "../../ui/power.js";
@@ -17,6 +17,12 @@ import { schoolSection } from "../../ui/schools.js";
 import { taxSection } from "../../ui/taxes.js";
 import { FEDERAL_DISTRICT, jobsSection, publicMoneySection } from "../../ui/cash.js";
 import { healthSection } from "../../ui/health.js";
+import { miningSection } from "../../ui/mining.js";
+import { fiscalSection, povertySection } from "../../ui/fiscal.js";
+import { socialSection } from "../../ui/social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, outageSection, womenSection } from "../../ui/everyday.js";
+import { exportsSection, mountExports } from "../../ui/exports.js";
+import { defenceSection } from "../../ui/defence.js";
 import { auditSlot, mountAudit } from "../../ui/audit.js";
 import { recordsSection, mountRecords } from "../../ui/records.js";
 import { mountServices, servicesSection } from "../../ui/services.js";
@@ -233,6 +239,7 @@ function economy(m) {
     ${taxes ? `<h4 class="cv-h4">${esc(taxes.title)} <span class="muted">${esc(c.taxes.year ?? "")}</span></h4>
     ${auditSlot("taxes")}${taxes.html}
     ${source(T("Tesouro Nacional (Siconfi, contas das prefeituras) e Receita Federal.", "National Treasury (Siconfi, town halls' accounts) and Receita Federal."))}` : ""}
+    ${plainBlock(fiscalSection(c.fiscal, c.population, n, "city"), T("Portal da Transparência, Tesouro Nacional, INSS, MDS e Receita Federal.", "Portal da Transparência, National Treasury, INSS, MDS and Receita Federal."))}
     ${cash ? `<h4 class="cv-h4">${esc(cash.title)}</h4>
     ${auditSlot("cash")}${cash.html}
     ${source(T("Tesouro Nacional (Capag) e Portal da Transparência.", "National Treasury (Capag) and Portal da Transparência."))}` : ""}
@@ -241,9 +248,14 @@ function economy(m) {
     ${jobs ? `<h4 class="cv-h4">${esc(jobs.title)}</h4>
     ${jobs.html}
     ${source(T("Ministério do Trabalho, Novo Caged.", "Ministry of Labour, Novo Caged."))}` : ""}
+    ${plainBlock(exportsSection(c.exports?.exports, c.exports?.year, c.population, n), "MDIC, Comex Stat.")}
     <h4 class="cv-h4">${T("Vida e renda", "Living and income")}</h4>
     <div class="cv-stats">${stats}</div>
-    ${source(T("IBGE, Censo 2022.", "IBGE, 2022 census."))}`);
+    ${source(T("IBGE, Censo 2022.", "IBGE, 2022 census."))}
+    ${plainBlock(povertySection(c.poverty, n), T("IBGE, Censo 2022, tabela 10296.", "IBGE, 2022 census, table 10296."))}
+    ${plainBlock(socialSection(c.social, c.population, c.formal_total, n), T("MDS, Portal da Transparência, Ministério das Cidades e IBGE.", "MDS, Portal da Transparência, Ministry of Cities and IBGE."))}
+    ${plainBlock(creditSection(c, n), T("Banco Central, SICOR.", "Central Bank, SICOR."))}
+    ${plainBlock(foreignSection(c, n), T("IBGE, Censo 2022, tabela 10157.", "IBGE, 2022 census, table 10157."))}`);
 }
 
 // --- schools -------------------------------------------------------------------------------------------------------
@@ -252,6 +264,7 @@ export function schools(m) {
   const more = servicesSection("schools");
   return section("schools", T("Escolas", "Schools"), "l-ideb", `${!s ? `<p class="muted cv-note">${noData()}</p>` : `<h4 class="cv-h4">${esc(s.title)}</h4>${s.html}
     ${source(T(`INEP, Ideb ${m.nation.nation.ideb?.year ?? ""} e Indicador Criança Alfabetizada ${m.city.child_literacy?.year ?? ""}.`, `INEP, Ideb ${m.nation.nation.ideb?.year ?? ""} and Literate Child Indicator ${m.city.child_literacy?.year ?? ""}.`))}`}
+    ${plainBlock(dropoutSection(m.city, m.nation.nation, m.city.counties?.length > 1 ? "city" : ""), T("INEP, Taxas de Rendimento 2025.", "INEP, 2025 school flow rates."))}
     <h4 class="cv-h4">${more.title}</h4>${more.html}
     ${source(T("INEP, Censo Escolar 2025; IBGE, Censo 2022, tabelas 10057 e 9514.", "INEP, 2025 School Census; IBGE, 2022 census, tables 10057 and 9514."))}`);
 }
@@ -266,9 +279,11 @@ export function health(m) {
 // --- safety --------------------------------------------------------------------------------------------------------
 export function safety(m) {
   const s = safetySection(m.city.safety, m.city.population, m.nation.nation);
-  return section("safety", T("Segurança", "Safety"), "l-violent_deaths", !s ? `<p class="muted cv-note">${noData()}</p>` : `${s.html}
+  return section("safety", T("Segurança", "Safety"), "l-violent_deaths", `${!s ? `<p class="muted cv-note">${noData()}</p>` : `${s.html}
     ${source(T("Ministério da Justiça, Sinesp VDE (mortes violentas e tentativas, onde ocorreram); Ministério da Saúde, SIM (intenção indeterminada e trânsito, onde a pessoa morava).",
-      "Ministry of Justice, Sinesp VDE (violent deaths and attempts, where they happened); Ministry of Health, SIM (undetermined intent and traffic, where the person lived)."))}`);
+      "Ministry of Justice, Sinesp VDE (violent deaths and attempts, where they happened); Ministry of Health, SIM (undetermined intent and traffic, where the person lived)."))}`}
+    ${plainBlock(womenSection(m.city, m.nation.nation), T("Ministério da Saúde, Sinan (notificações); Ministério da Justiça, Sinesp (feminicídios); IBGE, Censo 2022.", "Ministry of Health, Sinan (notifications); Ministry of Justice, Sinesp (femicides); IBGE, 2022 census."))}
+    ${plainBlock(crashSection(m.city, m.nation.nation), T("Polícia Rodoviária Federal, 2025.", "Federal highway police (PRF), 2025."))}`);
 }
 
 // --- disasters, federal works, reservoirs and air routes (loaded on demand; no tab of its own: ten fill the two rows) ---
@@ -279,11 +294,12 @@ function records() {
 }
 
 // --- water, sewage and rubbish, favelas and mobile coverage, rules of the city hall (loaded on demand; no tabs of their own) ---
-function services() {
+function services(m) {
   const block = (id, src) => { const s = servicesSection(id); return `<h4 class="cv-h4">${s.title}</h4>${s.html}${source(src)}`; };
   return section("services", T("Serviços e regras", "Services and rules"), "i-water", `${
     block("water", T("Ministério das Cidades, Sinisa 2026 (ano de 2025).", "Ministry of Cities, Sinisa 2026 (year 2025)."))}${
     block("homes", T("IBGE, Censo 2022, tabela 9888; Anatel, cobertura móvel de setembro de 2026.", "IBGE, 2022 census, table 9888; Anatel, mobile coverage of September 2026."))}${
+    plainBlock(outageSection(m.city, m.nation.nation), T("ANEEL, DEC e FEC de 2025.", "ANEEL, DEC and FEC of 2025."))}${
     block("rules", T("IBGE, Munic 2025.", "IBGE, Munic 2025."))}`);
 }
 
@@ -351,9 +367,22 @@ function resources(m) {
     : `<p class="muted cv-note">${T("Nenhum recurso mapeado nos municípios desta cidade. O mapa só mostra locais acima de um porte mínimo.", "No mapped resource sites in this city. The map only shows sites above a minimum size.")}</p>`}
     <div class="cv-sites">${list}</div>
     ${srcs.length ? source(srcs.join("; ")) : ""}
+    ${miningBlock(m)}
     ${clearingBlock(m)}
-    ${climateBlock(m)}`);
+    ${climateBlock(m)}
+    ${plainBlock(futureSection(m.city.climate_future, m.nation.nation), "WorldClim 2.1, CMIP6.")}
+    ${plainBlock(defenceSection(m.city.defence), T("IBGE, Ministério da Defesa.", "IBGE, Ministry of Defence."))}`);
 }
+
+/** Royalties on what is mined in the city, and the land mines and garimpos take. */
+function miningBlock(m) {
+  const s = miningSection(m.city.mining, m.city.population, m.city.area_km2, m.nation.nation);
+  return s ? `<h4 class="cv-h4">${s.title}</h4>${s.html}
+    ${source(T("ANM, CFEM; MapBiomas, Coleção 11.", "ANM, CFEM; MapBiomas, Collection 11."))}` : "";
+}
+
+/** A section of the side panel, under its own heading. */
+const plainBlock = (s, src) => (s ? `<h4 class="cv-h4">${s.title}</h4>${s.html}\n    ${source(src)}` : "");
 
 /** The land the city lost: the one figure about its vegetation, kept with what the land gives. */
 function clearingBlock(m) {
@@ -461,7 +490,7 @@ export function render(el, m, h) {
   el.classList.add("cv-dock");
   el.style.setProperty("--sc", css(m.stateRGB));
   el.innerHTML = header(m) + citizens(m) + section("districts", T("Distritos", "Districts"), "d-civic", `<div data-districts>${districtsHtml(m, undefined)}</div>`)
-    + economy(m) + schools(m) + health(m) + safety(m) + services() + records() + election(m) + jobs(m) + resources(m) + compare(m) + footer();
+    + economy(m) + schools(m) + health(m) + safety(m) + services(m) + records() + election(m) + jobs(m) + resources(m) + compare(m) + footer();
   el.scrollTop = 0;
 
   el.querySelector("[data-close]").onclick = () => h.onClose();
@@ -541,6 +570,7 @@ export function render(el, m, h) {
   mountPayroll(el, { kind: "city", key: m.city.id, people: m.city.population, core: m.city.counties?.length > 1 ? m.city.name : "" }, m.nation.nation, h.loadData);
   mountSpending(el, { kind: "city", key: m.city.id, people: m.city.population, core: m.city.counties?.length > 1 ? m.city.name : "" }, m.nation.nation, h.loadData);
   mountAudit(el, { geoids: m.city.counties?.length ? m.city.counties : [m.city.id] }, h.loadData, h.onCases);
+  mountExports(el, { kind: "place", key: m.city.id }, h.loadData);
   mountServices(el, { kind: "city", key: m.city.id, own: m.city.services, people: m.city.population, core: m.city.counties?.length > 1 ? m.city.name : "" }, m.nation.nation, h.loadData);
   mountRecords(el.querySelector('[data-sec="records"]'), { geoids: m.city.counties || [], id: m.city.id }, m.counties, h.loadData);
   lazy("[data-citizens]", "citizens", (d) => citizensHtml(m, d), (host, d) => mountCitizens(host, m, d));

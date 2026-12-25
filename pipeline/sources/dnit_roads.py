@@ -23,12 +23,12 @@ class DnitRoads(Source):
         publisher="DNIT",
         homepage="https://www.gov.br/dnit/pt-br/assuntos/atlas-e-mapas/pnv-e-snv",
         license="Dados abertos do governo federal",
-        description="Rodovias federais (BR), eixo principal, sem os trechos planejados. As rodovias estaduais não entram.",
+        description="Rodovias federais (BR), eixo principal, sem os trechos planejados. As rodovias estaduais vêm do IBGE.",
         used_for=["Rodovias federais do mapa"],
     )
     info_en = {
         "title": f"SNV {VERSION}, National Road System (federal highways)",
-        "description": "Federal (BR) highways, main axis, excluding planned stretches. State roads are not covered.",
+        "description": "Federal (BR) highways, main axis, excluding planned stretches. State roads come from IBGE.",
         "used_for": ["Federal highways on the map"],
     }
 

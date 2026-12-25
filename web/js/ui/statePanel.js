@@ -2,13 +2,19 @@ import { css } from "../color.js";
 import { esc, int, popShort } from "../format.js";
 import { T, tx } from "../i18n.js";
 import { capitalMark } from "./cityPanel.js";
-import { yieldSection, amenities, industries, gdpRow, transferRows, clearingRow, climateSection, popLine, growthSpan, cityFull, showPanel } from "./infoPanel.js";
+import { yieldSection, amenities, industries, gdpRow, transferRows, clearingRow, climateSection, futureSection, popLine, growthSpan, cityFull, showPanel } from "./infoPanel.js";
 import { safetySection } from "./safety.js";
 import { electionSection, governorLine, mountVotes } from "./election.js";
 import { schoolSection } from "./schools.js";
 import { taxSection } from "./taxes.js";
 import { jobsSection, publicMoneySection } from "./cash.js";
 import { healthSection } from "./health.js";
+import { miningSection } from "./mining.js";
+import { socialSection } from "./social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, outageSection, womenSection } from "./everyday.js";
+import { fiscalSection, povertySection } from "./fiscal.js";
+import { exportsSection, mountExports } from "./exports.js";
+import { defenceSection } from "./defence.js";
 import { auditSlot, beside, mountAudit } from "./audit.js";
 import { recordsSection, mountRecords } from "./records.js";
 import { mountServices, servicesSection } from "./services.js";
@@ -61,6 +67,7 @@ export function openStatePanel(idx, ctx) {
       st.yields && { title: T("Rendimentos e posição", "Yields and rank"), html: yieldSection(nation, st, { ranks: st.ranks, rankOf: count }) },
       hasEcon && { title: T("Condições de vida", "Living conditions"), html: amenities(st, n) + gdpRow(st) + transferRows(st.transfers, st.population, n, true) + clearingRow(st.clearing, st.area_km2, n) },
       beside("taxes", taxSection(st.taxes, st.population, n, "state")),
+      fiscalSection(st.fiscal, st.population, n, "state"),
       beside("cash", publicMoneySection(st, n, "state")),
       beside("areas", spendingSection("government")),
       beside("government", withSlot(stateGovSection("staff", abbr), "government")),
@@ -71,11 +78,23 @@ export function openStatePanel(idx, ctx) {
       jobsSection(st.jobs_balance, st.population, n, st.pulse),
       servicesSection("water"),
       servicesSection("homes"),
+      outageSection(st, n),
+      povertySection(st.poverty, n),
+      socialSection(st.social, st.population, st.formal_total, n),
+      creditSection(st, n),
+      foreignSection(st, n),
+      exportsSection(st.exports?.exports, st.exports?.year, st.population, n),
+      miningSection(st.mining, st.population, st.area_km2, n),
       climateSection(st.climate, n, "land"),
+      futureSection(st.climate_future, n),
+      defenceSection(st.defence),
       schoolSection(st.ideb, n, "state", st.child_literacy),
+      dropoutSection(st, n),
       servicesSection("schools"),
       healthSection(st.health, st.population, n),
       safetySection(st.safety, st.population, n, st.crime),
+      womenSection(st, n),
+      crashSection(st, n),
       stateGovSection("police", abbr),
       stateGovSection("prisons", abbr),
       beside("courts", withSlot(stateGovSection("court", abbr), "judges")),
@@ -102,6 +121,7 @@ export function openStatePanel(idx, ctx) {
       mountSpending(panel, { kind: "state", key: abbr, people: st.population }, n, ctx.loadData);
       mountStateGov(panel, { abbr, people: st.population }, n, ctx.loadData);
       mountAudit(panel, { uf: abbr }, ctx.loadData, ctx.onCases);
+      mountExports(panel, { kind: "place", key: abbr }, ctx.loadData);
       mountServices(panel, { kind: "state", key: abbr, own: st.services, people: st.population }, n, ctx.loadData);
       panel.querySelectorAll("[data-city]").forEach((b) => {
         b.onclick = () => {

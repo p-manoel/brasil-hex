@@ -33,6 +33,7 @@ only binding contract. Change a shape here first, then on both sides. The reason
 | `munis_more`, `citizens`, `districts`, `sources` | counties, citizens, districts, catalog | on demand |
 | `outlook` | same name | when the "Brazil in 2027" panel or its Almanac page opens |
 | `services` | same name | with the first place panel |
+| `exports` | same name | with the first panel of a place that exported |
 | `payroll`, `spending` | same names | with the first place panel, or its Almanac page |
 | `audit` | same name | when its switch goes on, with the first place panel, or its Almanac page |
 | `flights`, `reservoirs`, `disasters`, `works`, `prisons` | same names | when their switch goes on, or with the first place panel (`prisons`: city or municipality) |
@@ -40,7 +41,7 @@ only binding contract. Change a shape here first, then on both sides. The reason
 | `congress`, `bills` | power | `congress` with the first state panel, the "Brazil in 2027" panel or its Almanac page; `bills` with its Almanac page |
 
 `check` requires world, weights, munis, cities, states, nation, lenses and sources; the others are optional (a missing
-file loads as null). Not built: military, trade.
+file loads as null).
 
 ## Pipeline conventions
 
@@ -109,15 +110,22 @@ boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `
 `uninsured_workers`, `bolsa_familias`, `households`, `sewage`, `net_homes`, `internet`, `adults25`, `degree`, `pop15`,
 `literate`, `commuters`, `commute_long`, `beds`, `fires`, `violent_deaths`,
 `attempted_killings`, `undetermined_deaths`, `transport_deaths`, `births`, `infant_deaths` (three-year sums, 2023–2025), `doctors`, `dengue_{2024,2025}`, `water_in`, `water_lost`, `water_used`, `sewage_treated` (thousand m³, 2025; null = no usable answer), `enrol_public`, `full_time_public` (2025, by school), `net_4g`, `net_5g` (residents covered, 2026), `fpm`, `fundeb` (reais, 2025), `iptu`, `iss`, `itbi`, `federal_tax` (reais collected, 2025), `icms_pc` (reais per resident of the **state**, the same on all its municipalities), `prison_crowding` (prisoners per 100 places in all prisons of the **state**, 31/12/2025, the same way), `gov_votes` (0 to 1: share of the votes of the **state's** federal deputies cast as the government asked, contested roll calls of 2023 to 2026, the same way), `credit_grade` (0 A+, 1 A, 2 B+, 3 B, 4 C, 5 D; null = no grade, never a bad one), `town_debt`, `town_revenue` (reais to the thousand; consolidated debt and net current revenue), `spend_share`, `cash_share` (%, null without a grade; `cash_share` can be negative), `jobs_net` (formal jobs created minus lost in 12 months, can be negative), `amendments` (reais paid to town halls in 2025; null in Brasília and Fernando de Noronha), `child_literacy`, `child_literacy_goal` (0–100; 2025 result and 2030 goal; `mean`), `cleared` (km², 2021–2025), `temp`, `warm`, `cold` (°C) and `rain` (mm a year), 1970–2000 at the seat (`mean`), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `voters`, `turnout`, `fed_lead`, `gov_lead` (index of the leading party in the categories of the party lenses), `fed_share`, `gov_share` (its percentage of valid votes), `pres_13`, `pres_22` (2026 presidential runoff), `race_{white,black,mixed,asian,indigenous}`,
+`royalties` (reais, 2025), `garimpo_ha`, `mined_ha` (hectares, 2025), `federal_town`, `inss_paid` (2024), `bolsa_paid`, `federal_money` (their sum; reais), `fiscal_return` (reais received per real of federal tax paid in the
+**state**, the same on all its municipalities), `exports` (US dollars, 2025; 0 = no company there exported), `poor`, `very_poor`, `income_base` (people, 2022), `units` (military units on a partial list: 0 = none on it), `defence` (category,
+`DEFENCE_CATS` in `lenses.py`: 0 none, 1 military unit, 2 border strip, 3 strip with a unit, 4 twin city), `future_{temp,warm,rain,dry,agree}` (change to 2041–2060 at the seat: °C, °C, %, %, share of the models),
+`formal_total` (salaried formal jobs, 2024, by workplace), `age_15` (residents aged 15 to 19), `bolsa_people` (people in Bolsa Família families, 11/2026), `bpc` (people, 09/2026), `pdm_students` (paid for classes in 04/2026), `pdm_paid` (reais, 2025),
+`mcmv` (homes contracted 2009–2026 = `mcmv_subsidised` + financed), `mcmv_pending` (subsidised, not delivered), `quilombola` (people, 2022),
+`women` (2022), `women_violence` (notifications, 2025; 0 = none on file), `femicides` (2023–2025, part of `violent_deaths`), `foreigners` (foreign and naturalised, 2022), `rural_credit`, `pronaf` (reais contracted, 2025), `dropout`, `dropout_primary` (% of
+pupils, 2025), `outage_hours`, `outage_times`, `outage_hours_all` (per customer, 2025; the last with storms and emergencies), `crashes`, `crash_deaths`, `crash_serious` (federal highways, 2025; 0 = none recorded),
 `rel_{catholic,evangelical,spiritist,afro,other,none,total}`, `y_{food,production,gold,science,culture,faith}`.
 
 `gap` = GDP ÷ (income_pc × population × 12), divided by the national ratio; flagged at ≥ 2.0. `gap_reason`: `farm`,
 `industry`, `offices` or null.
 
-`munis_more.json`: `j_<section>` (residents working, by CNAE section), `f_<section>` (formal jobs), `formal_total`,
+`munis_more.json`: `j_<section>` (residents working, by CNAE section), `f_<section>` (formal jobs),
 `formal_wages`, `va_{total,agro,industry,services,public}` (GDP 2021; value added may be negative), income median, labour
-force, unemployment, military, tenure, water network, education levels, `age_0` … `age_85`, graduate programmes,
-undergraduate enrolment, `crop_*` and `herd_*`. `app.loadCounties()` merges its columns into `app.munis`.
+force, unemployment, military, tenure, water network, education levels, `age_0` … `age_85` (without `age_15`), graduate programmes,
+undergraduate enrolment, `border`, `border_line`, `twin` (1 or 0), `crop_*` and `herd_*`. `app.loadCounties()` merges its columns into `app.munis`.
 
 ## votes-<uf>.json
 
@@ -161,7 +169,7 @@ and `domain` is `[0, n-1]`), `strength` (a column of percentages: the category's
 values). Columns a calc reads must be numbers or null. Ids: density, growth, age, race, tier, income, gdp_pc, gap,
 informality, bolsa_familia, transfers, icms, own_taxes, federal_taxes, degree, literacy, ideb, child_literacy, full_time, internet, mobile_5g, sewage, sewage_treated, water_loss, commute, beds, infant_mortality, doctors,
 dengue, violent_deaths, undetermined_deaths, transport_deaths, prison_crowding, president, turnout, governor, deputies, gov_votes, religion, biome, temperature, rain, natural, farmland, loss,
-clearing, fires. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
+clearing, fires, royalties, garimpo, federal_money, fiscal_return, exports, poverty, future_heat, future_rain, defence, bolsa_jobs, bpc, pe_de_meia, mcmv, quilombola, foreigners, rural_credit, dropout, crashes, women_violence, outages. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
 compares the two. Domains are the 2nd–98th percentiles of hex values; `sewage_treated` can pass 1, so its domain stops at 1.
 
 ## Yields and the economic shape
@@ -197,6 +205,17 @@ have no sector), `amendments{year 2025, town_halls, population, state?}` (reais;
 states only: paid to the state government, apart), `clearing{years [2021,2025], km2, by_year{year: km²}}`,
 `climate{years [1970,2000], temp, warm, cold, rain}` (°C: yearly mean, average daily high of the hottest month, average daily low of the coldest; mm a year. A city's
 are those of its main municipality's seat; a state's and Brazil's, the mean of their land hexes),
+`climate_future{years [2041,2060], models, temp, warm, rain, dry, agree}` (changes from 1970–2000, placed as `climate` is; `dry`, the driest three months, is null where they have under 30 mm; `agree`: share of the models whose `rain` has the median's sign),
+`fiscal{year 2025, inss_year 2024, federal_town, inss_paid, bolsa_paid, state_gov?, received, paid}` (reais. `state_gov`: paid to the state government, Brazil and the states only; `received` adds the parts present; `paid` = federal taxes. Not all federal spending),
+`exports{year 2025, exports, unplaced?}` (US dollars; `unplaced`: Brazil only, without a municipality and not in `exports`),
+`poverty{year 2022, poor, very_poor, income_base, gini}` (people with up to half and up to a quarter of a minimum wage each, of `income_base`; `gini` null for cities),
+`social{bpc_month, pdm_month, pdm_year, mcmv_years, bolsa_familias, bolsa_people, bpc, pdm_students, pdm_paid, mcmv, mcmv_subsidised, mcmv_pending, mcmv_financed, young, households}` (people, homes and reais; `young` = residents aged 15 to 19; sums of municipalities, so without Boa
+Esperança do Norte), `quilombola` (people, 2022),
+`rural_credit{year 2025, total, pronaf}` (reais; sums of municipalities), `dropout{year 2025, secondary, primary}` (%; INEP's own for Brazil and the states, for a city the mean by residents aged 15 to 19),
+`outages{year 2025, hours, times, hours_all}` (weighted by customers for Brazil and the states, by residents for a city), `crashes{year 2025, crashes, deaths, serious}`,
+`women{year 2025, women, notified, femicides, years [2023, 2025]}`, `foreigners` (people, 2022),
+`mining{year 2025, royalties, area_year 2025, garimpo_ha, mined_ha}`,
+`defence{year 2024, list_year 2020, munis, border, border_line, twin, units, by_force{navy, army, air}}` (municipalities in the strip, on the line and twin cities, of `munis`; military units on a partial list),
 `services{water_lost, sewage_treated, full_time, net_4g, net_5g}` (shares, 0–1; `sewage_treated` up to 1.2. Water and sewage of Brazil and the states are the ministry's own rows; null
 for a city whose main municipality has no usable figure, or where most residents live in municipalities without one),
 `ideb{year 2025, early, late, high}` (0–10 or null: years 1–5, years 6–9, secondary),
@@ -257,7 +276,7 @@ away. `lower_bound` = some values were withheld, show "≥". There is no `counti
 ## infrastructure.json
 
 `{"version", "vintage":{per layer}, "sources", "rules"{layer(_en)}, "road_classes":[{"id":"br",...}], "rail_tiers", "hubs"(_en),
-"roads":[[a,b,class,route]], "rail":[[a,b,tier]], "waterways":[[a,b]], "power_lines":[[a,b,kV]], "ports":[...], "airports":[...]}`
+"roads":[[a,b,class,route]], "state_road_classes":[{id paved|unpaved, name(_en)}], "state_roads":[[a,b,class]] (never a link that `roads` has; paved if any stretch is), "rail":[[a,b,tier]], "waterways":[[a,b]], "power_lines":[[a,b,kV]], "ports":[...], "airports":[...]}`
 
 `a < b` are neighbouring cells. Ports: `id, name, type, rank, tons|null` (foreign trade, metric tonnes), `domestic, foreign,
 imports, exports, year, x, y, cell, county, state, cbsa`. Airports: `id, name, city, hub L|M|S|N, enplanements` (boarded
@@ -326,6 +345,13 @@ The event layers (`web/js/ext/events/`) and the section that starts with "Desast
 - `rules`: a string with one character for each of `rules`: `1` yes, `0` no, `?` not answered. Brazil and the states: `[[yes, answered], …]`. A city has its main municipality's `rules`, `network` and `sold`.
 - `covers{water_lost:[known, all], sewage_treated:[known, all]}`: only cities of several municipalities.
 - Counts of Brazil = the states = the municipalities plus `extra`. `water`, `sewer` and `nursery_home` of Brazil and the states are the publishers' own.
+
+## exports.json
+
+What each place sells abroad, loaded when a panel with exports opens. Optional. US dollars, at the address of the exporting company.
+`{version, sources, year, unplaced, "products":{sh4:{name, name_en}}, "countries":{code:{name, name_en}}, "places":{key:{row}}, "munis":{geoid:{row}}}`.
+`places`: `"1"` (Brazil), the states by abbreviation and the cities by id; `munis`: only those that exported, so an absent one exported nothing.
+A row is `{total, goods, buyers, products [[sh4, dollars]], countries [[code, dollars]]}`: how many products and destinations, and the 5 largest of each.
 
 ## spending.json
 
@@ -420,7 +446,9 @@ sha256, bytes}]}]`
 - `sidra`: `{"tables":{NAME:{"period", "muni":{code:{"<variable>|<category>": number|null}}, "x":{code:[suppressed keys]}}}}`
 - `ibge_localidades`: `{"muni":{code:{name, uf, region_immediate, region_immediate_name}}}`; `ibge_sedes`: `{code:[lon,lat]}`
 - `regic`: `{"muni":{code:{city, city_name, tier}}}`; `capes`: `{"muni":{code:{faculty, programs}}}` (counts only)
-- `inep`: `{enrol_inperson, institutions}`; `cnes`: `{beds}`; `bolsa`: `{families, registered}`; `inpe_fires`: `{fires}`
+- `inep`: `{enrol_inperson, institutions}`; `cnes`: `{beds}`; `bolsa`: `{families, people, registered}`; `bpc`: `{people, elderly, disabled}`; `pe_de_meia`: `{students, paid}`; `mcmv`: `{subsidised, pending, financed}`; `quilombola`: people; `inpe_fires`: `{fires}`
+- `sicor`: `{total, pronaf, contracts}`; `prf`: `{crashes, deaths, serious}`; `women_violence`: `{women, notified}`, with `unplaced` and `new`; `inep_flow`: `{primary, secondary}`, `foreigners`: `{naturalised, foreign}` and `aneel_outages`: `{hours, times, hours_all}`,
+  these three with `published` ("1" = Brazil, and the state codes)
 - `sinesp`: `{"years", "muni":{code:{homicide, femicide, robbery_death, assault_death, attempted_homicide, attempted_femicide}},
   "unplaced", "state_year", "state":{UF:{vehicle_robbery, cargo_robbery, rape, rape_vulnerable, police_killings}}}`; municipal
   values add the years up; a state value is null when any month was left blank

@@ -2,7 +2,13 @@
 // line), the federal budget, and Brazil's own credit, jobs and amendments. d: outlook.json (docs/DATA_CONTRACTS.md).
 import { esc, fixed, int, money, pct } from "../../format.js";
 import { T, tx } from "../../i18n.js";
-import { showPanel } from "../../ui/infoPanel.js";
+import { futureSection, showPanel } from "../../ui/infoPanel.js";
+import { fiscalSection, povertySection } from "../../ui/fiscal.js";
+import { socialSection } from "../../ui/social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, outageSection, womenSection } from "../../ui/everyday.js";
+import { exportsSection, mountExports } from "../../ui/exports.js";
+import { miningSection } from "../../ui/mining.js";
+import { defenceSection } from "../../ui/defence.js";
 import { jobsSection, monthName, publicMoneySection } from "../../ui/cash.js";
 import { mountPower, powerSection } from "../../ui/power.js";
 import { day } from "../events/lib.js";
@@ -82,11 +88,25 @@ export function openOutlook(d, nation, { onClose, onPedia, loadData, openAlmanac
       powerSection("nation"),
       jobsSection(n.jobs_balance, n.population, n, n.pulse),
       publicMoneySection(n, n, "nation"),
+      fiscalSection(n.fiscal, n.population, n, "nation"),
+      povertySection(n.poverty, n),
+      socialSection(n.social, n.population, n.formal_total, n),
+      dropoutSection(n, n),
+      womenSection(n, n),
+      crashSection(n, n),
+      outageSection(n, n),
+      creditSection(n, n),
+      foreignSection(n, n),
+      exportsSection(n.exports?.exports, n.exports?.year, n.population, n, true),
+      miningSection(n.mining, n.population, n.area_km2, n),
+      defenceSection(n.defence),
+      futureSection(n.climate_future, n),
     ],
-    foot: `${T("Fontes: Banco Central (SGS e Focus), IBGE, Tesouro Nacional, Ministério do Trabalho, Portal da Transparência, TSE e Senado", "Sources: Banco Central (SGS and Focus), IBGE, National Treasury, Ministry of Labour, Portal da Transparência, TSE and Senate")}.`,
+    foot: `${T("Fontes: Banco Central (SGS e Focus), IBGE, Tesouro Nacional, Ministério do Trabalho, Portal da Transparência, MDS, Ministério das Cidades, INEP, Ministério da Saúde, Ministério da Justiça, PRF, ANEEL, INSS, MDIC, ANM, MapBiomas, Ministério da Defesa, WorldClim, TSE e Senado", "Sources: Banco Central (SGS and Focus), IBGE, National Treasury, Ministry of Labour, Portal da Transparência, MDS, Ministry of Cities, INEP, Ministry of Health, Ministry of Justice, PRF, ANEEL, INSS, MDIC, ANM, MapBiomas, Ministry of Defence, WorldClim, TSE and Senate")}.`,
     onClose, onPedia,
     wire(panel) {
       mountPower(panel, {}, loadData, openAlmanac);
+      mountExports(panel, { kind: "place", key: "1" }, loadData);
       // Pointing at a chart reads its nearest month in the line under the name; the forecasts are also written out below it.
       panel.querySelectorAll("[data-chart]").forEach((el) => {
         const r = by.get(el.dataset.chart), pts = chartPoints(r, d.years), read = panel.querySelector(`[data-read="${r.key}"]`), cursor = el.querySelector(".ol-cursor");

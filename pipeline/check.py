@@ -27,7 +27,7 @@ from .sources.capag import GRADES
 
 REQUIRED = ["world", "weights", "munis", "cities", "states", "nation", "lenses", "sources"]
 VOTES = [n.removesuffix(".json") for n in PRODUCES]  # one file per state
-OPTIONAL = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit"]
+OPTIONAL = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit", "exports"]
 ICONS_DOC = ROOT / "docs" / "ICONS.md"
 
 N_MUNIS, N_STATES, N_CITIES, SHARE = 5570, 27, 467, 65535
@@ -44,21 +44,21 @@ INDUSTRY_KEYS = ("agriculture mining manufacturing electricity water constructio
 SECTOR_KEYS = ["agro", "industry", "services", "public"]
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth", *YIELD_KEYS]
 ECON_KEYS = ("population pop2010 growth growth_years yields workers jobs formal_jobs formal_total income_pc unemployment "
-             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety health ideb child_literacy transfers taxes credit jobs_balance amendments clearing climate election services").split()
+             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety health ideb child_literacy transfers taxes credit jobs_balance amendments clearing mining climate climate_future fiscal exports poverty defence social quilombola rural_credit dropout outages crashes women foreigners election services").split()
 RATES = ["unemployment", "informality", "tenure_rented", "degree_pct", "sewage_pct", "internet_pct"]
 TIERS = ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"]
 MUNI_KEYS = ("cell state cbsa region tier population area_km2 pop2010 median_age income_pc gdp gdp_pc gap gap_reason workers "
              "uninsured_workers bolsa_familias households adults25 degree pop15 literate internet sewage commuters commute_long "
              "beds violent_deaths attempted_killings undetermined_deaths transport_deaths births infant_deaths doctors dengue_2024 dengue_2025 fpm fundeb iptu iss itbi federal_tax icms_pc prison_crowding gov_votes judge_pay town_payroll town_staff credit_grade town_debt town_revenue spend_share cash_share jobs_net amendments "
-             "water_in water_lost water_used sewage_treated enrol_public full_time_public net_4g net_5g child_literacy child_literacy_goal cleared temp warm cold rain ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
+             "water_in water_lost water_used sewage_treated enrol_public full_time_public net_4g net_5g child_literacy child_literacy_goal cleared royalties garimpo_ha mined_ha federal_town inss_paid bolsa_paid federal_money fiscal_return exports bolsa_people bpc pdm_students pdm_paid mcmv mcmv_subsidised mcmv_pending quilombola formal_total age_15 women women_violence femicides foreigners rural_credit pronaf dropout dropout_primary outage_hours outage_times outage_hours_all crashes crash_deaths crash_serious poor very_poor income_base units defence future_temp future_warm future_rain future_dry future_agree temp warm cold rain ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
              "rel_other rel_none rel_total y_food y_production y_gold y_science y_culture y_faith").split()
 TEXT_COLS = {"cbsa", "region", "gap_reason", "tier"}  # may hold strings (unless a lens reads them)
-SIGNED = {"jobs_net", "cash_share"}  # jobs lost, and bills larger than the cash in hand
+SIGNED = {"jobs_net", "cash_share", "future_rain", "future_dry"}  # jobs lost, bills larger than the cash in hand, and less rain
 PARTS = [("degree", "adults25"), ("literate", "pop15"), ("sewage", "households"), ("uninsured_workers", "workers"),
-         ("commute_long", "commuters"), ("turnout", "voters"), ("infant_deaths", "births"), ("water_lost", "water_in"), ("full_time_public", "enrol_public"), ("net_5g", "net_4g"), ("net_4g", "population")]
+         ("commute_long", "commuters"), ("turnout", "voters"), ("infant_deaths", "births"), ("water_lost", "water_in"), ("full_time_public", "enrol_public"), ("net_5g", "net_4g"), ("net_4g", "population"), ("poor", "income_base"), ("very_poor", "poor"), ("bolsa_people", "population"), ("bpc", "population"), ("quilombola", "population"), ("mcmv_subsidised", "mcmv"), ("mcmv_pending", "mcmv_subsidised"), ("women", "population"), ("foreigners", "population"), ("pronaf", "rural_credit"), ("femicides", "violent_deaths"), ("outage_hours", "outage_hours_all")]
 OVER_ONE = {"sewage_treated": 1.2}  # a share that can pass 100%: sewers also take in rain and well water
-LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia transfers icms own_taxes federal_taxes town_payroll town_staff credit jobs_balance amendments degree literacy ideb child_literacy full_time internet mobile_5g sewage sewage_treated water_loss commute "
-            "beds infant_mortality doctors dengue violent_deaths undetermined_deaths transport_deaths prison_crowding judge_pay president turnout governor deputies gov_votes religion biome temperature rain natural farmland loss clearing fires").split()
+LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia bolsa_jobs bpc pe_de_meia mcmv quilombola foreigners rural_credit dropout crashes women_violence outages transfers icms own_taxes federal_taxes town_payroll town_staff credit jobs_balance amendments degree literacy ideb child_literacy full_time internet mobile_5g sewage sewage_treated water_loss commute "
+            "beds infant_mortality doctors dengue violent_deaths undetermined_deaths transport_deaths prison_crowding judge_pay president turnout governor deputies gov_votes religion biome temperature rain natural farmland loss clearing fires royalties garimpo federal_money fiscal_return exports poverty future_heat future_rain defence").split()
 LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "celsius", "category"}
 CALC_KINDS = {"ratio", "mean", "density", "change", "largest", "muni", "cell"}
 PCT_KEYS = ["forest", "open", "pasture", "crop", "mosaic", "wetland", "developed", "bare", "plantation", "loss"]
@@ -784,16 +784,18 @@ def _place_refs(bag: Bag, ctx: Ctx, s: dict, what: str) -> None:
 
 def check_infrastructure(r: Report, ctx: Ctx, doc) -> None:
     bag = Bag()
-    keys = ["version", "vintage", "sources", "road_classes", "roads", "rail", "waterways", "power_lines", "ports", "airports"]
+    keys = ["version", "vintage", "sources", "road_classes", "roads", "state_road_classes", "state_roads", "rail", "waterways", "power_lines", "ports", "airports"]
     if not bag.need(doc, keys, "top level"):
         return bag.report(r, "infrastructure.json", "")
     if [c.get("id") for c in doc["road_classes"]] != ["br"]:
         bag.add("road_classes must be the single class br")
-    for key, width in (("roads", 3), ("rail", 3), ("waterways", 2), ("power_lines", 3)):
+    for key, width in (("roads", 3), ("state_roads", 3), ("rail", 3), ("waterways", 2), ("power_lines", 3)):
         for link in doc[key]:
             if not (len(link) >= width and is_int(link[0]) and is_int(link[1]) and 0 <= link[0] < link[1] < ctx.n
                     and link[1] in brgrid.GRID.neighbours(link[0])):
                 bag.add(f"{key}: not a link between neighbouring hexes (a < b)", link[:3])
+    if both := {tuple(x[:2]) for x in doc["roads"]} & {tuple(x[:2]) for x in doc["state_roads"]}:
+        bag.add("state_roads repeats a link of a federal highway", next(iter(both)))
     for link in doc["power_lines"]:
         if len(link) > 2 and not (is_num(link[2]) and 0 < link[2] <= 1000):
             bag.add("power_lines: third value is the voltage in kV", link)
@@ -804,7 +806,7 @@ def check_infrastructure(r: Report, ctx: Ctx, doc) -> None:
             if not ctx.land(s["cell"]) or not num_or_none(s[value]) or (s[value] or 0) < 0:
                 bag.add(f"{key}: cell must be land and {value} a non-negative number or null", s["id"])
             _place_refs(bag, ctx, s, key)
-    bag.report(r, "infrastructure.json", f"{len(doc['roads']):,} road, {len(doc['rail']):,} rail, {len(doc['waterways']):,} waterway, "
+    bag.report(r, "infrastructure.json", f"{len(doc['roads']):,} road, {len(doc['state_roads']):,} state road, {len(doc['rail']):,} rail, {len(doc['waterways']):,} waterway, "
                f"{len(doc['power_lines']):,} power links; {len(doc['ports'])} ports, {len(doc['airports'])} airports")
 
 
@@ -1215,12 +1217,25 @@ def check_audit(r: Report, ctx: Ctx, doc) -> None:
     bag.report(r, "audit.json", f"{len(doc['cases'])} cases, {len(doc['unsettled']['munis'])} municipalities with pay that has no normal month")
 
 
+def check_exports(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/exports.py checks that the numbers add up."""
+    bag = Bag()
+    if not bag.need(doc, ("version", "sources", "year", "unplaced", "products", "countries", "places", "munis"), "exports"):
+        return bag.report(r, "exports.json", "")
+    for who, p in [*doc["places"].items(), *doc["munis"].items()]:
+        if set(p) != {"total", "goods", "buyers", "products", "countries"} or p["total"] < 0 or any(len(row) != 2 or row[1] < 0 for k in ("products", "countries") for row in p[k]):
+            bag.add("a place must be {total, goods, buyers, products, countries}", who)
+    if ctx.codes and (odd := set(doc["munis"]) - {*ctx.codes, NOT_A_MUNI}):
+        bag.add("unknown municipalities", ", ".join(sorted(odd)[:5]))
+    bag.report(r, "exports.json", f"{len(doc['munis'])} municipalities, {len(doc['places'])} places, {len(doc['products'])} products named")
+
+
 CHECKS = {
     "world": check_world, "weights": check_weights, "cities": check_cities, "states": check_states, "nation": check_nation,
     "lenses": check_lenses, "sources": check_sources, "citizens": check_citizens, "districts": check_districts,
     "infrastructure": check_infrastructure, "protected": check_protected, "resources": check_resources,
     "wonders": check_wonders, "flights": check_flights, "reservoirs": check_reservoirs, "disasters": check_disasters,
-    "works": check_works, "prisons": check_prisons, "outlook": check_outlook, "services": check_services, "spending": check_spending, "payroll": check_payroll, "state_gov": check_state_gov, "congress": check_congress, "bills": check_bills, "audit": check_audit,
+    "works": check_works, "prisons": check_prisons, "outlook": check_outlook, "services": check_services, "spending": check_spending, "payroll": check_payroll, "state_gov": check_state_gov, "congress": check_congress, "bills": check_bills, "audit": check_audit, "exports": check_exports,
 }
 
 
@@ -1337,10 +1352,15 @@ def _check_sums(r: Report, ctx: Ctx) -> None:
     cols, state = ctx.cols, ctx.cols.get("state")
     if not (cols and (nat or states)):
         return
-    fields = {k: (k, None) for k in ("population", "pop2010", "workers", "formal_total", "gdp", "area_km2")}
+    fields = {k: (k, None) for k in ("population", "pop2010", "workers", "formal_total", "gdp", "area_km2", "quilombola", "foreigners")}
     for group, prefix, keys in (("yields", "y_", YIELD_KEYS), ("jobs", "j_", INDUSTRY_KEYS),
-                                ("formal_jobs", "f_", INDUSTRY_KEYS[:-1]), ("gdp_by_sector", "va_", SECTOR_KEYS)):
+                                ("formal_jobs", "f_", INDUSTRY_KEYS[:-1]), ("gdp_by_sector", "va_", SECTOR_KEYS), ("mining", "", ("royalties", "garimpo_ha", "mined_ha")),
+                                ("fiscal", "", ("federal_town", "inss_paid", "bolsa_paid")), ("exports", "", ("exports",)), ("poverty", "", ("poor", "very_poor", "income_base")),
+                                ("defence", "", ("border", "border_line", "twin", "units")),
+                                ("social", "", ("bolsa_familias", "bolsa_people", "bpc", "pdm_students", "pdm_paid", "mcmv", "mcmv_subsidised", "mcmv_pending"))):
         fields.update({f"{prefix}{k}": (group, k) for k in keys})
+    fields.update({"rural_credit": ("rural_credit", "total"), "pronaf": ("rural_credit", "pronaf"), "crashes": ("crashes", "crashes"), "crash_deaths": ("crashes", "deaths"), "crash_serious": ("crashes", "serious"),
+                   "women": ("women", "women"), "women_violence": ("women", "notified"), "femicides": ("women", "femicides")})
     rows = [("nation", nat, range(N_MUNIS))] if nat else []
     if state:
         rows += [(s.get("abbr"), s, [i for i, v in enumerate(state) if v == n]) for n, s in enumerate(states)]
@@ -1393,7 +1413,7 @@ def check_budgets(r: Report, web_dir: Path) -> None:
     if any(sizes[n] for n in VOTES):
         big = max(VOTES, key=sizes.get)
         (r.ok if sizes[big] <= VOTES_BUDGET else r.warn)(f"votes-<uf>.json: {big}.json is the largest, {sizes[big]:.0f} kB gzip (budget {VOTES_BUDGET} each, one is loaded at a time)")
-    free = [n for n in ("citizens", "protected", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit") if sizes[n]]
+    free = [n for n in ("citizens", "protected", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit", "exports") if sizes[n]]
     if free:
         r.note("no stated budget: " + ", ".join(f"{n}.json {sizes[n]:.0f} kB gzip" for n in free))
     r.note(f"web/data total: {sum(sizes.values()):.0f} kB gzip")

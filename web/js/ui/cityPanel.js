@@ -2,13 +2,19 @@ import { css } from "../color.js";
 import { esc, int } from "../format.js";
 import { isCapital } from "../world.js";
 import { T, tx } from "../i18n.js";
-import { yieldSection, amenities, industries, gdpRow, transferRows, clearingRow, climateSection, popLine, growthSpan, cityFull, showPanel, hidePanel } from "./infoPanel.js";
+import { yieldSection, amenities, industries, gdpRow, transferRows, clearingRow, climateSection, futureSection, popLine, growthSpan, cityFull, showPanel, hidePanel } from "./infoPanel.js";
 import { safetySection } from "./safety.js";
 import { electionSection, mountVotes } from "./election.js";
 import { schoolSection } from "./schools.js";
 import { taxSection } from "./taxes.js";
 import { FEDERAL_DISTRICT, jobsSection, publicMoneySection } from "./cash.js";
 import { healthSection } from "./health.js";
+import { miningSection } from "./mining.js";
+import { socialSection } from "./social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, outageSection, womenSection } from "./everyday.js";
+import { fiscalSection, povertySection } from "./fiscal.js";
+import { exportsSection, mountExports } from "./exports.js";
+import { defenceSection } from "./defence.js";
 import { auditSlot, beside, mountAudit } from "./audit.js";
 import { recordsSection, mountRecords } from "./records.js";
 import { mountServices, servicesSection } from "./services.js";
@@ -59,17 +65,30 @@ export function openCityPanel(city, ctx) {
       { title: T("Rendimentos", "Yields"), html: yieldSection(nation, city) },
       { title: T("Condições de vida", "Living conditions"), html: amenities(city, n) + gdpRow(city) + transferRows(city.transfers, city.population, n) + auditSlot("transfers") + clearingRow(city.clearing, city.area_km2, n) },
       beside("taxes", taxSection(city.taxes, city.population, n, "city")),
+      fiscalSection(city.fiscal, city.population, n, "city"),
       beside("cash", publicMoneySection(city, n, "city", { core: city.name, federal: city.id === FEDERAL_DISTRICT })),
       beside("areas", spendingSection("town")),
       beside("town", payrollSection("town")),
       jobsSection(city.jobs_balance, city.population, n),
       servicesSection("water"),
       servicesSection("homes"),
+      outageSection(city, n),
+      povertySection(city.poverty, n),
+      socialSection(city.social, city.population, city.formal_total, n),
+      creditSection(city, n),
+      foreignSection(city, n),
+      exportsSection(city.exports?.exports, city.exports?.year, city.population, n),
+      miningSection(city.mining, city.population, city.area_km2, n),
       climateSection(city.climate, n),
+      futureSection(city.climate_future, n),
+      defenceSection(city.defence),
       schoolSection(city.ideb, n, city.counties?.length > 1 ? "city" : "muni", city.child_literacy),
+      dropoutSection(city, n, city.counties?.length > 1 ? "city" : ""),
       servicesSection("schools"),
       healthSection(city.health, city.population, n),
       safetySection(city.safety, city.population, n),
+      womenSection(city, n),
+      crashSection(city, n),
       beside("works", recordsSection()),
       servicesSection("rules"),
       electionSection(city.election, nation),
@@ -88,6 +107,7 @@ export function openCityPanel(city, ctx) {
       mountPayroll(panel, { kind: "city", key: city.id, people: city.population, core: city.counties?.length > 1 ? city.name : "" }, n, ctx.loadData);
       mountSpending(panel, { kind: "city", key: city.id, people: city.population, core: city.counties?.length > 1 ? city.name : "" }, n, ctx.loadData);
       mountAudit(panel, { geoids: city.counties?.length ? city.counties : [city.id] }, ctx.loadData, ctx.onCases);
+      mountExports(panel, { kind: "place", key: city.id }, ctx.loadData);
       mountServices(panel, { kind: "city", key: city.id, own: city.services, people: city.population, core: city.counties?.length > 1 ? city.name : "" }, n, ctx.loadData);
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
       const wireMunis = () => panel.querySelectorAll("[data-muni]").forEach((b) => (b.onclick = () => ctx.onMuni?.(+b.dataset.muni)));

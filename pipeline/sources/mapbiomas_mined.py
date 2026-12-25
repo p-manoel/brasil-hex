@@ -21,12 +21,12 @@ class MapbiomasMined(Source):
         homepage="https://brasil.mapbiomas.org/",
         license="CC BY 4.0",
         description=f"Área minerada vista em imagens de satélite de {YEAR}, por substância, industrial ou de garimpo.",
-        used_for=["Recursos minerais"],
+        used_for=["Recursos minerais", "Garimpo"],
     )
     info_en = {
         "title": "MapBiomas Collection 11, mined substances by municipality",
         "description": f"Area seen as mined in {YEAR} satellite imagery, by substance, industrial or wildcat (garimpo).",
-        "used_for": ["Mineral resources"],
+        "used_for": ["Mineral resources", "Garimpo"],
     }
 
     def fetch(self, force=False):

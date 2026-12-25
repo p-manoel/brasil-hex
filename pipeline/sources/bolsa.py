@@ -8,12 +8,12 @@ from ..core.source import Source, SourceInfo
 from .ibge_localidades import IbgeLocalidades, by_prefix6
 
 MONTH = "202611"
-FIELDS = "codigo_ibge,qtd_familias_beneficiarias_bolsa_familia_s,valor_repassado_bolsa_familia_s,cadun_qtd_familias_cadastradas_i"
+FIELDS = "codigo_ibge,qtd_pessoas_beneficiarias_bolsa_familia_i,qtd_familias_beneficiarias_bolsa_familia_s,valor_repassado_bolsa_familia_s,cadun_qtd_familias_cadastradas_i"
 URL = (
     "https://aplicacoes.mds.gov.br/sagi/servicos/misocial"
     f"?q=*:*&fq=anomes_s:{MONTH}&wt=csv&rows=6000&fl={FIELDS}"
 )
-FILE = f"misocial_{MONTH}.csv"
+FILE = f"bolsa_{MONTH}.csv"
 
 
 def count(text: str) -> int | None:
@@ -52,6 +52,7 @@ class Bolsa(Source):
                     continue
                 muni[code] = {
                     "families": count(r["qtd_familias_beneficiarias_bolsa_familia_s"]),
+                    "people": count(r["qtd_pessoas_beneficiarias_bolsa_familia_i"]),
                     "registered": count(r["cadun_qtd_familias_cadastradas_i"]),
                 }
         return {"vintage": f"MDS, {MONTH[4:]}/{MONTH[:4]}", "_files": [FILE], "muni": dict(sorted(muni.items()))}

@@ -33,7 +33,7 @@ VINTAGE_WORDS = [("DNIT geoservices", "Geosserviços do DNIT", "DNIT geoservices
                  ("Eleições 2024 e 2026", "Eleições 2024 e 2026", "2024 and 2026 elections"),
                  ("Censo da Educação Superior", "Censo da Educação Superior", "Higher Education Census"), ("Censo Escolar", "Censo Escolar", "School Census"),
                  ("ano de referência", "ano de referência", "reference year"), ("Setembro de", "Setembro de", "September"), ("Censo", "Censo", "Census"), ("Indicador Criança Alfabetizada", "Indicador Criança Alfabetizada", "Literate Child Indicator"),
-                 ("Tesouro Nacional", "Tesouro Nacional", "National Treasury"), ("PIB", "PIB", "GDP"),
+                 ("Taxas de rendimento", "Taxas de rendimento", "School flow rates"), ("Tesouro Nacional", "Tesouro Nacional", "National Treasury"), ("PIB", "PIB", "GDP"),
                  ("série revisada 2022", "série revisada em 2022", "series revised in 2022"), ("Malha v3, 5.570 municípios", "Malha v3, 5.570 municípios", "Boundaries v3, 5,570 municipalities"),
                  ("Câmara, ", "Câmara, ", "Chamber of Deputies, "), ("Senado, ", "Senado, ", "Senate, "),
                  ("Localidades do Brasil", "Localidades do Brasil", "Localities of Brazil"), ("1:250.000", "1:250.000", "1:250,000")]

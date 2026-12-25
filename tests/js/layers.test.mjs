@@ -17,7 +17,7 @@ const world = () => ({
 });
 const site = (cell, more) => ({ cell, x: grid.cx(cell), y: grid.cy(cell), ...more });
 const infra = {
-  roads: [[11, 12, 0]], ports: [site(22, { id: "p", name: "Porto A", tons: null })],
+  roads: [[11, 12, 0]], state_roads: [[12, 13, 0], [13, 14, 1]], ports: [site(22, { id: "p", name: "Porto A", tons: null })],
   airports: [site(33, { id: "SBXX", name: "Aeroporto B", enplanements: null }), site(34, { name: "bad", cell: -1 })],
 };
 const wonders = { wonders: [site(44, { id: "a", name: "Cataratas", name_en: "Falls", kind: "natural", motif: "waterfall" })] };
@@ -89,7 +89,7 @@ test("switches only for layers that have data; roads and wonders on by default",
     loadData: async (n) => files[n],
   };
   await install(app);
-  assert.deepEqual(added.map((t) => t.id), ["roads", "ports", "airports", "wonders"]);
-  assert.deepEqual(added.filter((t) => t.get()).map((t) => t.id), ["roads", "wonders"]);
-  assert.deepEqual(layers.filter((l) => l.visible()).map((l) => l.id), ["roads", "wonders", "plates"]);
+  assert.deepEqual(added.map((t) => t.id), ["roads", "state_roads", "ports", "airports", "wonders"]);
+  assert.deepEqual(added.filter((t) => t.get()).map((t) => t.id), ["roads", "state_roads", "wonders"]);
+  assert.deepEqual(layers.filter((l) => l.visible()).map((l) => l.id), ["state_roads", "roads", "wonders", "plates"]);
 });

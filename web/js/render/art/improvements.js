@@ -24,6 +24,7 @@ const DIR_SIN = [0, 1, 2, 3, 4, 5].map((d) => Math.sin((d * Math.PI) / 3));
 export const ROAD_MIN_RPX = 10; // Interstates and main-line rail from the region view ("mid") in
 export const MAJOR_MIN_RPX = 18; // major highways and secondary rail once hexes are big enough to read them
 export const RAIL2_MIN_RPX = 18;
+export const STATE_ROAD_MIN_RPX = 14; // paved state roads; the unpaved ones wait for DETAIL_RPX
 const DETAIL_RPX = 30; // cobbles, centre dashes, sleepers
 
 // --- network geometry ----------------------------------------------------------------------------------------------
@@ -88,7 +89,7 @@ function buildPieces(w, links, classes, offsetOf = null) {
 }
 
 /**
- * infrastructure.json → {roads, rail, water, power: tiles, roadLinks: Set, counts}.
+ * infrastructure.json → {roads, stateRoads, rail, water, power: tiles, roadLinks: Set, counts}.
  * Road classes: 0 federal highway (br), 1 other. Rail tiers: 0 main, 1 secondary.
  */
 export function prepareNetwork(w, infra) {
@@ -112,12 +113,13 @@ export function prepareNetwork(w, infra) {
   return {
     pylons,
     roads: buildPieces(w, roads, [1, 0]),
+    stateRoads: buildPieces(w, infra?.state_roads || [], [1, 0]), // class 0 paved, 1 unpaved
     rail: buildPieces(w, rail, [1, 0], railOff),
     roadLinks,
     // waterways [[a, b]] and power lines [[a, b, kV]]; class 0 = 500 kV and up, 1 = below
     water: buildPieces(w, (infra?.waterways || []).map(([a, b]) => [a, b, 0]), [0]),
     power: buildPieces(w, (infra?.power_lines || []).map(([a, b, kv]) => [a, b, kv >= 500 ? 0 : 1]), [1, 0], powerOff),
-    counts: { roads: roads.length, rail: rail.length, waterways: infra?.waterways?.length || 0, power_lines: infra?.power_lines?.length || 0 },
+    counts: { roads: roads.length, state_roads: infra?.state_roads?.length || 0, rail: rail.length, waterways: infra?.waterways?.length || 0, power_lines: infra?.power_lines?.length || 0 },
   };
 }
 
@@ -251,6 +253,38 @@ export function drawRoads(ctx, net, vp, o) {
     ctx.lineWidth = Math.max(0.6, inter * 0.16) / s;
     strokeAll(ctx, tiles, 0);
   }
+  ctx.globalAlpha = a0;
+}
+
+/** State roads: a thin line under the federal highways, solid where paved and dashed where not. From closer in than the highways, and unpaved ones closer still. */
+export function drawStateRoads(ctx, net, vp, o) {
+  if (!net?.stateRoads || o.Rpx < STATE_ROAD_MIN_RPX) return;
+  const s = vp.s, Rpx = o.Rpx;
+  const tiles = visibleTiles(net.stateRoads, vp, 2 * (Rpx / s));
+  if (!tiles.length) return;
+  const w = clamp(Rpx * 0.042, 1, 3.6);
+  const a0 = ctx.globalAlpha;
+  ctx.globalAlpha = a0 * clamp((Rpx - STATE_ROAD_MIN_RPX) / 8, 0.55, 1);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (Rpx >= DETAIL_RPX) {
+    ctx.lineCap = "butt";
+    ctx.setLineDash([(w * 2.6) / s, (w * 2.2) / s]);
+    ctx.strokeStyle = "rgba(52,36,18,.85)";
+    ctx.lineWidth = (w + 0.9) / s;
+    strokeAll(ctx, tiles, 1);
+    ctx.strokeStyle = "#c79a5e";
+    ctx.lineWidth = (w * 0.8) / s;
+    strokeAll(ctx, tiles, 1);
+    ctx.setLineDash([]);
+    ctx.lineCap = "round";
+  }
+  ctx.strokeStyle = "rgba(52,36,18,.85)";
+  ctx.lineWidth = (w + 1.6) / s;
+  strokeAll(ctx, tiles, 0);
+  ctx.strokeStyle = "#efcf95";
+  ctx.lineWidth = w / s;
+  strokeAll(ctx, tiles, 0);
   ctx.globalAlpha = a0;
 }
 

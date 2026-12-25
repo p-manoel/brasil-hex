@@ -446,6 +446,15 @@ Sources: the social development ministry (`bolsa`, `bpc`), Portal da Transparên
   municipality, or dated before 2009, are left out.
 - **A municipality missing from the files of Pé-de-Meia and Minha Casa, Minha Vida is a zero**: they list every payment and every contract.
 
+### State roads
+
+Source: IBGE's continuous map at 1:250,000 (`ibge_roads`, BC250 version 2025), for the map layer only.
+
+- **IBGE's own mark of who owns the road decides** (`Estadual/Distrital`): 140,205 km paved and 100,906 km unpaved, in all 27 units. Half of the stretches in the file have no known owner, nearly all of them dirt and without a number; they are left out, so a state road that IBGE has not
+  marked is missing. The base is a map, not a register: the states keep their own, in 27 formats.
+- **A link that a federal highway already makes is not repeated.** Paved wins where a link has both kinds.
+- **Crashes stay on federal highways only:** no national file covers the state ones.
+
 ### Everyday life: power, roads, violence against women, dropout, rural credit, immigrants
 
 Sources: ANEEL (`aneel_outages`), PRF (`prf`), the Ministry of Health (`women_violence`), INEP (`inep_flow`), the Central Bank (`sicor`) and the 2022 census (`foreigners`).

@@ -1,4 +1,4 @@
-// Map-layers extension: federal highways, railways, waterways, power lines, ports, airports, wonders, conservation
+// Map-layers extension: federal highways, state roads, railways, waterways, power lines, ports, airports, wonders, conservation
 // units and Indigenous lands, each a static layer drawn into the cached map (nothing animates; an idle map draws no
 // frames), with a switch in the "Map layers" menu.
 //
@@ -13,6 +13,8 @@ import { T, tx } from "../../i18n.js";
 export const TOGGLES = [
   { id: "roads", label: T("Rodovias federais", "Federal highways"), icon: "t-road", def: true, layer: "roads",
     title: T("Rodovias federais (DNIT), ligando hexágonos", "Federal highways (DNIT), as hex links"), note: (m) => tx(m.data.infrastructure?.rules, "roads"), has: (m) => m.net?.counts.roads > 0 },
+  { id: "state_roads", label: T("Rodovias estaduais", "State roads"), icon: "t-state_road", def: true, layer: "state_roads",
+    title: T("Rodovias estaduais (IBGE), ligando hexágonos", "State roads (IBGE), as hex links"), note: (m) => tx(m.data.infrastructure?.rules, "state_roads"), has: (m) => m.net?.counts.state_roads > 0 },
   { id: "rail", label: T("Ferrovias", "Railways"), icon: "t-rail", layer: "rail",
     title: T("Ferrovias (DNIT)", "Railways (DNIT)"), note: (m) => tx(m.data.infrastructure?.rules, "rail"), has: (m) => m.net?.counts.rail > 0 },
   { id: "water", label: T("Hidrovias", "Waterways"), icon: "t-waterway", layer: "water",

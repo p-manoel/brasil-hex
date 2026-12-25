@@ -90,10 +90,17 @@ class Layers(unittest.TestCase):
         self.assertTrue(all(p["customs_unit"] for p in self.inf["ports"] if p["tons"]))
 
     def test_links_are_neighbours_and_file_is_small(self):
-        for key in ("roads", "rail", "waterways", "power_lines"):
+        for key in ("roads", "state_roads", "rail", "waterways", "power_lines"):
             for link in self.inf[key]:
                 self.assertIn(link[1], brgrid.GRID.neighbours(link[0]), key)
-        self.assertLess((WEB_DATA / "infrastructure.json").stat().st_size, 300_000)
+        self.assertLess((WEB_DATA / "infrastructure.json").stat().st_size, 400_000)
+
+    def test_state_roads(self):
+        roads = self.inf["state_roads"]
+        self.assertFalse({tuple(x[:2]) for x in self.inf["roads"]} & {tuple(x[:2]) for x in roads})
+        self.assertEqual({x[2] for x in roads}, {0, 1})
+        owner = self.world["owner"]
+        self.assertEqual({owner[x[0]] for x in roads if owner[x[0]] >= 0}, set(range(27)))  # every state has some
 
     def test_protected(self):
         for kind, pct in self.prot["pct"].items():

@@ -784,16 +784,18 @@ def _place_refs(bag: Bag, ctx: Ctx, s: dict, what: str) -> None:
 
 def check_infrastructure(r: Report, ctx: Ctx, doc) -> None:
     bag = Bag()
-    keys = ["version", "vintage", "sources", "road_classes", "roads", "rail", "waterways", "power_lines", "ports", "airports"]
+    keys = ["version", "vintage", "sources", "road_classes", "roads", "state_road_classes", "state_roads", "rail", "waterways", "power_lines", "ports", "airports"]
     if not bag.need(doc, keys, "top level"):
         return bag.report(r, "infrastructure.json", "")
     if [c.get("id") for c in doc["road_classes"]] != ["br"]:
         bag.add("road_classes must be the single class br")
-    for key, width in (("roads", 3), ("rail", 3), ("waterways", 2), ("power_lines", 3)):
+    for key, width in (("roads", 3), ("state_roads", 3), ("rail", 3), ("waterways", 2), ("power_lines", 3)):
         for link in doc[key]:
             if not (len(link) >= width and is_int(link[0]) and is_int(link[1]) and 0 <= link[0] < link[1] < ctx.n
                     and link[1] in brgrid.GRID.neighbours(link[0])):
                 bag.add(f"{key}: not a link between neighbouring hexes (a < b)", link[:3])
+    if both := {tuple(x[:2]) for x in doc["roads"]} & {tuple(x[:2]) for x in doc["state_roads"]}:
+        bag.add("state_roads repeats a link of a federal highway", next(iter(both)))
     for link in doc["power_lines"]:
         if len(link) > 2 and not (is_num(link[2]) and 0 < link[2] <= 1000):
             bag.add("power_lines: third value is the voltage in kV", link)
@@ -804,7 +806,7 @@ def check_infrastructure(r: Report, ctx: Ctx, doc) -> None:
             if not ctx.land(s["cell"]) or not num_or_none(s[value]) or (s[value] or 0) < 0:
                 bag.add(f"{key}: cell must be land and {value} a non-negative number or null", s["id"])
             _place_refs(bag, ctx, s, key)
-    bag.report(r, "infrastructure.json", f"{len(doc['roads']):,} road, {len(doc['rail']):,} rail, {len(doc['waterways']):,} waterway, "
+    bag.report(r, "infrastructure.json", f"{len(doc['roads']):,} road, {len(doc['state_roads']):,} state road, {len(doc['rail']):,} rail, {len(doc['waterways']):,} waterway, "
                f"{len(doc['power_lines']):,} power links; {len(doc['ports'])} ports, {len(doc['airports'])} airports")
 
 

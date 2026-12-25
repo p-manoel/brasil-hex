@@ -2,13 +2,13 @@
 // draw exactly the same thing.
 //
 //   makeLayers(model, on, {tips, app}) → [layer, …]
-//   on = {roads, rail, water, power, ports, airports, wonders, conservation, indigenous} (booleans, read live)
+//   on = {roads, state_roads, rail, water, power, ports, airports, wonders, conservation, indigenous} (booleans, read live)
 //
 // z slots (render/map.js Z): protected shading 45 (over land and terrain art, under rivers and borders), waterways 54,
-// roads 55, rail 56, power lines 57 (under city tiles), ports & airports 65, wonders 67 (above city tiles, under the
+// state roads 54.5, roads 55, rail 56, power lines 57 (under city tiles), ports & airports 65, wonders 67 (above city tiles, under the
 // fog), name plates 68 (clear of city banners and City View district plaques). Everything is drawn into the cached
 // static map, so panning is a blit; nothing animates.
-import { drawRoads, drawRail, drawWaterways, drawPowerLines, drawPort, drawAirport, ROAD_MIN_RPX } from "../../render/art/improvements.js";
+import { drawRoads, drawStateRoads, drawRail, drawWaterways, drawPowerLines, drawPort, drawAirport, ROAD_MIN_RPX, STATE_ROAD_MIN_RPX } from "../../render/art/improvements.js";
 import { drawWonder, drawPlaque } from "../../render/art/sites.js";
 import { visibleSites, siteSize, hitSites } from "./model.js";
 import { drawProtectedKinds } from "./protected.js";
@@ -56,8 +56,8 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
   // While a lens colours the map, roads and rail fade so the data stays readable.
   const lensAlpha = (o) => (o.lens ? 0.55 : 1);
 
-  const line = (id, z, key, paint) => ({
-    id, z, minRpx: ROAD_MIN_RPX,
+  const line = (id, z, key, paint, minRpx = ROAD_MIN_RPX) => ({
+    id, z, minRpx,
     visible: () => !!on[id] && (m.net?.counts?.[key] || 0) > 0,
     sig: ver,
     draw(ctx, vp, w, o) {
@@ -66,6 +66,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     },
   });
   const waterways = line("water", 54, "waterways", drawWaterways);
+  const stateRoads = line("state_roads", 54.5, "state_roads", drawStateRoads, STATE_ROAD_MIN_RPX);
   const roads = line("roads", 55, "roads", drawRoads);
   const rail = line("rail", 56, "rail", drawRail);
   const power = line("power", 57, "power_lines", drawPowerLines);
@@ -199,5 +200,5 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     o.world();
   }
 
-  return [protectedLand, waterways, roads, rail, power, hubs, wonders, plates];
+  return [protectedLand, waterways, stateRoads, roads, rail, power, hubs, wonders, plates];
 }

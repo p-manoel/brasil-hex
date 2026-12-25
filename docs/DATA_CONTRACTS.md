@@ -276,7 +276,7 @@ away. `lower_bound` = some values were withheld, show "≥". There is no `counti
 ## infrastructure.json
 
 `{"version", "vintage":{per layer}, "sources", "rules"{layer(_en)}, "road_classes":[{"id":"br",...}], "rail_tiers", "hubs"(_en),
-"roads":[[a,b,class,route]], "rail":[[a,b,tier]], "waterways":[[a,b]], "power_lines":[[a,b,kV]], "ports":[...], "airports":[...]}`
+"roads":[[a,b,class,route]], "state_road_classes":[{id paved|unpaved, name(_en)}], "state_roads":[[a,b,class]] (never a link that `roads` has; paved if any stretch is), "rail":[[a,b,tier]], "waterways":[[a,b]], "power_lines":[[a,b,kV]], "ports":[...], "airports":[...]}`
 
 `a < b` are neighbouring cells. Ports: `id, name, type, rank, tons|null` (foreign trade, metric tonnes), `domestic, foreign,
 imports, exports, year, x, y, cell, county, state, cbsa`. Airports: `id, name, city, hub L|M|S|N, enplanements` (boarded

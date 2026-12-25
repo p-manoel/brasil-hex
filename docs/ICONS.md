@@ -181,6 +181,7 @@ Same ids as the resource type ids in resources.json.
 
 
 - `t-road` — federal highway
+- `t-state_road` — narrow winding road
 - `t-rail` — railway
 - `t-port` — port (anchor)
 - `t-airport` — airport

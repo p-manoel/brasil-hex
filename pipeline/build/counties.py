@@ -47,7 +47,9 @@ def extra(b) -> list[dict]:
             "voters": votes.get("voters"), "turnout": votes.get("turnout"), **{f"pres_{x['number']}": votes.get(x["number"]) for x in CANDIDATES},
             **dict.fromkeys(("fed_lead", "fed_share", "gov_lead", "gov_share")), **leaders(b.others["tse_votes"]).get(code, {}),
             **{f"ideb_{k}": schools.get(k) for k in IDEB_STAGES},
-            "bolsa_familias": families.get("families"),
+            "bolsa_familias": families.get("families"), "bolsa_people": families.get("people"), "bpc": got("bpc").get("people"),
+            **{f"pdm_{k}": got("pe_de_meia").get(k) for k in ("students", "paid")}, "mcmv_subsidised": got("mcmv").get("subsidised"), "mcmv_pending": got("mcmv").get("pending"),
+            "mcmv": got("mcmv")["subsidised"] + got("mcmv")["financed"] if got("mcmv") else None, **dict.fromkeys(("quilombola", "formal_total", "age_15")),
             "transport_deaths": got("sim").get("transport"), "births": got("infant").get("births"), "infant_deaths": got("infant").get("deaths"),
             "doctors": got("doctors").get("doctors"), **{f"dengue_{y}": got("dengue").get(str(y)) if y >= 2025 else None for y in DENGUE_YEARS},  # not installed before
             "fpm": got("transfers").get("fpm"), "fundeb": got("transfers").get("fundeb"), "child_literacy": got("child_literacy").get("2025"),
@@ -87,6 +89,9 @@ def _year(source: str) -> int:
         return 0
 
 
+HIDDEN = ("Empregos formais assalariados no local de trabalho. Vazio quando o IBGE oculta o valor por sigilo.", "Salaried formal jobs at the workplace. Empty where IBGE withholds the value.")
+
+
 def main_fields() -> list[dict]:
     r, t = "residence", "territory"
     race = [("white", "Branca", "White"), ("black", "Preta", "Black"), ("mixed", "Parda", "Mixed (parda)"), ("asian", "Amarela", "East Asian (amarela)"),
@@ -120,6 +125,16 @@ def main_fields() -> list[dict]:
         _f("workers", ("Moradores ocupados", "Working residents"), WORKERS, 2022, r, "sum", "sidra", "Moradores de 14 anos ou mais que trabalham.", "Residents aged 14 and over who work."),
         _f("uninsured_workers", ("Sem previdência", "Not insured"), WORKERS, 2022, r, "sum", "sidra", "Moradores ocupados que não contribuem para a previdência social.", "Working residents who do not pay into social security."),
         _f("bolsa_familias", ("Famílias no Bolsa Família", "Families on Bolsa Família"), ("famílias", "families"), _year("bolsa"), r, "sum", "bolsa", "Famílias que receberam o Bolsa Família em novembro de 2026.", "Families that received Bolsa Família in November 2026."),
+        _f("formal_total", ("Empregos formais", "Formal jobs"), JOBS, 2024, "workplace", "sum", "sidra", *HIDDEN),
+        _f("bolsa_people", ("Moradores no Bolsa Família", "Residents on Bolsa Família"), PEOPLE, _year("bolsa"), r, "sum", "bolsa", "Pessoas das famílias que receberam o Bolsa Família em novembro de 2026.", "People in the families that received Bolsa Família in November 2026."),
+        _f("bpc", ("Pessoas que recebem o BPC", "People on BPC"), PEOPLE, 2026, r, "sum", "bpc", "Idosos e pessoas com deficiência de baixa renda que receberam o Benefício de Prestação Continuada em setembro de 2026.", "Low-income elderly and disabled people who received the Continuous Cash Benefit in September 2026."),
+        _f("pdm_students", ("Estudantes no Pé-de-Meia", "Pé-de-Meia pupils"), ("estudantes", "pupils"), 2026, t, "sum", "pe_de_meia", "Estudantes do ensino médio público pagos pela frequência de abril de 2026, na folha de junho.", "Pupils of public secondary schools paid for attending classes in April 2026, in June's payments."),
+        _f("pdm_paid", ("Pé-de-Meia pago no ano", "Pé-de-Meia paid in the year"), "brl", 2025, t, "sum", "pe_de_meia", "Todos os pagamentos de 2025, menos as devoluções.", "Every payment of 2025, less returns.", "brl"),
+        _f("mcmv", ("Moradias do Minha Casa, Minha Vida", "Minha Casa, Minha Vida homes"), HOMES, "2009–2026", t, "sum", "mcmv", "Moradias contratadas de 2009 a novembro de 2026, subsidiadas ou financiadas pelo FGTS, sem as canceladas do primeiro grupo.", "Homes contracted from 2009 to November 2026, subsidised or financed by the FGTS fund, without the cancelled ones of the first group."),
+        _f("mcmv_subsidised", ("Moradias subsidiadas do programa", "The programme's subsidised homes"), HOMES, "2009–2026", t, "sum", "mcmv", "Moradias pagas quase inteiras pelo orçamento federal.", "Homes paid for almost in full by the federal budget."),
+        _f("mcmv_pending", ("Moradias subsidiadas ainda não entregues", "Subsidised homes not delivered yet"), HOMES, "2009–2026", t, "sum", "mcmv", "Moradias subsidiadas contratadas, nem entregues nem canceladas.", "Subsidised homes contracted, neither delivered nor cancelled."),
+        _f("quilombola", ("População quilombola", "Quilombola population"), PEOPLE, 2022, r, "sum", "quilombola", "Moradores que se declararam quilombolas no Censo 2022.", "Residents who declared themselves Quilombola in the 2022 census."),
+        _f("age_15", ("15 a 19 anos", "Aged 15 to 19"), PEOPLE, 2022, r, "sum", "sidra", "Moradores no Censo 2022.", "Residents in the 2022 census."),
         _f("households", ("Domicílios", "Households"), HOMES, 2022, r, "sum", "sidra", "Domicílios particulares permanentes ocupados.", "Occupied permanent private homes."),
         _f("sewage", ("Com rede de esgoto", "With sewerage"), HOMES, 2022, r, "sum", "sidra", "Domicílios ligados à rede de esgoto ou de água da chuva, direto ou por fossa.", "Homes connected to the sewer or storm-water network, directly or through a septic tank."),
         _f("net_homes", ("Domicílios (base da internet)", "Homes (internet base)"), HOMES, 2022, r, "sum", "sidra", "Domicílios contados na pergunta sobre internet.", "Homes counted in the internet question."),
@@ -241,8 +256,7 @@ def main_fields() -> list[dict]:
 
 def more_fields() -> list[dict]:
     r, w, t = "residence", "workplace", "territory"
-    hidden = ("Empregos formais assalariados no local de trabalho. Vazio quando o IBGE oculta o valor por sigilo.", "Salaried formal jobs at the workplace. Empty where IBGE withholds the value.")
-    ages = [(f"age_{5 * i}", f"{5 * i} a {5 * i + 4} anos", f"Aged {5 * i} to {5 * i + 4}") for i in range(len(AGE_GROUPS))] + [("age_85", "85 anos ou mais", "Aged 85 and over")]
+    ages = [(f"age_{5 * i}", f"{5 * i} a {5 * i + 4} anos", f"Aged {5 * i} to {5 * i + 4}") for i in range(len(AGE_GROUPS)) if i != 3] + [("age_85", "85 anos ou mais", "Aged 85 and over")]
     crops = [("soy", "Soja", "Soybeans"), ("maize", "Milho", "Maize"), ("sugarcane", "Cana-de-açúcar", "Sugar cane"), ("coffee", "Café", "Coffee"), ("rice", "Arroz", "Rice"),
              ("wheat", "Trigo", "Wheat"), ("beans", "Feijão", "Beans")]
     herds = [("cattle", "Bovinos", "Cattle"), ("pigs", "Suínos", "Pigs"), ("poultry", "Galináceos", "Poultry")]
@@ -251,8 +265,7 @@ def more_fields() -> list[dict]:
         _f("border_line", ("Na linha de fronteira", "On the border line"), "", 2024, t, "sum", "ibge_border", "1 quando o município encosta em outro país.", "1 where the municipality touches another country."),
         _f("twin", ("Cidade gêmea", "Twin city"), "", 2024, t, "sum", "ibge_border", "1 quando a sede é colada a uma cidade do país vizinho, na lista do governo.", "1 where the seat is joined to a town of the neighbouring country, on the government's list."),
         *(_f(f"j_{k}", (v[0], v[1]), WORKERS, 2022, r, "sum", "sidra", "Moradores ocupados nesta atividade, onde quer que trabalhem (Censo 2022).", "Residents working in this activity, wherever the job is (2022 census).") for k, v in INDUSTRIES.items()),
-        *(_f(f"f_{k}", (v[0], v[1]), JOBS, 2024, w, "sum", "sidra", *hidden) for k, v in INDUSTRIES.items() if v[3]),
-        _f("formal_total", ("Empregos formais", "Formal jobs"), JOBS, 2024, w, "sum", "sidra", *hidden),
+        *(_f(f"f_{k}", (v[0], v[1]), JOBS, 2024, w, "sum", "sidra", *HIDDEN) for k, v in INDUSTRIES.items() if v[3]),
         _f("formal_wages", ("Massa salarial formal", "Formal wage bill"), "brl", 2024, w, "sum", "sidra", "Salários pagos em 2024 pelas unidades do município.", "Wages paid in 2024 by units in the municipality.", "brl"),
         _f("va_total", ("Valor adicionado, total", "Value added, total"), "brl", 2021, t, "sum", "sidra", "2021 é o último ano publicado por setor.", "2021 is the last year published by sector.", "brl"),
         *(_f(f"va_{k}", (v[1], v[2]), "brl", 2021, t, "sum", "sidra", "Valor adicionado do setor em 2021, o último ano publicado.", "The sector's value added in 2021, the last year published.", "brl") for k, v in SECTORS.items()),

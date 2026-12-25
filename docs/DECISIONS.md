@@ -432,6 +432,20 @@ Source: the 2022 census, tables 10296 (`sidra`) and 10301 (`census_gini`).
 - **Municipalities add up to within a few dozen people of the published total**: IBGE perturbs small cells.
 - **The Gini index exists for Brazil and the states only.** It cannot be averaged, so cities and municipalities do not show one.
 
+### Social programmes
+
+Sources: the social development ministry (`bolsa`, `bpc`), Portal da Transparência (`pe_de_meia`), the Ministry of Cities (`mcmv`) and the 2022 census (`quilombola`).
+
+- **"Reliance on Bolsa Família" is families on the programme per 100 formal jobs.** It crosses a residence figure with a workplace one, so commuter towns look more reliant, and every text says so. It also says that many of the families work. The share of
+  residents and of households stays available beside it. Bolsa Família as a share of income was not used: the census income is of 2022 and the payments of 2025.
+- **BPC is of September, Bolsa Família of November 2026.** The ministry fills BPC in a month or two later: until then the column is all zeros, which the import refuses. October 2026 was out but unfinished on 25 December (Barbosa, SP, went from 178 people to 0, with its two groups blank), so it is not used. The money is already inside INSS benefits and is not shown apart.
+- **Pé-de-Meia pupils are those paid for one month of classes**, April 2026, in the latest file. The portal blanks the names of children, so the different pupils of a year cannot be counted. Late payments are missing. The rate uses residents aged
+  15 to 19 as its base, though adult pupils are paid too. The money is all of 2025: R$ 10.63 billion, less than the press reports, because the file has only what was paid to pupils.
+- **The files of Pé-de-Meia hold names.** They are read in a temporary folder and deleted; only totals per municipality are saved, even in `data/raw`.
+- **Minha Casa, Minha Vida adds two kinds of homes**, subsidised (2.15 million, without 55,995 cancelled) and financed by the FGTS fund (8.12 million), and every panel shows them apart. The file of loans does not say which homes are ready. 1,981 loans without a year or a
+  municipality, or dated before 2009, are left out.
+- **A municipality missing from the files of Pé-de-Meia and Minha Casa, Minha Vida is a zero**: they list every payment and every contract.
+
 ### Mining
 
 Sources: ANM's royalties (`cfem`) and MapBiomas (`mapbiomas_mined`), both 2025.

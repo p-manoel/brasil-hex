@@ -6,6 +6,7 @@ import { skip, start, broken } from "./browser.mjs";
 
 const read = (n) => JSON.parse(fs.readFileSync(new URL(`../../web/data/${n}.json`, import.meta.url)));
 const ui = (f) => import(`../../web/js/ui/${f}.js`);
+const { socialSection } = await ui("social");
 const [{ fiscalSection, povertySection }, { exportsSection, exportsHtml }, { miningSection }, { defenceSection }, { futureSection }, pages] =
   await Promise.all(["fiscal", "exports", "mining", "defence", "infoPanel", "almanacPages"].map(ui));
 const n = read("nation").nation, states = read("states"), cities = read("cities"), file = read("exports");
@@ -19,6 +20,7 @@ test("Brazil, every state and every city fill the sections without holes", () =>
     clean(exportsSection(o.exports.exports, o.exports.year, o.population, n, kind === "nation").html);
     clean(miningSection(o.mining, o.population, o.area_km2, n).html);
     clean(futureSection(o.climate_future, n).html);
+    clean(socialSection(o.social, o.population, o.formal_total, n).html);
     const d = defenceSection(o.defence);
     if (d) clean(d.html); else assert.ok(!o.defence.border && !o.defence.units);
   }
@@ -56,6 +58,16 @@ test("the projection says when the models disagree about rain", () => {
   assert.match(futureSection({ ...c, agree: 0.5 }, n).html, /é incerto/);
   assert.doesNotMatch(futureSection({ ...c, agree: 0.9 }, n).html, /é incerto/);
   assert.equal(futureSection({ temp: null }, n), null);
+});
+
+test("social programmes: a real zero is said, and reliance says what it does not mean", () => {
+  const s = { ...n.social, bolsa_familias: 50, bolsa_people: 120, mcmv: 0, mcmv_subsidised: 0, mcmv_pending: 0 };
+  const html = socialSection(s, 1000, 100, n).html;
+  assert.match(html, /Nenhuma moradia contratada desde 2009/);
+  assert.match(html, /<b>50,0<\/b>/);
+  assert.match(html, /também trabalham/);
+  assert.match(socialSection(s, 1000, null, n).html, /sem dados/);
+  assert.equal(socialSection({ bolsa_people: null }, 1000, 100, n), null);
 });
 
 test("the Almanac pages have no holes", () => {

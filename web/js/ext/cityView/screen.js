@@ -19,6 +19,7 @@ import { FEDERAL_DISTRICT, jobsSection, publicMoneySection } from "../../ui/cash
 import { healthSection } from "../../ui/health.js";
 import { miningSection } from "../../ui/mining.js";
 import { fiscalSection, povertySection } from "../../ui/fiscal.js";
+import { socialSection } from "../../ui/social.js";
 import { exportsSection, mountExports } from "../../ui/exports.js";
 import { defenceSection } from "../../ui/defence.js";
 import { auditSlot, mountAudit } from "../../ui/audit.js";
@@ -250,7 +251,8 @@ function economy(m) {
     <h4 class="cv-h4">${T("Vida e renda", "Living and income")}</h4>
     <div class="cv-stats">${stats}</div>
     ${source(T("IBGE, Censo 2022.", "IBGE, 2022 census."))}
-    ${plainBlock(povertySection(c.poverty, n), T("IBGE, Censo 2022, tabela 10296.", "IBGE, 2022 census, table 10296."))}`);
+    ${plainBlock(povertySection(c.poverty, n), T("IBGE, Censo 2022, tabela 10296.", "IBGE, 2022 census, table 10296."))}
+    ${plainBlock(socialSection(c.social, c.population, c.formal_total, n), T("MDS, Portal da Transparência, Ministério das Cidades e IBGE.", "MDS, Portal da Transparência, Ministry of Cities and IBGE."))}`);
 }
 
 // --- schools -------------------------------------------------------------------------------------------------------

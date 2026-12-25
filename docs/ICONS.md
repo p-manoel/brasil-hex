@@ -95,6 +95,11 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-fiscal_return` — one coin going out, one coming back
 - `l-exports` — container ship
 - `l-poverty` — empty bowl under a coin
+- `l-bolsa_jobs` — scales with a family and a briefcase
+- `l-bpc` — person with a walking stick, and a coin
+- `l-pe_de_meia` — sock with a coin
+- `l-mcmv` — two small houses
+- `l-quilombola` — drum
 - `l-future_heat` — sun over a rising line
 - `l-future_rain` — cloud over an up and a down arrow
 - `l-defence` — shield crossed by a border line

@@ -384,6 +384,18 @@ def poverty(b, idx, place: str | None) -> dict:
     return {"year": 2022, **{k: b.total(k, idx)[0] for k in ("poor", "very_poor", "income_base")}, "gini": gini["published"][place] if place and gini else None}
 
 
+SOCIAL = ("bolsa_familias", "bolsa_people", "bpc", "pdm_students", "pdm_paid", "mcmv", "mcmv_subsidised", "mcmv_pending", "mcmv_financed")
+
+
+def social(b, idx) -> dict:
+    """Who the federal social programmes reach: Bolsa Família and BPC now, Pé-de-Meia pupils (`pdm_paid`: reais of a year), and homes contracted since 2009.
+
+    `young`: residents aged 15 to 19, to set the pupils against. Bolsa Família is also in `survey`, which adds the municipality created after the census."""
+    vintage = lambda name, key: (b.others[name] or {}).get(key)  # noqa: E731
+    return {"bpc_month": vintage("bpc", "month"), "pdm_month": vintage("pe_de_meia", "classes"), "pdm_year": vintage("pe_de_meia", "year"), "mcmv_years": vintage("mcmv", "years"),
+            **{k: b.total(k, idx)[0] for k in SOCIAL}, "young": b.total("age_15", idx)[0], "households": b.total("households", idx)[0]}
+
+
 def defence(b, idx) -> dict:
     """Municipalities in the border strip, on the border line, and twin cities, of `munis`; military units on the ministry's partial list, by force."""
     strip, units = b.others["ibge_border"], b.others["military_units"]
@@ -574,6 +586,8 @@ def economy(b, idx=None, place: str | None = None) -> dict:
         "exports": exports(b, idx, place),
         "poverty": poverty(b, idx, place),
         "defence": defence(b, idx),
+        "social": social(b, idx),
+        "quilombola": b.total("quilombola", idx)[0],
         "election": election(b, idx, place),
         **({"survey": survey_totals(b, idx, place), "crime": crime(b, place), "pulse": pulse(b, place)} if place else {}),
     }

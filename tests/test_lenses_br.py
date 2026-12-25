@@ -11,7 +11,7 @@ from pipeline.build import lenses as L
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "lens_cases.json").read_text())
 WEB = Path(__file__).parent.parent / "web" / "data"
-IDS = ["density", "growth", "age", "race", "tier", "income", "gdp_pc", "gap", "informality", "bolsa_familia", "transfers", "icms", "federal_money", "fiscal_return", "exports", "poverty", "own_taxes",
+IDS = ["density", "growth", "age", "race", "quilombola", "tier", "income", "gdp_pc", "gap", "informality", "bolsa_familia", "bolsa_jobs", "bpc", "pe_de_meia", "mcmv", "transfers", "icms", "federal_money", "fiscal_return", "exports", "poverty", "own_taxes",
        "federal_taxes", "town_payroll", "town_staff", "credit", "jobs_balance", "amendments", "degree", "literacy", "ideb", "child_literacy", "full_time", "internet", "mobile_5g", "sewage",
        "sewage_treated", "water_loss", "commute", "beds", "infant_mortality", "doctors", "dengue", "violent_deaths", "undetermined_deaths", "transport_deaths", "prison_crowding", "judge_pay",
        "president", "turnout", "governor", "deputies", "gov_votes", "religion", "biome", "temperature", "rain", "future_heat", "future_rain", "defence", "natural", "farmland", "loss", "clearing",

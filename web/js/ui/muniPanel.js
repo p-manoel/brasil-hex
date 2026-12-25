@@ -14,6 +14,7 @@ import { taxSection } from "./taxes.js";
 import { FEDERAL_DISTRICT, GRADES, jobsSection, publicMoneySection } from "./cash.js";
 import { healthSection } from "./health.js";
 import { miningSection } from "./mining.js";
+import { socialSection } from "./social.js";
 import { fiscalSection, povertySection } from "./fiscal.js";
 import { exportsSection, mountExports } from "./exports.js";
 import { defenceSection } from "./defence.js";
@@ -114,6 +115,7 @@ export function openMuniPanel(i, ctx, extra = null) {
       servicesSection("water"),
       servicesSection("homes"),
       povertySection({ poor: v("poor"), very_poor: v("very_poor"), income_base: v("income_base") }, n),
+      socialSection({ ...Object.fromEntries(["bolsa_familias", "bolsa_people", "bpc", "pdm_students", "pdm_paid", "mcmv", "mcmv_subsidised", "mcmv_pending", "households"].map((k) => [k, v(k)])), young: v("age_15") }, population, v("formal_total"), n),
       exportsSection(v("exports"), n.exports?.year, population, n),
       miningSection({ royalties: v("royalties"), garimpo_ha: v("garimpo_ha"), mined_ha: v("mined_ha") }, population, v("area_km2"), n),
       climateSection({ temp: v("temp"), warm: v("warm"), cold: v("cold"), rain: v("rain") }, n),

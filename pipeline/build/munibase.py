@@ -23,10 +23,10 @@ from .yields import ATTEMPTS, CANDIDATES, CLIMATE, FUTURE, CROPS, DENGUE_YEARS, 
 INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "regic", "capes", "inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes",
             "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
             "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
-            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future"]
+            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola"]
 OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes", "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
             "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
-            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future"}
+            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola"}
 
 CITY_TIERS = {"1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"}
 CITY_MIN_POP = 100_000
@@ -229,6 +229,13 @@ class Base:
         c["enrol_inperson"], c["institutions"] = take("inep", "enrol_inperson", 0.0), take("inep", "institutions", 0.0)
         c["beds"] = take("cnes", "beds", 0.0)
         c["bolsa_familias"] = take("bolsa", "families", math.nan)
+        # Social programmes. The files of Pé-de-Meia and Minha Casa, Minha Vida list every payment and contract: a municipality not in them had none.
+        c["bolsa_people"], c["bpc"] = take("bolsa", "people", math.nan), take("bpc", "people", math.nan)
+        c["pdm_students"], c["pdm_paid"] = take("pe_de_meia", "students", 0.0), take("pe_de_meia", "paid", 0.0)
+        for k in ("subsidised", "pending", "financed"):
+            c[f"mcmv_{k}"] = take("mcmv", k, 0.0)
+        c["mcmv"] = c["mcmv_subsidised"] + c["mcmv_financed"]
+        c["quilombola"] = take("quilombola", lambda x: x, math.nan)
         c["fires"] = take("inpe_fires", "fires", 0.0)
         # Three-year sums. The police file has a row, zero included, for every municipality; the health table lists only those with a death.
         c["violent_deaths"] = sum(take("sinesp", k, math.nan) for k in VIOLENT_DEATHS)

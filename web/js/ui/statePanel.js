@@ -10,6 +10,7 @@ import { taxSection } from "./taxes.js";
 import { jobsSection, publicMoneySection } from "./cash.js";
 import { healthSection } from "./health.js";
 import { miningSection } from "./mining.js";
+import { socialSection } from "./social.js";
 import { fiscalSection, povertySection } from "./fiscal.js";
 import { exportsSection, mountExports } from "./exports.js";
 import { defenceSection } from "./defence.js";
@@ -77,6 +78,7 @@ export function openStatePanel(idx, ctx) {
       servicesSection("water"),
       servicesSection("homes"),
       povertySection(st.poverty, n),
+      socialSection(st.social, st.population, st.formal_total, n),
       exportsSection(st.exports?.exports, st.exports?.year, st.population, n),
       miningSection(st.mining, st.population, st.area_km2, n),
       climateSection(st.climate, n, "land"),

@@ -1,8 +1,9 @@
-// Almanac pages about federal money, exports, poverty, mining and defence. Each takes {title, h2, nation: nation.json's nation, states: states.json}
+// Almanac pages about federal money, exports, poverty, social programmes, mining and defence. Each takes {title, h2, nation: nation.json's nation, states: states.json}
 // and returns HTML; pedia.js lists them.
 import { compact, esc, fixed, int, money, pct, usd } from "../format.js";
 import { T } from "../i18n.js";
 import { fiscalReturn } from "./fiscal.js";
+import { reliance } from "./social.js";
 
 const table = (heads, rows) => `<div class="tbl-x"><table><tr>${heads.map((h) => `<td><b>${h}</b></td>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
 const down = (states, of) => states.filter((s) => of(s) != null).sort((x, y) => of(y) - of(x));
@@ -82,4 +83,24 @@ export function defencePage({ title, h2, nation: n, states }) {
     <p>${T(`São ${int(d.units)} unidades da Marinha, do Exército e da Aeronáutica que participavam de um programa social do Ministério da Defesa em ${d.list_year}. Não achamos lista oficial completa, nem lista de postos de fronteira. Um lugar sem unidade no mapa pode ter quartel.`,
       `It has the ${int(d.units)} units of the Navy, Army and Air Force that took part in a social programme of the Ministry of Defence in ${d.list_year}. We found no complete official list, nor one of border posts. A place with no unit on the map may have a barracks.`)}</p>
     <p class="muted">${T("Fontes: IBGE, Faixa de Fronteira 2024; Ministério da Defesa.", "Sources: IBGE, border strip 2024; Ministry of Defence.")}</p>`;
+}
+
+export function socialPage({ title, h2, nation: n, states }) {
+  const s = n?.social;
+  if (s?.bolsa_people == null) return h2("l-bolsa_jobs", "🪢", title);
+  const row = (name, o) => [name, pct(o.social.bolsa_people / o.population), fixed(reliance(o), 0), pct(o.social.bpc / o.population), fixed((o.social.pdm_students / o.social.young) * 100, 0), fixed((o.social.mcmv / o.social.households) * 100, 0)];
+  return `${h2("l-bolsa_jobs", "🪢", title)}
+    <p>${T(`O Bolsa Família chega a ${compact(s.bolsa_people)} de pessoas em ${compact(s.bolsa_familias)} de famílias. O BPC paga um salário mínimo por mês a ${compact(s.bpc)} de idosos e pessoas com deficiência de baixa renda.`,
+      `Bolsa Família reaches ${compact(s.bolsa_people)} people in ${compact(s.bolsa_familias)} families. BPC pays one minimum wage a month to ${compact(s.bpc)} low-income elderly and disabled people.`)}</p>
+    <p>${T(`O Pé-de-Meia pagou ${compact(s.pdm_students)} de estudantes do ensino médio público pela frequência de abril de 2026, e ${money(s.pdm_paid)} em todo o ano de 2025. O Minha Casa, Minha Vida contratou ${compact(s.mcmv)} de moradias desde 2009: ${compact(s.mcmv_subsidised)} subsidiadas pelo orçamento, das quais ${compact(s.mcmv_pending)} ainda não foram entregues, e ${compact(s.mcmv_financed)} financiadas pelo FGTS.`,
+      `Pé-de-Meia paid ${compact(s.pdm_students)} pupils of public secondary schools for attending in April 2026, and ${money(s.pdm_paid)} in all of 2025. Minha Casa, Minha Vida has contracted ${compact(s.mcmv)} homes since 2009: ${compact(s.mcmv_subsidised)} subsidised by the budget, of which ${compact(s.mcmv_pending)} have not been delivered yet, and ${compact(s.mcmv_financed)} financed by the FGTS fund.`)}</p>
+    ${table([T("Estado", "State"), T("No Bolsa Família", "On Bolsa Família"), T("Famílias por 100 empregos", "Families per 100 jobs"), "BPC", T("Pé-de-Meia por 100 jovens", "Pé-de-Meia per 100 young"), T("Moradias por 100 domicílios", "Homes per 100 households")],
+      [row(`<b>${T("Brasil", "Brazil")}</b>`, n), ...down(states, reliance).map((x) => row(esc(x.name), x))])}
+    <h4>${T("Como ler a dependência", "How to read the reliance")}</h4>
+    <p>${T("Acima de 100, há mais famílias no Bolsa Família do que empregos formais no lugar. Não quer dizer que essas famílias não trabalhem: muitas têm trabalho sem carteira, e outras têm carteira e renda baixa. O emprego conta onde fica a empresa ou o órgão, e a família onde mora.",
+      "Above 100, there are more families on Bolsa Família than formal jobs in the place. It does not mean that those families do not work: many work informally, and others have a formal job and a low income. A job counts where the company or office is, and a family where it lives.")}</p>
+    <h4>${T("O que muda no mapa do Minha Casa, Minha Vida", "What the Minha Casa, Minha Vida map shows")}</h4>
+    <p>${T("A maior parte são financiamentos, que dependem de renda e emprego, e por isso o programa pesa mais em cidades médias do Centro-Sul do que onde a moradia é pior. As subsidiadas vão para as famílias mais pobres.",
+      "Most of them are loans, which depend on income and jobs, so the programme weighs more in mid-sized towns of the Centre-South than where housing is worst. The subsidised ones go to the poorest families.")}</p>
+    <p class="muted">${T("Fontes: MDS, Portal da Transparência, Ministério das Cidades e IBGE.", "Sources: MDS, Portal da Transparência, Ministry of Cities and IBGE.")}</p>`;
 }

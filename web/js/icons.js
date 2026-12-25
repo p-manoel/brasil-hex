@@ -705,6 +705,31 @@ const RAW = {
     bg: '#5a3a6a',
     paths: [T(circle(12, 5.400, 3.400) + circle(12, 5.400, 1.400)), F('M2 11.600h20c0 4.600-2.600 7.600-6 8.800v1.400H8v-1.400c-3.400-1.200-6-4.200-6-8.800Z'), D('M5 14h14', 1.2)],
   },
+  'l-bolsa_jobs': {
+    // a pair of scales: a family on one side, a briefcase on the other
+    bg: '#2e5f6b',
+    paths: [S('M12 2.400v18M7 21h10M3.600 6.400h16.800', 2), F(circle(5.600, 10.400, 1.700) + 'M2.600 17.200v-1.800a3 3 0 0 1 6 0v1.800Z'), T('M14.800 11.400h7.200v5.800h-7.200ZM16.800 9.400h3.200v2h-3.200Z')],
+  },
+  'l-bpc': {
+    // a person with a walking stick, beside a coin
+    bg: '#5a4a7a',
+    paths: [F(circle(8.400, 4.600, 2.800) + 'M4.400 21.800v-8.400a4 4.400 0 0 1 8 0v8.400Z'), S('M15.600 21.800v-9a1.900 1.900 0 0 1 3.800 0', 1.8), T(circle(18.600, 5.400, 3))],
+  },
+  'l-pe_de_meia': {
+    // a sock with a coin going in
+    bg: '#1f6a5a',
+    paths: [F('M8 8h7.600v7.200l-5.400 5.400a3.800 3.800 0 0 1-5.400-5.400L8 12Z'), T('M7.400 5.600h8.800v2.800H7.400Z'), T(circle(18.800, 4.200, 2.600))],
+  },
+  'l-mcmv': {
+    // two small houses of the same design
+    bg: '#8a5a1c',
+    paths: [F('M1.600 12.600L7 7.400l5.400 5.200v8.600H1.600Z'), T('M12.800 9.200L17.600 4.800l4.800 4.400v12H13.800v-9.200Z'), D('M5.600 21v-4.600h2.800V21M17 21v-4.600h2.600V21', 1.3)],
+  },
+  'l-quilombola': {
+    // a drum
+    bg: '#7a3f1c',
+    paths: [F('M4.400 6.400h15.200l-2 15H6.400Z'), T('M12 2.800c4.600 0 8 1.400 8 3.400s-3.400 3.400-8 3.400-8-1.400-8-3.400 3.400-3.400 8-3.400Z'), D('M6 11l3 9M12 11.400v9.400M18 11l-3 9', 1.3)],
+  },
   'l-future_heat': {
     // a sun over a rising line
     bg: '#9a3a1a',

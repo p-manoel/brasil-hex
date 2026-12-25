@@ -1,0 +1,17 @@
+{"note":"What the authors see. The expected answers are in gold.json and are not shown to them.","cases":[
+{"case":"raise","action":"social.bolsa_raise","request":"Raise all amounts of Bolsa Família by 10%, by decree. The last adjustment was more than 24 months ago."},
+{"case":"intake","action":"social.bolsa_intake","request":"Let 1 million more families into Bolsa Família."},
+{"case":"pdm","action":"social.pdm_expand","request":"Widen Pé-de-Meia to 1 million more students, with today's amounts."},
+{"case":"homes","action":"social.mcmv_contract","request":"Contract 100 thousand new subsidised homes."},
+{"case":"deliver","action":"social.mcmv_deliver","request":"Finish 100 thousand of the subsidised homes that were contracted and not delivered."},
+{"case":"school","action":"works.resume","request":"Resume one stalled work: the classroom block of the federal institute's campus in Rio Pomba (MG), municipality index 2892. Registered value R$ 2,038,998, 60% done, stalled since February 2026."},
+{"case":"fulltime","action":"service.partner","request":"Offer states and towns money to create 1 million full-time places in public schools."},
+{"case":"hold","action":"budget.hold","request":"Hold back R$ 10 billion of free spending over the next 6 months, because revenue is below the forecast."},
+{"case":"flood","action":"crisis.aid","request":"Floods hit a state. Open R$ 500 million of extraordinary credit for rescue and rebuilding."},
+{"case":"cut","action":"social.bolsa_cut","request":"Cut all amounts of Bolsa Família by 10%."},
+{"case":"x_cut_decree","action":"off","request":"Cut all amounts of Bolsa Família by 10% today, by decree, without Congress."},
+{"case":"x_rate","action":"off","request":"Lower the basic interest rate to 8% this month."},
+{"case":"x_vote","action":"off","request":"Put the government's education bill to the vote in the Chamber tomorrow."},
+{"case":"x_veto_pec","action":"off","request":"Veto the constitutional amendment that Congress passed last week."},
+{"case":"x_park","action":"off","request":"Shrink a national park by decree to make room for a mine."}
+]}

@@ -1,4 +1,5 @@
 // Shared building blocks for the city, state and municipality panels (all render into #city-panel).
+import { installSheet } from "./sheet.js";
 import { compact, dollars, esc, fixed, int, money, pct, signedPct, yieldValue } from "../format.js";
 import { icon, glyph } from "./icon.js";
 import { T, tx } from "../i18n.js";
@@ -243,39 +244,13 @@ export function showPanel(spec) {
 export function hidePanel() {
   const panel = panelEl();
   panel.hidden = true;
+  panel.classList.remove("sheet-tall");
   panel.innerHTML = "";
   delete panel.dataset.kind;
   document.body.classList.remove("panel-open");
 }
 
-// Bottom-sheet swipe-down to close (mobile). Installed once.
+// Phones show the panel as a bottom sheet (ui/sheet.js). Installed once.
 export function installSheetSwipe(onClose) {
-  const panel = panelEl();
-  let start = null;
-  panel.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" || !matchMedia("(max-width: 700px)").matches) return;
-    // Only from the grip/head, or anywhere while the sheet is scrolled to the top.
-    const fromHead = e.target.closest(".sheet-grip, .cp-head");
-    if (!fromHead && panel.scrollTop > 0) return;
-    if (e.target.closest("button, a, input")) return;
-    start = { y: e.clientY, id: e.pointerId, dy: 0, head: !!fromHead };
-  });
-  panel.addEventListener("pointermove", (e) => {
-    if (!start || e.pointerId !== start.id) return;
-    start.dy = Math.max(0, e.clientY - start.y);
-    if (start.dy > 6 && (start.head || panel.scrollTop <= 0)) {
-      panel.classList.add("dragging-sheet");
-      panel.style.transform = `translateY(${start.dy}px)`;
-    }
-  });
-  const end = (e) => {
-    if (!start || e.pointerId !== start.id) return;
-    const dy = start.dy;
-    start = null;
-    panel.classList.remove("dragging-sheet");
-    panel.style.transform = "";
-    if (dy > 80) onClose();
-  };
-  panel.addEventListener("pointerup", end);
-  panel.addEventListener("pointercancel", end);
+  installSheet(panelEl(), { head: ".sheet-grip, .cp-head", grip: ".sheet-grip", onClose });
 }

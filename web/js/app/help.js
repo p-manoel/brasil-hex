@@ -13,6 +13,7 @@ const ROWS = [
     [[T("Rolar", "Scroll"), "+", "–"], T("Aproximar e afastar", "Zoom in and out")],
     [[T("Clique duplo", "Double-click")], T("Aproximar num ponto", "Zoom in on a spot")],
     [[T("Dois dedos", "Two fingers")], T("Pinça para zoom, arraste para mover", "Pinch to zoom, drag to pan (touch)")],
+    [[T("Toque duplo", "Double tap")], T("Aproximar num ponto (celular)", "Zoom in on a spot (touch)")],
     [[T("Minimapa", "Minimap")], T("Clique ou arraste para ir direto", "Click or drag to jump")],
   ]],
   [T("Explorar", "Explore"), [

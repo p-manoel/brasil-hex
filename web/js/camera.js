@@ -5,6 +5,8 @@
 // encoding the zoom in a URL as a multiple of it.
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const FLING_MIN = 180, FLING_MAX = 2600; // px/s: slower than this the map just stops under the finger
+const FLING_TAU = 0.28; // s
 
 export class Camera {
   constructor(worldW, worldH) {
@@ -22,6 +24,7 @@ export class Camera {
     this.flight = null; // {path, x1, y1, s1, t, ms}
     this.reduced = () => false; // the viewer asked for less motion: flights and eased zooms land on the next step()
     this.pan = { x: 0, y: 0 }; // keyboard panning, screen px per second
+    this.glide = null; // {vx, vy}: what is left of a finger's flick, screen px per second
   }
 
   resize(w, h) {
@@ -68,20 +71,26 @@ export class Camera {
 
   // Eased zoom: factors accumulate into a target that step() approaches.
   zoomBy(sx, sy, factor) {
-    this.flight = null;
+    this.flight = this.glide = null;
     const base = this.zoomTarget ? this.zoomTarget.scale : this.scale;
     this.zoomTarget = { scale: this.clampScale(base * factor), sx, sy };
   }
 
   panBy(dx, dy) {
-    this.flight = null;
+    this.flight = this.glide = null;
     this.x -= dx / this.scale;
     this.y -= dy / this.scale;
     this.clamp();
   }
 
+  // The map keeps moving after a flick (vx, vy: the finger's speed in px/s) and slows to a stop.
+  fling(vx, vy) {
+    const v = Math.hypot(vx, vy), k = Math.min(1, FLING_MAX / v);
+    if (v >= FLING_MIN && !this.reduced()) this.glide = { vx: vx * k, vy: vy * k };
+  }
+
   centerOn(x, y) {
-    this.flight = null;
+    this.flight = this.glide = null;
     this.x = x;
     this.y = y;
     this.clamp();
@@ -90,7 +99,7 @@ export class Camera {
   // Animate to centre (x, y) at `scale`. `ms` is the minimum duration: long trips that need to zoom out get
   // more time (up to ~2.4 s) so the motion keeps a steady perceived speed.
   flyTo(x, y, scale = this.scale, ms = 700) {
-    this.zoomTarget = null;
+    this.zoomTarget = this.glide = null;
     const s1 = this.clampScale(scale);
     const path = zoomPath(this.x, this.y, this.w / this.scale, x, y, this.w / s1);
     const dur = this.reduced() ? 1 : Math.min(Math.max(ms, 2400), Math.max(ms, path.S * 520));
@@ -100,10 +109,11 @@ export class Camera {
   stop() {
     this.zoomTarget = null;
     this.flight = null;
+    this.glide = null;
   }
 
   get moving() {
-    return !!(this.zoomTarget || this.flight || this.pan.x || this.pan.y);
+    return !!(this.zoomTarget || this.flight || this.glide || this.pan.x || this.pan.y);
   }
 
   // Advance animations by dt seconds. Returns true while anything is still moving.
@@ -113,6 +123,15 @@ export class Camera {
       const pdt = Math.min(0.1, dt); // ...but a stalled frame must not fling the view
       this.x += (this.pan.x * pdt) / this.scale;
       this.y += (this.pan.y * pdt) / this.scale;
+      this.clamp();
+    }
+    if (this.glide) {
+      const g = this.glide, left = Math.exp(-dt / FLING_TAU), d = FLING_TAU * (1 - left); // distance = ∫ v·e^(−t/τ)
+      this.x -= (g.vx * d) / this.scale;
+      this.y -= (g.vy * d) / this.scale;
+      g.vx *= left;
+      g.vy *= left;
+      if (Math.hypot(g.vx, g.vy) < 15) this.glide = null;
       this.clamp();
     }
     if (this.flight) {

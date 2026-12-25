@@ -4,7 +4,7 @@ import { css } from "../color.js";
 import { dollars, esc, fixed, int, pct } from "../format.js";
 import { T, tx } from "../i18n.js";
 import { capitalMark } from "./cityPanel.js";
-import { yieldSection, statRow, transferRows, clearingRow, climateSection, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldSection, statRow, transferRows, clearingRow, climateSection, futureSection, popLine, growthSpan, showPanel } from "./infoPanel.js";
 import { munisStatus } from "./munisStatus.js";
 import { regionName } from "./statePanel.js";
 import { safetySection } from "./safety.js";
@@ -13,6 +13,10 @@ import { schoolSection } from "./schools.js";
 import { taxSection } from "./taxes.js";
 import { FEDERAL_DISTRICT, GRADES, jobsSection, publicMoneySection } from "./cash.js";
 import { healthSection } from "./health.js";
+import { miningSection } from "./mining.js";
+import { fiscalSection, povertySection } from "./fiscal.js";
+import { exportsSection, mountExports } from "./exports.js";
+import { defenceSection } from "./defence.js";
 import { auditSlot, beside, mountAudit } from "./audit.js";
 import { recordsSection, mountRecords } from "./records.js";
 import { mountServices, servicesSection } from "./services.js";
@@ -96,6 +100,10 @@ export function openMuniPanel(i, ctx, extra = null) {
         ].join(""),
       },
       beside("taxes", taxSection({ municipal: { iptu: v("iptu"), iss: v("iss"), itbi: v("itbi"), covers: [v("iptu") == null ? 0 : 1, 1], population }, federal: { total: v("federal_tax") } }, population, n, "muni")),
+      fiscalSection({
+        year: n.fiscal?.year, inss_year: n.fiscal?.inss_year, received: v("federal_money"), paid: v("federal_tax"),
+        federal_town: v("federal_town"), inss_paid: v("inss_paid"), bolsa_paid: v("bolsa_paid"),
+      }, population, n, "muni"),
       beside("cash", publicMoneySection({
         credit: { year: n.credit?.year, grade: GRADES[v("credit_grade")] ?? null, debt: share(v("town_debt"), v("town_revenue")), spend: pc("spend_share"), cash: pc("cash_share") },
         amendments: { year: n.amendments?.year, town_halls: v("amendments"), population },
@@ -105,7 +113,12 @@ export function openMuniPanel(i, ctx, extra = null) {
       jobsSection({ months: n.jobs_balance?.months, net: v("jobs_net") }, population, n),
       servicesSection("water"),
       servicesSection("homes"),
+      povertySection({ poor: v("poor"), very_poor: v("very_poor"), income_base: v("income_base") }, n),
+      exportsSection(v("exports"), n.exports?.year, population, n),
+      miningSection({ royalties: v("royalties"), garimpo_ha: v("garimpo_ha"), mined_ha: v("mined_ha") }, population, v("area_km2"), n),
       climateSection({ temp: v("temp"), warm: v("warm"), cold: v("cold"), rain: v("rain") }, n),
+      futureSection(Object.fromEntries(["temp", "warm", "rain", "dry", "agree"].map((k) => [k, v(`future_${k}`)])), n),
+      defenceSection(v("defence") == null ? null : { category: v("defence"), units: v("units") }),
       schoolSection({ early: v("ideb_early"), late: v("ideb_late"), high: v("ideb_high") }, n, "muni", { value: v("child_literacy"), goal_2030: v("child_literacy_goal") }),
       servicesSection("schools"),
       healthSection({ births: v("births"), infant_deaths: v("infant_deaths"), doctors: v("doctors"), dengue: { 2024: v("dengue_2024"), 2025: v("dengue_2025") } }, population, n,
@@ -134,6 +147,7 @@ export function openMuniPanel(i, ctx, extra = null) {
       mountPayroll(panel, { kind: "muni", i, geoid: m.geoid, extra: extra?.geoid, people: population }, n, ctx.loadData);
       mountSpending(panel, { kind: "muni", i, geoid: m.geoid, extra: extra?.geoid, people: population }, n, ctx.loadData);
       mountAudit(panel, { geoids: [m.geoid] }, ctx.loadData, ctx.onCases);
+      mountExports(panel, { kind: "muni", key: m.geoid }, ctx.loadData);
       mountServices(panel, { kind: "muni", i, extra: extra?.geoid, own, people: population }, n, ctx.loadData);
       panel.querySelector("[data-city]")?.addEventListener("click", () => ctx.onCity(m.city));
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));

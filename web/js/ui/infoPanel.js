@@ -176,6 +176,22 @@ export function climateSection(c, n, where = "seat") {
       y ? T(`Médias de ${y[0]} a ${y[1]}${where === "land" ? " em todo o território" : ""}: hoje faz mais calor.`, `Averages for ${y[0]} to ${y[1]}${where === "land" ? " over the whole territory" : ""}: today is warmer.`) : ""}</p>` };
 }
 
+const change = (v, unit) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fixed(Math.abs(v), 1)}${unit}`;
+/** Rows of the projected climate, or null. c: the `climate_future` block. The rain's sign is only as good as the models' agreement, so it is always beside it. */
+export function futureSection(c, n) {
+  if (c?.temp == null) return null;
+  const b = n.climate_future, whole = c === b, years = b?.years || [2041, 2060], line = (ic, em, label, v, nv, unit) =>
+    `<div class="stat-row"><span class="sl">${icon(ic, em, { size: 14 })}${esc(label)}</span><span><b>${change(v, unit)}</b>${whole || nv == null ? "" : `<span class="cmp">${T("Brasil", "Brazil")} ${change(nv, unit)}</span>`}</span></div>`;
+  const deg = "\u00a0°C";
+  return { title: T("Clima em 2050", "Climate in 2050"), html: `${line("l-future_heat", "🔥", T("Temperatura média", "Mean temperature"), c.temp, b?.temp, deg)}${
+    line("l-future_heat", "🔥", T("Máximas do mês mais quente", "Highs of the hottest month"), c.warm, b?.warm, deg)}${
+    line("l-future_rain", "🌦️", T("Chuva no ano", "Rain in the year"), c.rain, b?.rain, "%")}${
+    c.dry == null ? "" : line("l-future_rain", "🌦️", T("Chuva nos três meses mais secos", "Rain in the driest three months"), c.dry, b?.dry, "%")}
+    <p class="stat-note" style="margin:6px 0 0">${T(`Projeção para ${years[0]} a ${years[1]}, comparada com 1970 a 2000, se as emissões do mundo ficarem no meio do caminho (SSP2-4.5). Parte desse calor já chegou. Mediana de ${b?.models ?? 24} modelos do clima.`,
+      `Projection for ${years[0]} to ${years[1]}, against 1970 to 2000, if the world's emissions take a middle path (SSP2-4.5). Part of this warming is already here. Median of ${b?.models ?? 24} climate models.`)}${
+      c.agree == null ? "" : ` ${T(`Sobre chover mais ou menos no ano, ${pct(c.agree, 0)} deles concordam${c.agree < 0.67 ? ": é incerto" : ""}.`, `On whether the year gets wetter or drier, ${pct(c.agree, 0)} of them agree${c.agree < 0.67 ? ": it is uncertain" : ""}.`)}`}</p>` };
+}
+
 export const popLine = (o, extra = "") =>
   `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <span><b>${int(o.population)}</b> ${T("habitantes", "people")}</span>${o.workers != null ? `<span>${T(`${compact(o.workers)} ocupados`, `${compact(o.workers)} working`)}</span>` : ""}${extra}</div>`;
 

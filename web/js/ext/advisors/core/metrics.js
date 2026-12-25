@@ -72,6 +72,16 @@ export const SRC = {
   herds: ["IBGE, Pesquisa da Pecuária Municipal, tabela 3939", "IBGE, municipal livestock survey, table 3939"],
   land: ["IBGE, Cobertura e Uso da Terra", "IBGE, land cover and use"],
   biomes: ["IBGE, Biomas e Sistema Costeiro-Marinho", "IBGE, biomes of Brazil"],
+  cfem: ["ANM, CFEM 2025", "ANM, CFEM 2025"],
+  federal_transfers: ["Portal da Transparência, INSS, MDS e Tesouro Nacional", "Portal da Transparência, INSS, MDS and National Treasury"],
+  inss: ["INSS, benefícios por município", "INSS, benefits by municipality"],
+  bolsa_paid: ["MDS, Bolsa Família", "MDS, Bolsa Família"],
+  comex_muni: ["MDIC, Comex Stat", "MDIC, Comex Stat"],
+  income_class: ["IBGE, Censo 2022, tabela 10296", "IBGE, 2022 census, table 10296"],
+  ibge_border: ["IBGE, Faixa de Fronteira 2024", "IBGE, border strip 2024"],
+  military_units: ["Ministério da Defesa, lista parcial de 2020", "Ministry of Defence, partial list of 2020"],
+  worldclim_future: ["WorldClim 2.1, projeções CMIP6", "WorldClim 2.1, CMIP6 projections"],
+  mapbiomas_mined: ["MapBiomas, Coleção 11", "MapBiomas, Collection 11"],
   prodes: ["INPE, PRODES", "INPE, PRODES"],
   climate: ["WorldClim 2.1", "WorldClim 2.1"],
   fires: ["INPE, Programa Queimadas", "INPE, fire monitoring programme"],
@@ -133,6 +143,17 @@ function definitions() {
       ["Admissões menos desligamentos com carteira de novembro de 2025 a outubro de 2026, por mil habitantes de 2022. Negativo: perdeu empregos. Em municípios pequenos, uma só empresa muda muito o valor.", "Hirings minus separations under a formal contract, November 2025 to October 2026, per 1,000 residents of 2022. Negative: jobs were lost. In small municipalities a single company changes the value a lot."]),
     M("icms_pc", "prosperity", "brl", ["ICMS do estado por habitante", "State ICMS per resident"], ["ICMS do estado", "State ICMS"], ["R$ por ano", "R$ per year"], "2025/2022", "territory", "siconfi", "icms", { mean: "icms_pc", by: "population" },
       ["ICMS arrecadado pelo governo do estado em 2025 ÷ habitantes do estado. Municípios, regiões e cidades mostram o valor do estado: não existe arrecadação de ICMS por município.", "ICMS (sales tax) collected by the state government in 2025 ÷ the state's residents. Municipalities, regions and cities show the state's value: there is no municipal figure for ICMS."], NEUTRAL),
+
+    M("federal_money_pc", "prosperity", "brl", ["Dinheiro federal por habitante", "Federal money per resident"], ["Dinheiro federal", "Federal money"], ["R$ por ano", "R$ per year"], "2024–2025/2022", "territory", "federal_transfers", "federal_money", { num: "federal_money", den: "population" },
+      ["Repasses à prefeitura e Bolsa Família de 2025 mais benefícios do INSS de 2024 ÷ população de 2022. Não é todo o gasto federal, e o que vai para o governo do estado fica fora.", "Payments to the town hall and Bolsa Família in 2025 plus INSS benefits in 2024 ÷ 2022 population. It is not all federal spending, and what goes to the state government is left out."], NEUTRAL),
+    M("fiscal_return", "prosperity", "ratio", ["Reais que voltam ao estado por real pago à União", "Reais back to the state per real paid to the federal government"], ["Volta por R$ 1", "Back per R$1"], ["recebido ÷ pago", "received ÷ paid"], "2024–2025", "territory", "federal_transfers", "fiscal_return", { mean: "fiscal_return", by: "federal_tax" },
+      ["Dinheiro federal que chegou ao estado ÷ tributos federais pagos nele. Municípios, regiões e cidades mostram o valor do estado. O tributo conta na sede da empresa.", "Federal money that reached the state ÷ federal taxes paid in it. Municipalities, regions and cities show the state's value. Tax counts at the company's head office."], NEUTRAL),
+    M("exports_pc", "prosperity", "int", ["Exportações por habitante", "Exports per resident"], ["Exportações", "Exports"], ["US$ por ano", "US$ per year"], "2025/2022", "territory", "comex_muni", "exports", { num: "exports", den: "population" },
+      ["Valor exportado em 2025 ÷ população de 2022. Conta no endereço da empresa que exporta, e não onde o produto foi feito.", "Value exported in 2025 ÷ 2022 population. It counts at the exporting company's address, not where the goods were made."], NEUTRAL),
+    M("poor_pct", "prosperity", "pct", ["Vivem com até meio salário mínimo", "Live on up to half a minimum wage"], ["Pobreza", "Poverty"], ["dos moradores", "of residents"], "2022", "residence", "income_class", "poverty", { num: "poor", den: "income_base" },
+      ["Moradores de domicílios com renda de até meio salário mínimo por pessoa (R$ 606 por mês em 2022), inclusive sem renda.", "Residents of homes with an income of up to half a minimum wage per person (R$606 a month in 2022), including none."]),
+    M("very_poor_pct", "prosperity", "pct", ["Vivem com até um quarto de salário mínimo", "Live on up to a quarter of a minimum wage"], ["Pobreza extrema", "Deep poverty"], ["dos moradores", "of residents"], "2022", "residence", "income_class", null, { num: "very_poor", den: "income_base" },
+      ["Moradores de domicílios com renda de até R$ 303 por pessoa por mês em 2022, inclusive sem renda.", "Residents of homes with an income of up to R$303 per person a month in 2022, including none."]),
 
     M("workers", "work", "int", ["Pessoas ocupadas", "Workers"], ["Ocupados", "Workers"], ["moradores que trabalham", "residents who work"], "2022", "residence", "contrib", null, { sum: "workers" }, ["Moradores de 14 anos ou mais que trabalham, em qualquer lugar.", "Residents aged 14 and over who work, wherever the job is."]),
     M("informality", "work", "pct", ["Sem contribuição à previdência", "Not paying into social security"], ["Sem previ\u00addência", "Not insured"], ["dos moradores que trabalham", "of residents who work"], "2022", "residence", "contrib", "informality", { num: "uninsured_workers", den: "workers" }, ["Moradores ocupados que não contribuem para a previdência. É uma medida próxima da informalidade, não a mesma coisa.", "Working residents who do not pay into social security. Close to informality, but not the same."]),
@@ -208,6 +229,14 @@ function definitions() {
     climate("cold", null, "°C", ["Mínima do mês mais frio", "Low of the coldest month"], ["Mínima", "Low"], ["Média das mínimas diárias do mês mais frio, de 1970 a 2000.", "Average daily low of the coldest month, 1970 to 2000."]),
     climate("rain", "rain", "mm", ["Chuva por ano", "Rain per year"], ["Chuva", "Rain"], ["Chuva média por ano, de 1970 a 2000.", "Average rain per year, 1970 to 2000."]),
     M("fires_rate", "land", "float", ["Focos de fogo", "Fire detections"], ["Focos", "Fires"], ["por 100 km²", "per 100 km²"], "2025", "territory", "fires", "fires", { num: "fires", den: "area_km2", k: 100 }, ["Focos detectados pelo satélite de referência em 2025 ÷ área. Um foco é um ponto quente na imagem, não um incêndio.", "Detections by the reference satellite in 2025 ÷ area. A detection is a hot pixel, not a fire."]),
+    M("royalties_pc", "land", "brl", ["Royalties da mineração por habitante", "Mining royalties per resident"], ["Royalties", "Royalties"], ["R$ por ano", "R$ per year"], "2025/2022", "territory", "cfem", "royalties", { num: "royalties", den: "population" },
+      ["CFEM paga pelas mineradoras em 2025 pelo que extraíram ali ÷ população de 2022. Divide-se entre município, estado e União. Petróleo e gás ficam fora.", "CFEM paid by mining companies in 2025 for what they extracted there ÷ 2022 population. It is shared by the municipality, the state and the federal government. Oil and gas are left out."], NEUTRAL),
+    M("garimpo_rate", "land", "float", ["Área de garimpo", "Garimpo area"], ["Garimpo", "Garimpo"], ["hectares por 100 km²", "hectares per 100 km²"], "2025", "territory", "mapbiomas_mined", "garimpo", { num: "garimpo_ha", den: "area_km2", k: 100 },
+      ["Área de garimpo nas imagens de satélite de 2025 ÷ área. Inclui o legal e o ilegal.", "Garimpo area in 2025 satellite images ÷ area. Legal and illegal together."], NEUTRAL),
+
+    ...[["warm", "future_heat", "°C", ["Aquecimento do mês mais quente até 2050", "Warming of the hottest month by 2050"], ["Calor em 2050", "Heat in 2050"]], ["rain", "future_rain", "%", ["Mudança da chuva até 2050", "Change in rain by 2050"], ["Chuva em 2050", "Rain in 2050"]]]
+      .map(([k, lens, unit, label, short]) => M(`future_${k}`, "land", "float", label, short, [unit, unit], "2041–2060", "territory", "worldclim_future", lens, { mean: `future_${k}`, by: "area_km2", approx: true },
+        ["Projeção para 2041–2060 em relação a 1970–2000, cenário SSP2-4.5, mediana de 24 modelos, na sede do município. Em grupos, média ponderada pela área, uma aproximação.", "Projection for 2041–2060 against 1970–2000, scenario SSP2-4.5, median of 24 models, at the municipality's seat. For groups, the area-weighted mean, an approximation."], NEUTRAL)),
 
     race("white", "Branca", "White"), race("black", "Preta", "Black"), race("mixed", "Parda", "Mixed (parda)"), race("asian", "Amarela", "Asian (amarela)"), race("indigenous", "Indígena", "Indigenous"),
     rel("catholic", "Católica", "Catholic"), rel("evangelical", "Evangélica", "Evangelical"), rel("spiritist", "Espírita", "Spiritist"),
@@ -216,15 +245,15 @@ function definitions() {
 }
 
 // Raw columns that only feed the measures above, or that are keys rather than numbers.
-const HIDDEN = new Set(["cell", "state", "cbsa", "region", "tier", "gap_reason", "income_mass", "y_gold", "fed_lead", "gov_lead", "credit_grade",
+const HIDDEN = new Set(["cell", "state", "cbsa", "region", "tier", "gap_reason", "income_mass", "income_base", "defence", "border", "border_line", "twin", "future_agree", "y_gold", "fed_lead", "gov_lead", "credit_grade",
   "water_in", "water_lost", "water_used", "sewage_treated", "net_4g", "net_5g"]); // the volumes leave out who gave no usable answer: a sum of them would mislead
 const FORMATS = { int: "int", brl: "brl", money: "money", pct: "pct", float: "float", years: "years", km2: "km2", ratio: "ratio", signed: "signed" };
 const groupOfColumn = (k) => (/^j_/.test(k) ? "work" : /^f_|^formal|^jobs_net/.test(k) ? "formal" : /^(crop|herd|va_agro)/.test(k) ? "farm" : /^va_/.test(k) ? "prosperity"
   : /^race_/.test(k) ? "race" : /^rel_/.test(k) ? "faith" : /^(edu|ideb|enrol|full_time|institutions|programs|degree|adults25|literate|pop15)/.test(k) ? "knowledge" : /^(age_|pop)/.test(k) ? "people" : /^(violent|attempted|undetermined|transport)_/.test(k) ? "life"
-  : /^(births|infant|doctors|dengue)/.test(k) ? "health" : /^(fpm|fundeb|iptu|iss|itbi|federal_tax|amendments|town_debt|town_revenue|town_payroll|town_staff|spend_share|cash_share)$/.test(k) ? "prosperity" : k === "cleared" ? "land" : /^(voters|turnout|pres_|fed_|gov_|judge_)/.test(k) ? "politics" : "other");
+  : /^(births|infant|doctors|dengue)/.test(k) ? "health" : /^(federal_town|inss_paid|bolsa_paid|federal_money|exports|poor|very_poor|fpm|fundeb|iptu|iss|itbi|federal_tax|amendments|town_debt|town_revenue|town_payroll|town_staff|spend_share|cash_share)$/.test(k) ? "prosperity" : /^(cleared|royalties|garimpo_ha|mined_ha|units|future_.*)$/.test(k) ? "land" : /^(voters|turnout|pres_|fed_|gov_|judge_)/.test(k) ? "politics" : "other");
 
 // The exact table behind families of raw columns; the rest name the source file's own title.
-const RAW_SRC = [[/^crop_/, "crops"], [/^herd_/, "herds"], [/^j_/, "jobs"], [/^(f_|formal)/, "cempre"], [/^va_/, "gdp"], [/^age_/, "age"], [/^race_/, "race"], [/^rel_/, "religion"], [/^(violent|attempted)_/, "sinesp"], [/^(undetermined|transport)_/, "sim"], [/^(births|infant)/, "infant"], [/^doctors/, "beds"], [/^dengue/, "dengue"], [/^(fpm|fundeb)$/, "transfers"], [/^(iptu|iss|itbi)$/, "siconfi"], [/^federal_tax$/, "receita"], [/^town_payroll$/, "siconfi_payroll"], [/^town_staff$/, "munic"], [/^judge_pay$/, "dadosjusbr"], [/^(town_|spend_share|cash_share)/, "capag"], [/^jobs_net/, "caged"], [/^amendments$/, "amendments"], [/^cleared$/, "prodes"], [/^(enrol|full_time)_public$/, "school_census"], [/^(voters|turnout|pres_)/, "tse"], [/^(fed|gov)_/, "tse_votes"]];
+const RAW_SRC = [[/^crop_/, "crops"], [/^herd_/, "herds"], [/^j_/, "jobs"], [/^(f_|formal)/, "cempre"], [/^va_/, "gdp"], [/^age_/, "age"], [/^race_/, "race"], [/^rel_/, "religion"], [/^(violent|attempted)_/, "sinesp"], [/^(undetermined|transport)_/, "sim"], [/^(births|infant)/, "infant"], [/^doctors/, "beds"], [/^dengue/, "dengue"], [/^(fpm|fundeb)$/, "transfers"], [/^(iptu|iss|itbi)$/, "siconfi"], [/^federal_tax$/, "receita"], [/^town_payroll$/, "siconfi_payroll"], [/^town_staff$/, "munic"], [/^judge_pay$/, "dadosjusbr"], [/^(town_|spend_share|cash_share)/, "capag"], [/^jobs_net/, "caged"], [/^amendments$/, "amendments"], [/^cleared$/, "prodes"], [/^royalties$/, "cfem"], [/^(federal_town|federal_money)$/, "federal_transfers"], [/^inss_paid$/, "inss"], [/^bolsa_paid$/, "bolsa_paid"], [/^exports$/, "comex_muni"], [/^(poor|very_poor)$/, "income_class"], [/^units$/, "military_units"], [/^future_/, "worldclim_future"], [/^(garimpo|mined)_ha$/, "mapbiomas_mined"], [/^(enrol|full_time)_public$/, "school_census"], [/^(voters|turnout|pres_)/, "tse"], [/^(fed|gov)_/, "tse_votes"]];
 
 /** A metric for a raw column of a data file, following its `agg` rule. */
 function rawMetric(f, table) {

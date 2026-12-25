@@ -14,7 +14,7 @@ import numpy as np
 
 from ..core.store import load_interim_payload, write_web
 from .munibase import AGE_GROUPS, INTERIMS, base
-from .yields import CANDIDATES, CLIMATE, CROPS, DENGUE_YEARS, GAP_FLAG, HERDS, IDEB_STAGES, INDUSTRIES, OWN_TAXES, PARTIES, SECTORS, YIELDS, leaders
+from .yields import CANDIDATES, CLIMATE, FUTURE, CROPS, DENGUE_YEARS, GAP_FLAG, HERDS, IDEB_STAGES, INDUSTRIES, OWN_TAXES, PARTIES, SECTORS, YIELDS, leaders
 
 REQUIRES = list(INTERIMS)
 PRODUCES = ["munis.json", "munis_more.json"]
@@ -27,9 +27,9 @@ TIER_INDEX = {"1": 0, "2": 1, "3": 2, "4": 3, "5": 4}  # REGIC class -> category
 EXTRA = [{
     "geoid": "5101837", "name": "Boa Esperança do Norte", "state": "MT", "parents": ["5106240", "5107925"],
     "note": "Município instalado em 2025 com terras de Nova Ubiratã e Sorriso. O Censo 2022 e o PIB de 2023 ainda o contam nesses dois municípios. O Bolsa Família (2026), "
-    "o Ideb, a alfabetização, o FPM, os impostos, a folha e os servidores da prefeitura, as emendas, as lavouras e os rebanhos (2025), água, esgoto e lixo, as escolas, as regras da prefeitura, o saldo de empregos, a dengue (2025), os médicos e a eleição de 2026 já são publicados em separado e não entram nos números deles. Os nascimentos e as mortes infantis são só os de 2025.",
+    "o Ideb, a alfabetização, o FPM, o dinheiro federal da prefeitura, os impostos, a folha e os servidores da prefeitura, as emendas, as lavouras e os rebanhos (2025), água, esgoto e lixo, as escolas, as regras da prefeitura, o saldo de empregos, a dengue (2025), os médicos e a eleição de 2026 já são publicados em separado e não entram nos números deles. Os nascimentos e as mortes infantis são só os de 2025.",
     "note_en": "Municipality installed in 2025 with land from Nova Ubiratã and Sorriso. The 2022 census and the 2023 GDP still count it in those two. Bolsa Família (2026), "
-    "the Ideb, children who can read, FPM, taxes, the town hall's payroll and staff, budget amendments, crops and herds (2025), water, sewage and rubbish, schools, the town hall's rules, the balance of jobs, dengue (2025), doctors and the 2026 election are already published separately and are not in their figures. Births and infant deaths are those of 2025 only.",
+    "the Ideb, children who can read, FPM, federal money to the town hall, taxes, the town hall's payroll and staff, budget amendments, crops and herds (2025), water, sewage and rubbish, schools, the town hall's rules, the balance of jobs, dengue (2025), doctors and the 2026 election are already published separately and are not in their figures. Births and infant deaths are those of 2025 only.",
 }]
 
 
@@ -51,7 +51,10 @@ def extra(b) -> list[dict]:
             "transport_deaths": got("sim").get("transport"), "births": got("infant").get("births"), "infant_deaths": got("infant").get("deaths"),
             "doctors": got("doctors").get("doctors"), **{f"dengue_{y}": got("dengue").get(str(y)) if y >= 2025 else None for y in DENGUE_YEARS},  # not installed before
             "fpm": got("transfers").get("fpm"), "fundeb": got("transfers").get("fundeb"), "child_literacy": got("child_literacy").get("2025"),
-            **{k: got("siconfi").get(k) if got("siconfi") else None for k in OWN_TAXES}, "federal_tax": got("receita").get("total"), "icms_pc": None, "prison_crowding": None, "gov_votes": None, "judge_pay": None,  # its state's are in the state panel
+            **{k: got("siconfi").get(k) if got("siconfi") else None for k in OWN_TAXES}, "federal_tax": got("receita").get("total"), "icms_pc": None, **dict.fromkeys(("royalties", "garimpo_ha", "mined_ha")),
+            **dict.fromkeys(("exports", "inss_paid", "federal_money", "fiscal_return", "poor", "very_poor", "income_base", "border", "border_line", "twin", "units", "defence")),
+            "federal_town": (got("federal_transfers") + got("transfers")["fpm"]) if got("federal_transfers") and got("transfers") else None, "bolsa_paid": got("bolsa_paid") or None, **{f"future_{k}": got("worldclim_future").get(k) for k in FUTURE},
+            "prison_crowding": None, "gov_votes": None, "judge_pay": None,  # its state's are in the state panel
             **dict.fromkeys(("credit_grade", "town_debt", "town_revenue", "spend_share", "cash_share")), "jobs_net": got("caged").get("net"), "amendments": got("amendments") or None,
             **{k: got("sinisa").get(k) for k in ("water_in", "water_lost", "water_used", "sewage_treated")},
             **{k: got("school_census").get(k) for k in ("enrol_public", "full_time_public")}, "net_4g": None, "net_5g": None,
@@ -191,6 +194,32 @@ def main_fields() -> list[dict]:
         _f("net_4g", ("Moradores com cobertura 4G", "Residents with 4G coverage"), PEOPLE, 2026, r, "sum", "anatel", *signal),
         _f("net_5g", ("Moradores com cobertura 5G", "Residents with 5G coverage"), PEOPLE, 2026, r, "sum", "anatel", *signal),
         _f("cleared", ("Vegetação desmatada", "Vegetation cleared"), "km²", "2021–2025", t, "sum", "prodes", "Vegetação natural suprimida, soma de 2021 a 2025 em todos os biomas (INPE, PRODES).", "Natural vegetation cleared, 2021 to 2025 added up over all biomes (INPE, PRODES).", "float"),
+        _f("royalties", ("Royalties da mineração", "Mining royalties"), "brl", 2025, t, "sum", "cfem", "CFEM, a compensação que as mineradoras pagaram em 2025 pelo que extraíram no município. Não inclui petróleo e gás. É dividida entre o município, o estado e a União.",
+           "CFEM, what mining companies paid in 2025 for what they extracted in the municipality. Oil and gas are not included. It is shared by the municipality, the state and the federal government.", "brl"),
+        _f("garimpo_ha", ("Área de garimpo", "Garimpo area"), "ha", 2025, t, "sum", "mapbiomas_mined", "Área que as imagens de satélite de 2025 mostram como garimpo, com ou sem licença.", "Area that 2025 satellite images show as garimpo (small-scale mining), licensed or not.", "float"),
+        _f("mined_ha", ("Área de mineração industrial", "Industrial mining area"), "ha", 2025, t, "sum", "mapbiomas_mined", "Área que as imagens de satélite de 2025 mostram como mina industrial.", "Area that 2025 satellite images show as industrial mines.", "float"),
+        _f("federal_town", ("Dinheiro federal para a prefeitura", "Federal money to the town hall"), "brl", 2025, t, "sum", "federal_transfers", "FPM, parte federal do Fundeb, saúde, royalties, merenda, convênios e emendas pagos à prefeitura e a fundos municipais.",
+           "FPM, the federal part of Fundeb, health, royalties, school meals, agreements and amendments paid to the town hall and to municipal funds.", "brl"),
+        _f("inss_paid", ("Benefícios do INSS", "INSS benefits"), "brl", 2024, t, "sum", "inss", "Aposentadorias, pensões, auxílios e BPC pagos no município em 2024, já com os descontos.", "Retirement, survivors', sickness and welfare (BPC) benefits paid in the municipality in 2024, net of deductions.", "brl"),
+        _f("bolsa_paid", ("Bolsa Família pago no ano", "Bolsa Família paid in the year"), "brl", 2025, r, "sum", "bolsa_paid", "Soma dos doze meses de 2025.", "The twelve months of 2025 added up.", "brl"),
+        _f("federal_money", ("Dinheiro federal que chegou aqui", "Federal money that reached here"), "brl", "2024–2025", t, "sum", "federal_transfers", "Repasses à prefeitura, benefícios do INSS (2024) e Bolsa Família, somados. Não é todo o gasto federal: salários, compras e obras da própria União ficam fora.",
+           "Payments to the town hall, INSS benefits (2024) and Bolsa Família added up. It is not all federal spending: the federal government's own salaries, purchases and works are left out.", "brl"),
+        _f("fiscal_return", ("Reais que voltam por real pago, no estado", "Reais that come back per real paid, in the state"), ("reais recebidos por real pago", "reais received per real paid"), "2024–2025", t, "mean", "federal_transfers",
+           "Dinheiro federal que chegou ao estado (governo, prefeituras, INSS e Bolsa Família) dividido pelos tributos federais pagos nele. É o mesmo valor em todos os municípios do estado.",
+           "Federal money that reached the state (its government, town halls, INSS and Bolsa Família) divided by the federal taxes paid in it. The value is the same in every municipality of the state.", "ratio"),
+        _f("exports", ("Exportações", "Exports"), ("dólares", "US dollars"), 2025, t, "sum", "comex_muni", "Valor exportado em 2025 pelas empresas com endereço no município. Não mostra onde o produto foi feito.", "Value exported in 2025 by companies with an address in the municipality. It does not show where the goods were made."),
+        _f("poor", ("Moradores com até meio salário mínimo por pessoa", "Residents on up to half a minimum wage per person"), PEOPLE, 2022, r, "sum", "sidra", "Pessoas em domicílios com renda de até R$ 606 por pessoa por mês em 2022, inclusive sem renda.", "People in homes with an income of up to R$606 per person a month in 2022, including none."),
+        _f("very_poor", ("Moradores com até um quarto de salário mínimo por pessoa", "Residents on up to a quarter of a minimum wage per person"), PEOPLE, 2022, r, "sum", "sidra", "Pessoas em domicílios com renda de até R$ 303 por pessoa por mês em 2022, inclusive sem renda.", "People in homes with an income of up to R$303 per person a month in 2022, including none."),
+        _f("income_base", ("Moradores com renda informada", "Residents with income information"), PEOPLE, 2022, r, "sum", "sidra", "Base das duas medidas de pobreza: moradores de domicílios particulares ocupados.", "Base of the two poverty measures: residents of occupied private homes."),
+        _f("units", ("Unidades militares na lista", "Military units on the list"), ("unidades", "units"), 2020, t, "sum", "military_units", "Unidades da Marinha, do Exército e da Aeronáutica numa lista parcial do Ministério da Defesa, de 2020. Zero quer dizer nenhuma na lista, e não nenhuma no município.",
+           "Navy, Army and Air Force units on a partial list of the Ministry of Defence, 2020. Zero means none on the list, not none in the municipality."),
+        _f("defence", ("Defesa e fronteira", "Defence and border"), "", "2020–2024", t, "none", "ibge_border", "0 nenhum dos casos, 1 unidade militar, 2 faixa de fronteira, 3 faixa com unidade militar, 4 cidade gêmea.", "0 none of these, 1 military unit, 2 border strip, 3 strip with a military unit, 4 twin city."),
+        *(_f(f"future_{k}", label, unit, "2041–2060", t, "mean", "worldclim_future", f"{pt} Mediana de 24 modelos do clima, cenário SSP2-4.5, em relação a 1970–2000, na sede do município.", f"{en} Median of 24 climate models, scenario SSP2-4.5, against 1970–2000, at the municipality's seat.", "float") for k, label, unit, pt, en in (
+            ("temp", ("Aquecimento projetado", "Projected warming"), "°C", "Mudança da temperatura média do ano.", "Change in the year's mean temperature."),
+            ("warm", ("Aquecimento projetado do mês mais quente", "Projected warming of the hottest month"), "°C", "Mudança das máximas do mês mais quente.", "Change in the highs of the hottest month."),
+            ("rain", ("Mudança projetada da chuva", "Projected change in rain"), "%", "Mudança da chuva do ano.", "Change in the year's rain."),
+            ("dry", ("Mudança projetada da chuva na seca", "Projected change in dry-season rain"), "%", "Mudança da chuva dos três meses mais secos. Vazio onde eles têm menos de 30 mm.", "Change in the rain of the driest three months. Empty where they have under 30 mm."),
+            ("agree", ("Concordância dos modelos sobre a chuva", "Agreement of the models on rain"), ("parcela dos modelos", "share of the models"), "Parcela dos modelos que concordam se vai chover mais ou menos.", "Share of the models that agree on whether it will rain more or less."))),
         _f("temp", ("Temperatura média", "Mean temperature"), "°C", "1970–2000", t, "mean", "worldclim", "Média do ano na sede do município, de 1970 a 2000.", "Yearly mean at the municipality's seat, 1970 to 2000.", "float"),
         _f("warm", ("Máxima do mês mais quente", "High of the hottest month"), "°C", "1970–2000", t, "mean", "worldclim", "Média das máximas diárias do mês mais quente na sede do município, de 1970 a 2000.", "Average daily high of the hottest month at the municipality's seat, 1970 to 2000.", "float"),
         _f("cold", ("Mínima do mês mais frio", "Low of the coldest month"), "°C", "1970–2000", t, "mean", "worldclim", "Média das mínimas diárias do mês mais frio na sede do município, de 1970 a 2000.", "Average daily low of the coldest month at the municipality's seat, 1970 to 2000.", "float"),
@@ -218,6 +247,9 @@ def more_fields() -> list[dict]:
              ("wheat", "Trigo", "Wheat"), ("beans", "Feijão", "Beans")]
     herds = [("cattle", "Bovinos", "Cattle"), ("pigs", "Suínos", "Pigs"), ("poultry", "Galináceos", "Poultry")]
     return [
+        _f("border", ("Na faixa de fronteira", "In the border strip"), "", 2024, t, "sum", "ibge_border", "1 quando o município tem terras a até 150 km da fronteira terrestre.", "1 where the municipality has land within 150 km of the land border."),
+        _f("border_line", ("Na linha de fronteira", "On the border line"), "", 2024, t, "sum", "ibge_border", "1 quando o município encosta em outro país.", "1 where the municipality touches another country."),
+        _f("twin", ("Cidade gêmea", "Twin city"), "", 2024, t, "sum", "ibge_border", "1 quando a sede é colada a uma cidade do país vizinho, na lista do governo.", "1 where the seat is joined to a town of the neighbouring country, on the government's list."),
         *(_f(f"j_{k}", (v[0], v[1]), WORKERS, 2022, r, "sum", "sidra", "Moradores ocupados nesta atividade, onde quer que trabalhem (Censo 2022).", "Residents working in this activity, wherever the job is (2022 census).") for k, v in INDUSTRIES.items()),
         *(_f(f"f_{k}", (v[0], v[1]), JOBS, 2024, w, "sum", "sidra", *hidden) for k, v in INDUSTRIES.items() if v[3]),
         _f("formal_total", ("Empregos formais", "Formal jobs"), JOBS, 2024, w, "sum", "sidra", *hidden),
@@ -246,7 +278,7 @@ def more_fields() -> list[dict]:
     ]
 
 
-DIGITS = {"income_mass": -3, "gov_votes": 3, "town_debt": -3, "town_payroll": -3, "town_revenue": -3, "area_km2": 1, "median_age": 1, **{f"ideb_{k}": 1 for k in IDEB_STAGES}, **dict.fromkeys(("water_in", "water_lost", "water_used", "sewage_treated"), 1), "cleared": 2, "temp": 1, "warm": 1, "cold": 1, "child_literacy": 1, "child_literacy_goal": 1, "spend_share": 1, "cash_share": 1, "income_pc": 2, "income_median": 2, "gap": 2}
+DIGITS = {"income_mass": -3, "gov_votes": 3, "town_debt": -3, "town_payroll": -3, "town_revenue": -3, "area_km2": 1, "median_age": 1, **{f"ideb_{k}": 1 for k in IDEB_STAGES}, **dict.fromkeys(("water_in", "water_lost", "water_used", "sewage_treated"), 1), "cleared": 2, "garimpo_ha": 1, "mined_ha": 1, "fiscal_return": 2, **dict.fromkeys(("future_temp", "future_warm", "future_agree"), 2), "future_rain": 1, "future_dry": 1, "temp": 1, "warm": 1, "cold": 1, "child_literacy": 1, "child_literacy_goal": 1, "spend_share": 1, "cash_share": 1, "income_pc": 2, "income_median": 2, "gap": 2}
 
 
 def values(b, key: str) -> list:

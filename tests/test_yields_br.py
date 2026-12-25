@@ -151,6 +151,9 @@ def test_new_municipality_travels_with_its_values(data):
     assert [v.pop(k) for k in ("water_in", "water_lost", "water_used", "sewage_treated")] == [269.7, 27.73, 231.23, 0]  # the nation has the ministry's row
     assert v.pop("prison_crowding") is None and v.pop("gov_votes") is None and v.pop("judge_pay") is None  # figures of the state
     assert v.pop("town_staff") == 115  # in payroll.json's totals
+    assert [v.pop(k) for k in ("federal_town", "bolsa_paid", "future_temp", "future_warm", "future_rain", "future_dry", "future_agree")] == [13_365_973, 48_405, 2.32, 3.36, -1.4, None, 0.71]
+    nothing = ("royalties", "garimpo_ha", "mined_ha", "inss_paid", "federal_money", "fiscal_return", "exports", "poor", "very_poor", "income_base", "border", "border_line", "twin", "units", "defence")
+    assert not any(v.pop(k) for k in nothing)  # no source has a row for it
     v.pop("town_payroll")  # its first accounts, if it sent any: in payroll.json's totals
     for key, x in v.items():
         assert nation["survey"][key] == pytest.approx(sum(y or 0 for y in cols[key]) + x, rel=1e-4), key

@@ -17,14 +17,16 @@ import numpy as np
 
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim
-from .yields import ATTEMPTS, CANDIDATES, CLIMATE, CROPS, DENGUE_YEARS, FEDERAL_DISTRICT, FORMAL_CODES, GAP_FLAG, HERDS, IDEB_STAGES, JOB_CODES, OWN_TAXES, SECTORS, VIOLENT_DEATHS, leaders
+from .yields import ATTEMPTS, CANDIDATES, CLIMATE, FUTURE, CROPS, DENGUE_YEARS, FEDERAL_DISTRICT, FORMAL_CODES, GAP_FLAG, HERDS, IDEB_STAGES, JOB_CODES, OWN_TAXES, SECTORS, VIOLENT_DEATHS, leaders
 
 # Interims read here. The optional ones may be missing: their columns are then all null and a NOTE is printed.
 INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "regic", "capes", "inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes",
             "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
-            "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr"]
+            "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
+            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future"]
 OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes", "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
-            "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr"}
+            "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
+            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future"}
 
 CITY_TIERS = {"1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"}
 CITY_MIN_POP = 100_000
@@ -260,6 +262,17 @@ class Base:
         c["town_payroll"] = take("siconfi_payroll", lambda r: r and r["payroll"] - r["retired"] - r["survivors"], math.nan)  # without pensions; no usable accounts: unknown
         c["town_staff"] = take("munic", lambda r: r and r["total"], math.nan)
         c["judge_pay"] = self._state_judges()
+        c["royalties"] = take("cfem", lambda x: x, 0.0)  # the file lists every payment: a municipality not in it had none
+        c["garimpo_ha"], c["mined_ha"] = self._mined("Garimpo"), self._mined("Industrial")
+        self._federal(take)
+        c["exports"] = take("comex_muni", "total", 0.0)  # the file lists every export
+        income = self.s.col  # people by income of the home per person, in minimum wages of 2022 (R$ 1,212)
+        c["very_poor"] = income("income_class", "13604|9681") + income("income_class", "13604|9692")  # up to 1/4, or none
+        c["poor"], c["income_base"] = c["very_poor"] + income("income_class", "13604|9682"), income("income_class", "13604|9680")
+        self._defence(take)
+        for k in FUTURE:  # at the municipality's seat
+            c[f"future_{k}"] = take("worldclim_future", k, math.nan)
+        self.others["census_gini"] = optional("census_gini")
         for name in ("census_city", "city_rules", "elected_pay"):  # only services.json and payroll.json use these
             self.others[name] = optional(name)
         c["voters"], c["turnout"] = take("tse", "voters", math.nan), take("tse", "turnout", math.nan)
@@ -283,6 +296,41 @@ class Base:
         if data:
             i, df = self.index[FEDERAL_DISTRICT], data["state"]["DF"]
             c["credit_grade"][i], c["spend_share"][i], c["cash_share"][i] = grades.index(df["grade"]), df["spend"] * 100, df["cash"] * 100
+
+    def _federal(self, take):
+        """Federal money that reached each municipality: its town hall, INSS benefits and Bolsa Família. The FPM comes from the Treasury's file, and
+        the rest of the town hall's from the portal's, which leaves out part of the FPM. `fiscal_return` is the state's, repeated for its municipalities."""
+        c = self.cols
+        c["federal_town"] = take("federal_transfers", lambda x: x, math.nan) + np.nan_to_num(c["fpm"])  # Fernando de Noronha has no FPM
+        c["inss_paid"], c["bolsa_paid"] = take("inss", "paid", math.nan), take("bolsa_paid", lambda x: x, math.nan)
+        c["federal_money"] = c["federal_town"] + c["inss_paid"] + c["bolsa_paid"]
+        out, uf = np.full(len(self.codes), math.nan), np.array(self.uf)
+        for abbr, paid in (self.others["federal_transfers"] or {"state": {}})["state"].items():
+            mine = uf == abbr
+            if (tax := c["federal_tax"][mine].sum()) > 0:
+                out[mine] = round((c["federal_money"][mine].sum() + paid) / tax, 2)
+        c["fiscal_return"] = out
+
+    def _defence(self, take):
+        """border and twin are 1 or 0; units counts the military units on the ministry's partial list. `defence` is a category of DEFENCE_CATS (lenses.py)."""
+        c = self.cols
+        c["border"], c["border_line"], c["twin"] = (take("ibge_border", get, 0.0) for get in (lambda r: 1, lambda r: int(r["line"]), lambda r: int(r["twin"])))
+        c["units"] = take("military_units", lambda r: sum(r.values()), 0.0)
+        c["defence"] = np.where(c["twin"] > 0, 4, np.where(c["border"] > 0, np.where(c["units"] > 0, 3, 2), np.where(c["units"] > 0, 1, 0))).astype(float)
+        c["defence"][np.isnan(c["border"]) | np.isnan(c["units"])] = math.nan
+
+    def _mined(self, mode: str) -> np.ndarray:
+        """Hectares seen as mined, all substances together. The images cover the whole country: a municipality not in the table has none."""
+        if "mapbiomas_mined" not in self.others:
+            self.others["mapbiomas_mined"] = optional("mapbiomas_mined")
+        data = self.others["mapbiomas_mined"]
+        if data is None:
+            return np.full(len(self.codes), math.nan)
+        out = np.zeros(len(self.codes))
+        for r in data["rows"]:
+            if r["mode"] == mode:
+                out[self.index[r["muni"]]] += r["ha"]
+        return out
 
     def _state_icms(self) -> np.ndarray:
         """The ICMS each state collected per resident of the state, repeated for its municipalities: it is a state tax and has no municipal figure."""

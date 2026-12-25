@@ -47,6 +47,14 @@ const SHORT_UNIT = {
   doctors: ["por mil habitantes", "per 1,000 people"],
   dengue: ["casos por 100 mil hab. por ano", "cases per 100,000 people a year"],
   clearing: ["da área, 2021 a 2025", "of the area, 2021 to 2025"],
+  royalties: ["por habitante em 2025", "per person in 2025"],
+  garimpo: ["ha por 100 km²", "ha per 100 km²"],
+  federal_money: ["por habitante por ano", "per person a year"],
+  fiscal_return: ["R$ de volta por R$ 1 pago", "R$ back per R$1 paid"],
+  exports: ["US$ por habitante em 2025", "US$ per person in 2025"],
+  poverty: ["com até ½ salário mínimo", "on up to ½ minimum wage"],
+  future_heat: ["°C a mais", "°C more"],
+  future_rain: ["% de mudança", "% change"],
   natural: ["da terra", "of the land"], farmland: ["da terra", "of the land"], loss: ["da terra", "of the land"],
 };
 function lensUnit(lens) {

@@ -89,6 +89,15 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-loss` — tree stump
 - `l-clearing` — axe before a tree
 - `l-fires` — fire over ground
+- `l-royalties` — pickaxe over a coin
+- `l-garimpo` — gold pan with grains, over water
+- `l-federal_money` — domed building over a coin
+- `l-fiscal_return` — one coin going out, one coming back
+- `l-exports` — container ship
+- `l-poverty` — empty bowl under a coin
+- `l-future_heat` — sun over a rising line
+- `l-future_rain` — cloud over an up and a down arrow
+- `l-defence` — shield crossed by a border line
 
 ## Lens groups
 

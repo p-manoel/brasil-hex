@@ -36,6 +36,8 @@ const signed = (n, text) => (n < 0 ? "−" : "") + R$ + text;
 export const money = (n) => (n == null || Number.isNaN(n) ? NONE : signed(n, compact(Math.abs(n))));
 /** Full money in whole reais: R$ 1.638. (The name is the original project's; the currency is BRL.) */
 export const dollars = (n) => (n == null || Number.isNaN(n) ? NONE : signed(n, fixed(Math.abs(n), 0)));
+/** Short US dollars, for trade: US$ 5,4 bi. */
+export const usd = (n) => (n == null || Number.isNaN(n) ? NONE : (n < 0 ? "−" : "") + "US$" + (PT ? NB : "") + compact(Math.abs(n)));
 /** Mining icons carry the royalty paid (CFEM), which must not read as output. */
 export const royalty = (n) => T(`${money(n)} em royalties`, `${money(n)} in royalties`);
 export const int = (n) => fixed(n == null ? null : Math.round(n), 0);

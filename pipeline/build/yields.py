@@ -314,6 +314,12 @@ def clearing(b, idx) -> dict:
     return {"years": [data["years"][0], data["years"][-1]], "km2": round(sum(sum(r.values()) for r in rows), 1) if rows else None, "by_year": by_year}
 
 
+def mining(b, idx) -> dict:
+    """Royalties paid on what was mined in the place, in reais, and the land mines and garimpos take, in hectares."""
+    year = lambda name: (b.others[name] or {}).get("year")  # noqa: E731
+    return {"year": year("cfem"), "royalties": b.total("royalties", idx)[0], "area_year": year("mapbiomas_mined"), **{k: b.total(k, idx)[0] for k in ("garimpo_ha", "mined_ha")}}
+
+
 CLIMATE = ("temp", "warm", "cold", "rain")  # °C: yearly mean, afternoons of the hottest month, dawns of the coldest; mm a year
 
 
@@ -329,6 +335,61 @@ def climate(b, idx, place: str | None) -> dict:
     else:
         got = data["muni"][b.regic_city[idx[0]]]
     return {"years": data["years"], **{k: v if v is None else round(v) if k == "rain" else round(v, 1) for k, v in got.items()}}
+
+
+FUTURE = ("temp", "warm", "rain", "dry", "agree")  # changes from 1970-2000 to 2041-2060: °C, °C, %, %; share of the models that agree on `rain`
+
+
+def climate_future(b, idx, place: str | None) -> dict:
+    """Projected changes, placed as climate() is: a city's main municipality's seat, or the mean of a territory's land hexes. `dry` is a mean of the hexes that have it."""
+    data = b.others["worldclim_future"]
+    if data is None:
+        return {"years": None, "models": None, **dict.fromkeys(FUTURE)}
+    if place:
+        mine = [i for i, o in enumerate(b.world["owner"]) if o >= 0 and place in ("1", b.state_fips[o])]
+        rows = {k: [v for i in mine if (v := data["cells"][k][i]) is not None] for k in FUTURE}
+        got = {k: sum(v) / len(v) if len(v) >= len(mine) / 2 else None for k, v in rows.items()}
+    else:
+        got = data["muni"][b.regic_city[idx[0]]]
+    return {"years": data["years"], "models": data["models"], **{k: v if v is None else round(v, 2 if k == "agree" else 1) for k, v in got.items()}}
+
+
+FEDERAL = ("federal_town", "inss_paid", "bolsa_paid")
+
+
+def fiscal(b, idx, place: str | None) -> dict:
+    """Federal money that reached the place and federal taxes paid in it, in reais. INSS is of `inss_year`, the rest of `year`.
+
+    `state_gov` (Brazil and the states): paid to the state government. `received` adds the three parts and it; `paid` is the tax. It is not all federal
+    spending: the federal government's own staff, purchases and works, interest and tax breaks are in neither (docs/DECISIONS.md)."""
+    data = b.others["federal_transfers"]
+    parts = {k: b.total(k, idx)[0] for k in FEDERAL}
+    out = {"year": (data or {}).get("year"), "inss_year": (b.others["inss"] or {}).get("year"), **parts}
+    if place:
+        out["state_gov"] = None if data is None else sum(data["state"].values()) if place == "1" else data["state"][b.uf[idx[0]]]
+    known = [v for k, v in out.items() if k in (*FEDERAL, "state_gov")]
+    return {**out, "received": None if None in known else sum(known), "paid": b.total("federal_tax", idx)[0]}
+
+
+def exports(b, idx, place: str | None) -> dict:
+    """US dollars, at the address of the exporting company. exports.json has the products and countries. Brazil's `unplaced` has no municipality."""
+    data = b.others["comex_muni"]
+    return {"year": (data or {}).get("year"), "exports": b.total("exports", idx)[0], **({"unplaced": (data or {}).get("unplaced")} if place == "1" else {})}
+
+
+def poverty(b, idx, place: str | None) -> dict:
+    """People in homes with up to half (`poor`) and up to a quarter (`very_poor`) of a minimum wage per person, of `income_base` people. IBGE publishes the
+    Gini index for Brazil and the states only, and it cannot be averaged."""
+    gini = b.others["census_gini"]
+    return {"year": 2022, **{k: b.total(k, idx)[0] for k in ("poor", "very_poor", "income_base")}, "gini": gini["published"][place] if place and gini else None}
+
+
+def defence(b, idx) -> dict:
+    """Municipalities in the border strip, on the border line, and twin cities, of `munis`; military units on the ministry's partial list, by force."""
+    strip, units = b.others["ibge_border"], b.others["military_units"]
+    mine = [units["muni"][b.codes[i]] for i in idx if b.codes[i] in units["muni"]] if units else []
+    return {"year": (strip or {}).get("year"), "list_year": (units or {}).get("year"), "munis": len(idx), **{k: b.total(k, idx)[0] for k in ("border", "border_line", "twin", "units")},
+            "by_force": {f: sum(m[f] for m in mine) for f in ("navy", "army", "air")} if units else None}
 
 
 IDEB_STAGES = ("early", "late", "high")  # years 1-5, years 6-9, secondary school
@@ -506,7 +567,13 @@ def economy(b, idx=None, place: str | None = None) -> dict:
         "amendments": amendments(b, idx, place),
         "services": services(b, idx, place),
         "clearing": clearing(b, idx),
+        "mining": mining(b, idx),
         "climate": climate(b, idx, place),
+        "climate_future": climate_future(b, idx, place),
+        "fiscal": fiscal(b, idx, place),
+        "exports": exports(b, idx, place),
+        "poverty": poverty(b, idx, place),
+        "defence": defence(b, idx),
         "election": election(b, idx, place),
         **({"survey": survey_totals(b, idx, place), "crime": crime(b, place), "pulse": pulse(b, place)} if place else {}),
     }

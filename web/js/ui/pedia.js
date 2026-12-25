@@ -11,6 +11,7 @@ import { billsPage, congressPage } from "./power.js";
 import { payrollPage } from "./payroll.js";
 import { spendingPage } from "./spending.js";
 import { auditPage } from "./audit.js";
+import { defencePage, exportsPage, fiscalPage, miningPage, povertyPage } from "./almanacPages.js";
 import { day } from "../ext/events/lib.js";
 
 const COVER_ICON = { rainforest: "l-natural", woodland: "l-natural", cropland: "l-farmland" };
@@ -376,6 +377,11 @@ export function initPedia(data) {
       <h4>${T("Custo da construção", "Cost of building")}</h4>
       <p>${T("O painel do estado mostra quanto custa construir um metro quadrado, em material e mão de obra (Sinapi, do IBGE com a Caixa). Não inclui terreno, projeto nem lucro.", "The state panel shows what it costs to build one square metre, in materials and labour (Sinapi, by IBGE with Caixa). Land, design and profit are not included.")}</p>`}`;
     }],
+    fiscal: [T("Dinheiro da União", "Federal money"), (title) => fiscalPage({ title, h2, nation: data.nation.nation, states: data.states })],
+    exports: [T("Exportações", "Exports"), (title) => exportsPage({ title, h2, nation: data.nation.nation, states: data.states })],
+    poverty: [T("Pobreza e desigualdade", "Poverty and inequality"), (title) => povertyPage({ title, h2, nation: data.nation.nation, states: data.states })],
+    mining: [T("Mineração", "Mining"), (title) => miningPage({ title, h2, nation: data.nation.nation, states: data.states })],
+    defence: [T("Defesa e fronteiras", "Defence and borders"), (title) => defencePage({ title, h2, nation: data.nation.nation, states: data.states })],
     clearing: [T("Desmatamento", "Clearing"), (title) => {
       const c = data.nation.nation?.clearing, years = Object.entries(c?.by_year || {});
       return `
@@ -417,7 +423,15 @@ export function initPedia(data) {
       <p>${T(`<b>Os números são de antes do ano 2000.</b> Hoje faz mais calor. Também não mostram a duração da seca nem os anos extremos, e são menos seguros onde
       há poucas estações, como na Amazônia, e em serras estreitas.`,
       `<b>The numbers predate the year 2000.</b> Today is warmer. Nor do they show how long the dry season lasts or the extreme years, and they are less certain
-      where stations are few, as in the Amazon, and on narrow ranges.`)}</p>`;
+      where stations are few, as in the Amazon, and on narrow ranges.`)}</p>
+      <h4>${T("O clima em 2050", "The climate in 2050")}</h4>
+      <p>${T(`As lentes Calor em 2050 e Chuva em 2050 comparam 2041 a 2060 com 1970 a 2000. São a mediana de 24 modelos do clima global (CMIP6), ajustados pelo
+      WorldClim, num cenário em que as emissões do mundo param de crescer e só caem depois de 2050 (SSP2-4.5). É uma projeção, e não uma previsão.`,
+      `The Heat in 2050 and Rain in 2050 lenses compare 2041 to 2060 with 1970 to 2000. They are the median of 24 global climate models (CMIP6), adjusted by
+      WorldClim, under a scenario where the world's emissions stop growing and only fall after 2050 (SSP2-4.5). It is a projection, not a forecast.`)}</p>
+      <p>${T(`Sobre o calor, os modelos praticamente concordam. Sobre a chuva, não: o painel de cada lugar diz quantos apontam para o mesmo lado. Perto de 50%, é como
+      jogar uma moeda.`,
+      `On heat, the models practically agree. On rain they do not: each place's panel says how many point the same way. Near 50%, it is a coin toss.`)}</p>`;
     }],
     events: [T("Eventos e fluxos", "Events and flows"), (title) => {
       const { disasters: d, works: k, reservoirs: r, flights: f, prisons: j } = events;

@@ -63,14 +63,17 @@ export function run(base, cards, situation = "normal", months = 24) {
   for (const card of [...cards].sort((a, b) => (a.case < b.case ? -1 : 1))) {
     const share = fundedShare(card, { free });
     state.funded[card.case] = share;
-    const on = inForce(card, months, s);
-    if (!on) continue;
+    // Money that an MP already spent is not undone when the MP lapses: a one-time cost keeps what happened until then.
+    const lapsed = card.legal?.path === "mp" && !s.majority && months > 4 && card.cost.once > 0 && !card.cost.monthly;
+    const at = lapsed ? 4 : months;
+    if (!inForce(card, at, s)) continue;
     const need = (card.cost?.monthly || 0) + (card.cost?.once || 0) / Math.max(1, card.cost?.over || 1);
     free -= Math.max(0, need * share);
-    state.spent += share * ((card.cost?.monthly || 0) * months + (card.cost?.once || 0) * Math.min(1, months / Math.max(1, card.cost?.over || 1)));
+    state.spent += share * ((card.cost?.monthly || 0) * at + (card.cost?.once || 0) * Math.min(1, at / Math.max(1, card.cost?.over || 1)));
     for (const e of card.effects) {
-      const p = progress(e, months, s.speed) * share;
-      if (NATIONAL.includes(e.column)) { state.national[e.column] += e.amount * p; continue; }
+      // Opinion goes on moving, and fading, after a measure lapses.
+      if (NATIONAL.includes(e.column)) { state.national[e.column] += e.amount * progress(e, months, s.speed) * share; continue; }
+      const p = progress(e, at, s.speed) * share;
       const col = state.cols[e.column], d = (add[e.column] ??= new Float64Array(col.length));
       if (e.change === "total") shares(state, e).forEach((w, i) => { d[i] += w * e.amount * p; });
       else if (e.change === "percent") col.forEach((v, i) => { if (known(v)) d[i] += v * (e.amount / 100) * p; });

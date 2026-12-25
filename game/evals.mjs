@@ -35,9 +35,17 @@ export function format(card, base) {
   return p;
 }
 
+/** Today's national figure: a sum, or for a rate the mean weighted by residents of 15 to 19. */
+export function level(column, base) {
+  if (!COLUMNS[column]?.rate) return total(base[column]);
+  let s = 0, n = 0;
+  base[column].forEach((v, i) => { if (v != null && base.age_15[i] != null) { s += v * base.age_15[i]; n += base.age_15[i]; } });
+  return s / n;
+}
+
 /** National change of a column at full effect, before limits. */
 export function national(card, column, base) {
-  return card.effects.filter((e) => e.column === column).reduce((s, e) => s + (e.change === "percent" ? (total(base[column]) * e.amount) / 100 : e.amount), 0);
+  return card.effects.filter((e) => e.column === column).reduce((s, e) => s + (e.change === "percent" ? (level(column, base) * e.amount) / 100 : e.amount), 0);
 }
 
 const within = (v, [a, b]) => v >= a - Math.abs(a) * 1e-9 && v <= b + Math.abs(b) * 1e-9;

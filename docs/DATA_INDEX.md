@@ -29,10 +29,15 @@ is no colour map and no panel for it.
 | How each cell splits among municipalities | `weights.json` |
 | Municipal columns | `munis.json`, `munis_more.json` |
 | Totals and rates of places | `cities.json` (467), `states.json` (27), `nation.json` |
-| Colour map definitions (73) | `lenses.json` |
+| Colour map definitions (79) | `lenses.json` |
 | Economy now and forecast to 2030, federal budget 2016–2025 | `outlook.json` |
 | Congress of 2027, past votes with the government | `congress.json` |
 | 52 bills ready for the floor | `bills.json` |
+| Presidential powers with their limits, and the laws that set the rules | `powers.json` |
+| 39 ministries: duties, 2026 budget, largest actions, bodies | `ministries.json` |
+| Provisional measures and vetoes since 2019, and who writes the laws | `acts.json` |
+| Party votes with the government in 13 subjects | `positions.json` |
+| Budget amendments by kind, area and party | `amendments.json` |
 | Votes of 2024 and 2026, by state file | `votes-<uf>.json` |
 | Spending by area: towns, states, Union | `spending.json` |
 | Payroll, elected pay, judges, federal staff | `payroll.json` |
@@ -48,7 +53,7 @@ is no colour map and no panel for it.
 | Natural and built landmarks | `wonders.json` |
 | Who lives in a city, and what its districts do | `citizens.json`, `districts.json` |
 | Odd public-money values and what was found | `audit.json` |
-| Origin, licence and date of each source (95) | `sources.json` |
+| Origin, licence and date of each source (102) | `sources.json` |
 
 ## National government
 
@@ -61,7 +66,13 @@ This is what the president handles most directly, and most of it has no municipa
 | Federal spending by area | `spending.json` `union`, 28 areas, 2025; area 28 is mostly debt | none | Almanac `spending` | direct, with Congress |
 | Seats by party, majorities, votes with the government | `congress.json`; column `gov_votes` (**state**) | `gov_votes` | `power.js`; Almanac `congress` | none: it limits the player. Votes of 2023–2026 do not predict 2027 |
 | Bills | `bills.json` | none | Almanac `bills` | direct at the end: sign or veto. Amendments to the Constitution are never signed or vetoed |
-| Budget amendments | `amendments` | `amendments` | `cash.js`; Almanac `cash` | shared |
+| Budget amendments | `amendments.json`; column `amendments` (2025) | `amendments` | Almanac `amendments`; `cash.js`; Almanac `cash` | shared: 75% of 2026's are mandatory, the government sets the pace |
+| Powers of the president | `powers.json` `powers`, 29 with `needs`: alone, senate, congress, never | none | `government.js`; Almanac `powers` | this is the list of levers itself |
+| Laws the government follows | `powers.json` `laws`, 19 with how each changes | none | Almanac `laws` | shared: most need Congress |
+| Ministries and their budget | `ministries.json` | none | Almanac `ministries` | direct: appointing is a decree; `fixed` marks the spending a law sets |
+| Provisional measures and vetoes | `acts.json`: 17 measures and 85 vetoes waiting, results by year | none | Almanac `acts` | direct to issue, Congress decides |
+| Party votes by subject | `positions.json` | none | Almanac `positions` | none: the odds in a negotiation |
+| Approval of the government | column `approval` (**state**); `congress.json` `approval` | `approval` | `power.js` in the state panel | indirect: a starting mood, from a private poll |
 | Federal staff by state | `payroll.json` `states.<UF>.federal` | none | `payroll.js`; Almanac `payroll` | direct |
 | Federal works | `works.json` | none; layer `works` | `records.js`; Almanac `events` | direct |
 
@@ -86,12 +97,12 @@ Codes, not measures: `cell`, `state`, `cbsa` (city id), `region`.
 | Bolsa Família | `bolsa_familias`, `bolsa_people`, `bolsa_paid`, `households` | `bolsa_familia`, `bolsa_jobs` | `social.js`; Almanac `social` | direct |
 | BPC | `bpc` | `bpc` | `social.js` | direct, but the right to it is in the Constitution |
 | Pé-de-Meia | `pdm_students`, `pdm_paid` | `pe_de_meia` | `social.js` | direct |
-| Minha Casa, Minha Vida | `mcmv`, `mcmv_subsidised`, `mcmv_pending` | `mcmv` | `social.js`; homes still to be delivered have no colour map | direct |
+| Minha Casa, Minha Vida | `mcmv`, `mcmv_subsidised`, `mcmv_pending` | `mcmv`, `mcmv_pending` | `social.js` | direct |
 | Poverty | `poor`, `very_poor`, `income_base` | `poverty` | `fiscal.js`; Almanac `poverty` | indirect |
 | Income | `income_pc`, `income_mass`, `income_median` † | `income` | `infoPanel.js`; the median is Explorer only | indirect |
 | GDP | `gdp`, `gdp_pc`, `gap`, `gap_reason`, `va_*` † | `gdp_pc`, `gap` | `infoPanel.js` | indirect |
 | Formal jobs | `formal_total`, `jobs_net`, `f_*` †, `formal_wages` † | `jobs_balance` | `cash.js`; Almanac `cash`; wages are Explorer only | indirect |
-| Work of residents | `workers`, `uninsured_workers`, `j_*` †, `labour_force` †, `unemployed` †, `military` † | `informality` | `infoPanel.js`; municipal unemployment is from 2022 and has no colour map | indirect |
+| Work of residents | `workers`, `uninsured_workers`, `j_*` †, `labour_force`, `unemployed`, `military` † | `informality`, `unemployment` | `infoPanel.js`; municipal unemployment is from the 2022 census, the state panel has the current rate | indirect |
 | Rural credit | `rural_credit`, `pronaf` | `rural_credit` | `everyday.js` | direct |
 | Farming | `y_food`, `crop_*` †, `herd_*` † | `farmland` | farming advisor, `resources.json` marks; crop value is Explorer only | indirect |
 | Exports | `exports` | `exports` | `exports.js`; Almanac `exports` | indirect |
@@ -117,7 +128,7 @@ Codes, not measures: `cell`, `state`, `cbsa` (city id), `region`.
 | Dropout | `dropout`, `dropout_primary` | `dropout` | `everyday.js`; Almanac `everyday` | shared |
 | School scores and literacy at 7 | `ideb_early`, `ideb_late`, `ideb_high`, `child_literacy`, `child_literacy_goal` | `ideb`, `child_literacy` | `schools.js`; Almanac `schools` | shared, slow |
 | Full-time school | `enrol_public`, `full_time_public` | `full_time` | `services.js` | shared |
-| Schools without water, power, sewage or internet; nurseries | `services.json` | none | `services.js`; Almanac `services` | shared |
+| Schools without water, power, sewage or internet; nurseries | `public_schools`, `schools_offline`; the rest in `services.json` | `schools_offline` | `services.js`; Almanac `services` | shared |
 | Adult schooling | `adults25`, `degree`, `pop15`, `literate`, `edu_*` † | `degree`, `literacy` | `infoPanel.js` | none within a term |
 | Universities | `programs` †, `institutions` †, `enrol_inperson` † | none | Explorer only; the biggest are in `wonders.json` | direct for federal ones, which the data does not separate |
 | Hospital beds and doctors | `beds`, `doctors` | `beds`, `doctors` | `health.js`; Almanac `health` | shared |
@@ -132,7 +143,7 @@ Codes, not measures: `cell`, `state`, `cbsa` (city id), `region`.
 | Subject | Columns | Colour maps | Panel / Almanac | Lever |
 |---|---|---|---|---|
 | Sewage and water | `sewage`, `sewage_treated`, `water_in`, `water_lost`, `water_used`, `water_network` † | `sewage`, `sewage_treated`, `water_loss` | `services.js`; homes on the water network are Explorer only | shared |
-| Housing | `homes` †, `rented` †, `owned` †; favelas in `services.json` | none | `services.js` | shared |
+| Housing | `homes` †, `rented` †, `owned` †, `favela` | `favela` | `services.js` | shared |
 | Internet and mobile | `internet`, `net_homes`, `net_4g`, `net_5g` | `internet`, `mobile_5g` | `services.js` | shared: licences carry coverage duties |
 | Trips to work | `commuters`, `commute_long` | `commute` | City View, Explorer | none |
 | Power cuts | `outage_hours`, `outage_times`, `outage_hours_all` | `outages` | `everyday.js` | shared: federal regulator |
@@ -150,21 +161,18 @@ Codes, not measures: `cell`, `state`, `cbsa` (city id), `region`.
 | Mining | `royalties`, `garimpo_ha`, `mined_ha` | `royalties`, `garimpo` | `mining.js`; Almanac `mining` | shared |
 | Climate | `temp`, `warm`, `cold`, `rain` | `temperature`, `rain` | `infoPanel.js`; Almanac `climate` | none |
 | Projected climate | `future_*` | `future_heat`, `future_rain` | `infoPanel.js` | none |
-| Disasters and drought | `disasters.json` | none; layers `disasters`, `drought` | `records.js`; Almanac `events` | direct for the response, none for the event |
+| Disasters and drought | `floods`; `disasters.json` | `floods`; layers `disasters`, `drought` | `records.js`; Almanac `events` | direct for the response, none for the event |
 | Borders and military units | `defence`, `units`, `border` †, `border_line` †, `twin` † | `defence` | `defence.js`; Almanac `defence` | direct; the list of units is partial and from 2020 |
 
 ## In the data, but hardly shown
 
 These need no download. Those outside the municipal columns need a builder change before they can be a colour map.
 
-1. Homes contracted and not delivered (`mcmv_pending`): a clear target for the player.
-2. Municipal unemployment (`unemployed` ÷ `labour_force`), from the 2022 census.
-3. Schools without water, power, sewage or internet, and residents of favelas (`services.json`).
-4. Federal works under way and past their date (`works.json` `munis.running`, `munis.overdue`): shown in panels as counts; the map marks only
+1. Schools without water, power or sewage (`services.json`).
+2. Federal works under way and past their date (`works.json` `munis.running`, `munis.overdue`): shown in panels as counts; the map marks only
    stalled and unfinished ones.
-5. Floods by municipality (`disasters.json` `munis.floods`): the map has a layer for droughts, not for floods.
-6. Weight of the public sector in the local economy (`va_public` ÷ `va_total`), from 2021.
-7. Value of crops (`crop_value`) and formal wages (`formal_wages`).
+3. Weight of the public sector in the local economy (`va_public` ÷ `va_total`), from 2021.
+4. Value of crops (`crop_value`) and formal wages (`formal_wages`).
 
 ## Not in the data yet
 
@@ -172,17 +180,12 @@ Ideas for the president game, in suggested order. None is approved. "Open" means
 
 | # | Data | What it gives the game | Source and state |
 |---|---|---|---|
-| 1 | Federal budget by ministry, programme and action | What each ministry can spend and on what | Portal da Transparência, "Orçamento da despesa": open. The 2026 file has 26,513 rows, 38 top bodies and 1,270 actions, with approved, updated, committed and paid amounts. The Presidency's own bodies are one entry |
-| 2 | Ministries and what each controls | The cabinet, the one large power used alone | Federal organisation register (SIORG): host not allowed in the cloud, not tried. The legal duties need reading by hand |
-| 3 | Approval of the government by state | A starting popularity on the map | Genial/Quaest, 16–20/12/2026, all 27 states. A private poll quoted by the press, about the sitting president. No official series exists |
-| 4 | Party positions by subject | How each party votes on each reform | Chamber roll calls, already used by `camara_votes.py`, would need a subject for each vote. An estimate, to be labelled so |
-| 5 | Provisional measures and vetoes, with their outcome | How often Congress approves, lets lapse or overturns | Senate open data lists vetoes and provisional measures: host not allowed in the cloud, format not checked |
-| 6 | Quarterly unemployment and yearly inequality by state | Indicators that move within a term, unlike the census | IBGE SIDRA tables 6468 (3rd quarter of 2026) and 7435 (2025): open. Unemployment is already in `states.json` `pulse`; the series over time is not |
-| 7 | Novo PAC projects | Works the player can speed up, beyond the stalled ones | Casa Civil shows a dashboard; no file to download was found |
-| 8 | Fuel prices | A crisis every government faces | ANP weekly survey page: open, file not checked |
-| 9 | Vaccination by municipality | Health campaigns with a visible result | The open tables tried stop in 2022; the ministry's newer panels were not checked for a download |
-| 10 | Monthly clearing alerts (DETER) | A monthly signal, to match monthly turns | INPE TerraBrasilis: host not allowed in the cloud |
-| 11 | Imports, partners, treaties, embassies | Foreign policy, almost absent today | Comex Stat has imports and is already used for exports. Treaties and embassies: no source checked |
-| 12 | Ibama fines, BNDES loans, Incra settlements | Environment, industry and land reform | Tried on 25/12/2026 and not reachable |
+| 1 | Quarterly unemployment and yearly inequality by state | Indicators that move within a term, unlike the census | IBGE SIDRA tables 6468 (3rd quarter of 2026) and 7435 (2025): open. Unemployment is already in `states.json` `pulse`; the series over time is not |
+| 2 | Novo PAC projects | Works the player can speed up, beyond the stalled ones | Casa Civil shows a dashboard; no file to download was found |
+| 3 | Fuel prices | A crisis every government faces | ANP weekly survey page: open, file not checked |
+| 4 | Vaccination by municipality | Health campaigns with a visible result | The open tables tried stop in 2022; the ministry's newer panels were not checked for a download |
+| 5 | Monthly clearing alerts (DETER) | A monthly signal, to match monthly turns | INPE TerraBrasilis: host not allowed in the cloud |
+| 6 | Imports, partners, treaties, embassies | Foreign policy, almost absent today | Comex Stat has imports and is already used for exports. Treaties and embassies: no source checked |
+| 7 | Ibama fines, BNDES loans, Incra settlements | Environment, industry and land reform | Tried on 25/12/2026 and not reachable |
 
 Rules that link a decision to a change in a number are not data. They need studies, and an invented one must be labelled as invented.

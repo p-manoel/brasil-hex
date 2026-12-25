@@ -19,7 +19,7 @@ from ..core.store import load_interim, write_web
 from ..sources._votes import YEARS, party
 
 
-REQUIRES = ["camara_votes", "senado_votes", "camara_bills", "tse_votes", "tse"]
+REQUIRES = ["camara_votes", "senado_votes", "camara_bills", "tse_votes", "tse", "approval_poll"]
 PRODUCES = ["congress.json", "bills.json"]
 TEXTS = ROOT / "pipeline" / "data" / "bills_br.json"
 CHECKED = "2026-12-24"
@@ -92,18 +92,19 @@ def bills(selected: list[dict], texts: list[dict]) -> list[dict]:
 
 
 def build() -> None:
-    chamber, senate, listed, votes, tse = (load_interim(n) for n in REQUIRES)
+    chamber, senate, listed, votes, tse, poll = (load_interim(n) for n in REQUIRES)
     states = votes["states"]
     sen = senators(senate["senators"], states)
     elected = {o: {uf: [party(p) for _, p, office, won in s["people"] if office == o and won] for uf, s in states.items()} for o in ("fed", "loc")}
     governor = {uf: party(g["party"]) for uf, g in tse["governors"].items()}
     out = {
-        "version": 1, "sources": ["camara_votes", "senado_votes", "tse_votes", "tse"], "years": list(YEARS), "checked": CHECKED, "listed": LISTED, "majorities": MAJORITIES,
+        "version": 1, "sources": ["camara_votes", "senado_votes", "tse_votes", "tse", "approval_poll"], "years": list(YEARS), "checked": CHECKED, "listed": LISTED, "majorities": MAJORITIES,
         "seats": {"camara": ranked(p for v in elected["fed"].values() for p in v), "senado": ranked(s[1] for v in sen.values() for s in v)},
         "states": {uf: {"camara": ranked(elected["fed"][uf]), "senado": sen[uf]} for uf in sorted(states)},
         "votes": {"camara": alignment(chamber["years"]), "senado": alignment(senate["years"])},
         "assemblies": {uf: [elected["loc"][uf].count(governor[uf]), len(elected["loc"][uf])] for uf in sorted(states)},
         "councils": own_party(votes["mayors"], votes["councils"]),
+        "approval": {k: poll[k] for k in ("poll", "start", "end", "interviews", "margin", "url", "nation", "states")},
     }
     del out["votes"]["senado"]["party"]  # too few votes to compare parties
     write_web("congress.json", out)

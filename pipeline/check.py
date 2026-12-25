@@ -27,7 +27,7 @@ from .sources.capag import GRADES
 
 REQUIRED = ["world", "weights", "munis", "cities", "states", "nation", "lenses", "sources"]
 VOTES = [n.removesuffix(".json") for n in PRODUCES]  # one file per state
-OPTIONAL = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit", "exports"]
+OPTIONAL = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "powers", "ministries", "acts", "positions", "amendments", "audit", "exports"]
 ICONS_DOC = ROOT / "docs" / "ICONS.md"
 
 N_MUNIS, N_STATES, N_CITIES, SHARE = 5570, 27, 467, 65535
@@ -49,16 +49,16 @@ RATES = ["unemployment", "informality", "tenure_rented", "degree_pct", "sewage_p
 TIERS = ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"]
 MUNI_KEYS = ("cell state cbsa region tier population area_km2 pop2010 median_age income_pc gdp gdp_pc gap gap_reason workers "
              "uninsured_workers bolsa_familias households adults25 degree pop15 literate internet sewage commuters commute_long "
-             "beds violent_deaths attempted_killings undetermined_deaths transport_deaths births infant_deaths doctors dengue_2024 dengue_2025 fpm fundeb iptu iss itbi federal_tax icms_pc prison_crowding gov_votes judge_pay town_payroll town_staff credit_grade town_debt town_revenue spend_share cash_share jobs_net amendments "
+             "beds violent_deaths attempted_killings undetermined_deaths transport_deaths births infant_deaths doctors dengue_2024 dengue_2025 fpm fundeb iptu iss itbi federal_tax icms_pc prison_crowding gov_votes approval labour_force unemployed favela public_schools schools_offline floods judge_pay town_payroll town_staff credit_grade town_debt town_revenue spend_share cash_share jobs_net amendments "
              "water_in water_lost water_used sewage_treated enrol_public full_time_public net_4g net_5g child_literacy child_literacy_goal cleared royalties garimpo_ha mined_ha federal_town inss_paid bolsa_paid federal_money fiscal_return exports bolsa_people bpc pdm_students pdm_paid mcmv mcmv_subsidised mcmv_pending quilombola formal_total age_15 women women_violence femicides foreigners rural_credit pronaf dropout dropout_primary outage_hours outage_times outage_hours_all crashes crash_deaths crash_serious poor very_poor income_base units defence future_temp future_warm future_rain future_dry future_agree temp warm cold rain ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
              "rel_other rel_none rel_total y_food y_production y_gold y_science y_culture y_faith").split()
 TEXT_COLS = {"cbsa", "region", "gap_reason", "tier"}  # may hold strings (unless a lens reads them)
 SIGNED = {"jobs_net", "cash_share", "future_rain", "future_dry"}  # jobs lost, bills larger than the cash in hand, and less rain
 PARTS = [("degree", "adults25"), ("literate", "pop15"), ("sewage", "households"), ("uninsured_workers", "workers"),
-         ("commute_long", "commuters"), ("turnout", "voters"), ("infant_deaths", "births"), ("water_lost", "water_in"), ("full_time_public", "enrol_public"), ("net_5g", "net_4g"), ("net_4g", "population"), ("poor", "income_base"), ("very_poor", "poor"), ("bolsa_people", "population"), ("bpc", "population"), ("quilombola", "population"), ("mcmv_subsidised", "mcmv"), ("mcmv_pending", "mcmv_subsidised"), ("women", "population"), ("foreigners", "population"), ("pronaf", "rural_credit"), ("femicides", "violent_deaths"), ("outage_hours", "outage_hours_all")]
+         ("commute_long", "commuters"), ("turnout", "voters"), ("infant_deaths", "births"), ("water_lost", "water_in"), ("full_time_public", "enrol_public"), ("net_5g", "net_4g"), ("net_4g", "population"), ("poor", "income_base"), ("very_poor", "poor"), ("bolsa_people", "population"), ("bpc", "population"), ("quilombola", "population"), ("mcmv_subsidised", "mcmv"), ("mcmv_pending", "mcmv_subsidised"), ("women", "population"), ("foreigners", "population"), ("pronaf", "rural_credit"), ("femicides", "violent_deaths"), ("unemployed", "labour_force"), ("favela", "population"), ("schools_offline", "public_schools"), ("outage_hours", "outage_hours_all")]
 OVER_ONE = {"sewage_treated": 1.2}  # a share that can pass 100%: sewers also take in rain and well water
-LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia bolsa_jobs bpc pe_de_meia mcmv quilombola foreigners rural_credit dropout crashes women_violence outages transfers icms own_taxes federal_taxes town_payroll town_staff credit jobs_balance amendments degree literacy ideb child_literacy full_time internet mobile_5g sewage sewage_treated water_loss commute "
-            "beds infant_mortality doctors dengue violent_deaths undetermined_deaths transport_deaths prison_crowding judge_pay president turnout governor deputies gov_votes religion biome temperature rain natural farmland loss clearing fires royalties garimpo federal_money fiscal_return exports poverty future_heat future_rain defence").split()
+LENS_IDS = ("density growth age race tier income gdp_pc gap informality unemployment bolsa_familia bolsa_jobs bpc pe_de_meia mcmv mcmv_pending quilombola foreigners rural_credit dropout crashes women_violence outages transfers icms own_taxes federal_taxes town_payroll town_staff credit jobs_balance amendments degree literacy ideb child_literacy full_time schools_offline internet mobile_5g sewage sewage_treated water_loss favela commute "
+            "beds infant_mortality doctors dengue violent_deaths undetermined_deaths transport_deaths prison_crowding judge_pay president turnout governor deputies gov_votes approval religion biome temperature rain natural farmland loss clearing fires floods royalties garimpo federal_money fiscal_return exports poverty future_heat future_rain defence").split()
 LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "celsius", "category"}
 CALC_KINDS = {"ratio", "mean", "density", "change", "largest", "muni", "cell"}
 PCT_KEYS = ["forest", "open", "pasture", "crop", "mosaic", "wetland", "developed", "bare", "plantation", "loss"]
@@ -1121,6 +1121,35 @@ def check_bills(r: Report, ctx: Ctx, doc) -> None:
     bag.report(r, "bills.json", f"{len(doc['bills'])} bills in {len(doc['groups'])} themes")
 
 
+def _government(name: str, keys: list[str], lists: dict[str, list[str]], count: str):
+    """A check of the shape only: pipeline/build/government.py checks that the numbers add up. lists: dotted path of a list -> the keys each row needs."""
+    def run(r: Report, ctx: Ctx, doc) -> None:
+        bag = Bag()
+        if not bag.need(doc, ["version", "sources", *keys], "top level"):
+            return bag.report(r, f"{name}.json", "")
+        if ctx.source_ids is not None and (bad := [s for s in doc["sources"] if s not in ctx.source_ids]):
+            bag.add("source not in sources.json", ", ".join(bad))
+        for path, need in lists.items():
+            rows = doc
+            for k in path.split("."):
+                rows = rows[k]
+            for row in rows:
+                who = str(row.get("id") or row.get("number") or row.get("name"))
+                if bag.need(row, need, path, who) and any(k.endswith("_en") and not (str(row[k]).strip() and str(row[k[:-3]]).strip()) for k in need):
+                    bag.add(f"{path}: empty text", who)
+        bag.report(r, f"{name}.json", f"{len(doc[count] if count in doc else doc['measures']['open'])} {count}")
+    return run
+
+
+NAMES = ["name", "name_en"]
+check_powers = _government("powers", ["groups", "powers", "laws"], {"groups": ["id", *NAMES], "powers": ["id", "group", "art", "needs", *NAMES, "how", "how_en", "limit", "limit_en"],
+                           "laws": ["id", "kind", "number", "year", "url", "ministries", *NAMES, "says", "says_en", "change", "change_en"]}, "powers")
+check_ministries = _government("ministries", ["year", "day", "nation", "budgets", "ministries"], {"ministries": ["id", "short", *NAMES, "does", "does_en", "duties", "budget", "bodies", "actions"]}, "ministries")
+check_acts = _government("acts", ["day", "measures", "vetoes", "authors"], {"measures.open": ["number", "year", "date", "until", "credit", "money", *NAMES], "vetoes.open": ["number", "year", "date", "total", *NAMES]}, "measures waiting")
+check_positions = _government("positions", ["years", "listed", "subjects"], {"subjects": ["id", *NAMES, "votes", "nation", "party"]}, "subjects")
+check_amendments = _government("amendments", ["years", "kinds", "subject_year", "subjects", "party_years", "parties"], {"subjects": [*NAMES, "money", "kinds"]}, "subjects")
+
+
 def check_outlook(r: Report, ctx: Ctx, doc) -> None:
     bag = Bag()
     if not bag.need(doc, ["version", "sources", "note", "note_en", "years", "forecast_date", "indicators", "budget"], "top level"):
@@ -1235,7 +1264,7 @@ CHECKS = {
     "lenses": check_lenses, "sources": check_sources, "citizens": check_citizens, "districts": check_districts,
     "infrastructure": check_infrastructure, "protected": check_protected, "resources": check_resources,
     "wonders": check_wonders, "flights": check_flights, "reservoirs": check_reservoirs, "disasters": check_disasters,
-    "works": check_works, "prisons": check_prisons, "outlook": check_outlook, "services": check_services, "spending": check_spending, "payroll": check_payroll, "state_gov": check_state_gov, "congress": check_congress, "bills": check_bills, "audit": check_audit, "exports": check_exports,
+    "works": check_works, "prisons": check_prisons, "outlook": check_outlook, "services": check_services, "spending": check_spending, "payroll": check_payroll, "state_gov": check_state_gov, "congress": check_congress, "bills": check_bills, "powers": check_powers, "ministries": check_ministries, "acts": check_acts, "positions": check_positions, "amendments": check_amendments, "audit": check_audit, "exports": check_exports,
 }
 
 
@@ -1413,7 +1442,7 @@ def check_budgets(r: Report, web_dir: Path) -> None:
     if any(sizes[n] for n in VOTES):
         big = max(VOTES, key=sizes.get)
         (r.ok if sizes[big] <= VOTES_BUDGET else r.warn)(f"votes-<uf>.json: {big}.json is the largest, {sizes[big]:.0f} kB gzip (budget {VOTES_BUDGET} each, one is loaded at a time)")
-    free = [n for n in ("citizens", "protected", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit", "exports") if sizes[n]]
+    free = [n for n in ("citizens", "protected", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "powers", "ministries", "acts", "positions", "amendments", "audit", "exports") if sizes[n]]
     if free:
         r.note("no stated budget: " + ", ".join(f"{n}.json {sizes[n]:.0f} kB gzip" for n in free))
     r.note(f"web/data total: {sum(sizes.values()):.0f} kB gzip")

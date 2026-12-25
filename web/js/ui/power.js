@@ -69,9 +69,12 @@ const notNext = () => T("Mostra a relação com o governo de 2023 a 2026. Não p
   "It shows the relation with the government of 2023 to 2026. It does not predict how the Congress of 2027 will vote with the next government.");
 
 /** v: congress.json votes; uf: the state. */
-export function alignmentHtml(v, uf) {
+export function alignmentHtml(v, uf, poll = null) {
   const c = v.camara, s = v.senado, mine = c.uf[uf], sen = s.uf[uf];
-  return `${statRow("l-gov_votes", "•", T("Deputados, votações disputadas", "Deputies, contested roll calls"), share(mine.contested), share(c.nation.contested.count), pct, null)}${
+  return `${poll ? `${statRow("l-approval", "👍", T("Aprovação do governo", "Approval of the government"), poll.states[uf] / 100, poll.nation[0] / 100, (x) => pct(x, 0), null)}${
+    note(T(`Pesquisa ${poll.poll} de ${day(poll.start)} a ${day(poll.end)}, com margem de ${poll.margin[0]} a ${poll.margin[1]} pontos. Não é um dado oficial.`,
+      `${poll.poll} poll of ${day(poll.start)} to ${day(poll.end)}, with a margin of ${poll.margin[0]} to ${poll.margin[1]} points. It is not an official figure.`))}` : ""}${
+    statRow("l-gov_votes", "•", T("Deputados, votações disputadas", "Deputies, contested roll calls"), share(mine.contested), share(c.nation.contested.count), pct, null)}${
     statRow("l-gov_votes", "•", T("Deputados, todas as votações", "Deputies, all roll calls"), share(mine.all), share(c.nation.all.count), pct, null)}${
     note(T(`Parcela dos votos iguais ao que o governo pediu, em ${int(c.nation.all.votes)} votações do plenário da Câmara, ${int(c.nation.contested.votes)} delas disputadas. Faltas não contam.`,
       `Share of votes that matched what the government asked for, in ${int(c.nation.all.votes)} roll calls on the Chamber's floor, ${int(c.nation.contested.votes)} of them contested. Absences are not counted.`))}${
@@ -111,7 +114,9 @@ export function nationHtml(d) {
     note(T(`Nenhum partido tem maioria sozinho: os dois maiores na Câmara, ${partyName(top[0])} e ${partyName(next[0])}, têm ${top[1]} e ${next[1]} das ${m.absolute[0]} cadeiras que formam a maioria.`,
       `No party has a majority alone: the two biggest in the Chamber, ${partyName(top[0])} and ${partyName(next[0])}, have ${top[1]} and ${next[1]} of the ${m.absolute[0]} seats that make a majority.`))}
     <p class="pw-links"><button type="button" class="yr-more" data-almanac="congress">${T("Ver o Congresso de 2027", "See the Congress of 2027")}</button>
-    <button type="button" class="yr-more" data-almanac="bills">${T("Ver projetos prontos para votar", "See bills ready to be voted")}</button></p>`;
+    <button type="button" class="yr-more" data-almanac="bills">${T("Ver projetos prontos para votar", "See bills ready to be voted")}</button>
+    <button type="button" class="yr-more" data-almanac="powers">${T("Ver os poderes do presidente", "See the president's powers")}</button>
+    <button type="button" class="yr-more" data-almanac="ministries">${T("Ver os ministérios", "See the ministries")}</button></p>`;
 }
 
 const cell = (p) => `<td class="num">${p ? pct(share(p)) : "–"}</td>`;
@@ -207,7 +212,7 @@ export function billsPage(d) {
 const TITLES = {
   assembly: (at) => (at === "DF" ? T("Câmara Legislativa", "Legislative Chamber") : T("Assembleia Legislativa", "State assembly")),
   delegation: () => T("Deputados e senadores de 2027", "Deputies and senators of 2027"),
-  alignment: () => T("Votos com o governo federal, 2023 a 2026", "Votes with the federal government, 2023 to 2026"),
+  alignment: () => T("Relação com o governo federal", "Relation with the federal government"),
   council: (at) => (at ? T(`Câmara Municipal de ${at}`, `City council of ${at}`) : T("Câmara Municipal", "City council")),
   nation: () => T("Congresso de 2027", "Congress of 2027"),
 };
@@ -229,7 +234,7 @@ export function mountPower(root, at, loadData, openAlmanac = null) {
           if (!s.isConnected) continue;
           const id = s.dataset.power;
           s.innerHTML = id === "assembly" ? assemblyHtml(d.state.loc_parties.filter((x) => x[2]).map((x) => [x[0], x[2]]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)), at.governor)
-            : id === "council" ? councilHtml(d.munis[at.id], String(at.id)) : id === "delegation" ? delegationHtml(d.states[at.uf], d.checked) : id === "alignment" ? alignmentHtml(d.votes, at.uf) : nationHtml(d);
+            : id === "council" ? councilHtml(d.munis[at.id], String(at.id)) : id === "delegation" ? delegationHtml(d.states[at.uf], d.checked) : id === "alignment" ? alignmentHtml(d.votes, at.uf, d.approval) : nationHtml(d);
           s.querySelectorAll("[data-almanac]").forEach((b) => (openAlmanac ? (b.onclick = () => openAlmanac(b.dataset.almanac)) : b.remove()));
         }
       }).catch(() => slots.forEach((s) => {

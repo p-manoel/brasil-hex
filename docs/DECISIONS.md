@@ -338,6 +338,27 @@ Sources: the Chamber's roll calls and bills (`camara_votes`, `camara_bills`), th
 - **The summaries are written by hand,** from the latest committee or floor text in the Chamber, because official titles are often stale, and from the original text in the Senate. They say what the text does, with no judgement.
 - To update: change `DAY` in `camara_bills.py`, run fetch and process for the three sources, and write the summaries that the build asks for.
 
+### Powers, ministries, provisional measures and amendments
+
+Sources: `congress_acts`, `camara_themes`, `camara_authors`, `amendment_kinds`, `federal_budget`, `siorg`, `approval_poll`. Builder: `government.py`. Hand-written texts: `powers_br.json`, `ministries_br.json`, `acts_br.json`, `approval_br.json` in `pipeline/data`.
+
+- **Powers were read in the Constitution's current text** (Senate, legis.senado.leg.br, 25 December 2026, with the amendments of that month) and each names its article. They are summaries: the page says so. A power the president does not have is listed too (`needs: never`), because the player will look for it.
+- **`fixed` (mandatory) on a budget action is our reading,** not a field of the source: a law or the Constitution sets who receives and how much. Programmes the government sizes itself, such as Pé-de-Meia, are not marked.
+- **39 ministers have 34 budgets.** The five bodies of the Presidency share one budget, and so do Justice and Public Security, which was split off by MP 1.405 of 4 December 2026, after the budget was made. Shared budgets are shown as shared and never added twice.
+  If Congress lets that measure lapse, Public Security goes back to Justice: change `ministries_br.json`.
+- **Paid means paid out of the 2026 budget,** without bills of earlier years, up to the day of the download. Of the R$ 5,468 bn paid, R$ 2,395 bn is debt, mostly new bonds that replace old ones: the page says it.
+- **A measure that lapsed is not always a defeat:** the content often passes in another bill, and extraordinary credit is usually spent before the deadline. So credits are counted apart and the page says both things.
+- **The date a measure lapses is computed:** 120 days that count the day of publication and stop in the recess (23 December to 1 February, 18 to 31 July). It matches at least nine in ten of the measures of 2022 to 2025 that lapsed over a summer recess.
+  In winter Congress often skips the recess, and the date can be 14 days early or late.
+- **A veto with any provision still undecided counts as waiting,** even if Congress has voted on the rest (14/2023, 12/2026 and 13/2026). "In part" means some provisions were overturned.
+- **Subjects of a roll call are those the Chamber gives to the bill.** A bill can have several, so they overlap and do not add up. Only contested roll calls count. A party needs 500 votes in a subject to have a figure. It says how often a party followed the
+  government's request, not whether it was for or against the subject.
+- **Amendments leave this pipeline only as sums by kind, area and party.** The party is the author's last one from 2023 to 2026. Parties start in 2024, because the previous Congress wrote the amendments of 2023. Every member has the same quota, so a party's
+  amount follows its size.
+- **`approval` is a private poll typed from the press,** a figure of the state repeated on its municipalities. No official series exists. Each state has a margin of 2 to 3 points. It has no file to cite, which `check` warns about.
+- **Six colour maps use data that was already here:** unemployment (2022 census, not the current rate), homes to deliver, public schools without internet, residents of favelas, floods on file and approval.
+- To update: run fetch and process for the sources; the build stops and names each measure or veto that needs a text, and each text that is no longer needed.
+
 ### Water, sewage and rubbish
 
 Source: the Ministry of Cities' SINISA 2026, year 2025 (`sinisa`). Companies and city halls declare everything themselves.

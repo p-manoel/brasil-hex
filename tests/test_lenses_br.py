@@ -11,11 +11,11 @@ from pipeline.build import lenses as L
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "lens_cases.json").read_text())
 WEB = Path(__file__).parent.parent / "web" / "data"
-IDS = ["density", "growth", "age", "race", "quilombola", "foreigners", "tier", "income", "gdp_pc", "gap", "informality", "bolsa_familia", "bolsa_jobs", "bpc", "pe_de_meia", "mcmv", "transfers", "icms", "federal_money", "fiscal_return", "exports", "rural_credit", "poverty", "own_taxes",
-       "federal_taxes", "town_payroll", "town_staff", "credit", "jobs_balance", "amendments", "degree", "literacy", "ideb", "child_literacy", "dropout", "full_time", "internet", "mobile_5g", "sewage",
-       "sewage_treated", "water_loss", "commute", "beds", "infant_mortality", "doctors", "dengue", "violent_deaths", "undetermined_deaths", "transport_deaths", "crashes", "women_violence", "outages", "prison_crowding", "judge_pay",
-       "president", "turnout", "governor", "deputies", "gov_votes", "religion", "biome", "temperature", "rain", "future_heat", "future_rain", "defence", "natural", "farmland", "loss", "clearing",
-       "fires", "royalties", "garimpo"]
+IDS = ["density", "growth", "age", "race", "quilombola", "foreigners", "tier", "income", "gdp_pc", "gap", "informality", "unemployment", "bolsa_familia", "bolsa_jobs", "bpc", "pe_de_meia", "mcmv", "mcmv_pending", "transfers", "icms", "federal_money", "fiscal_return", "exports", "rural_credit", "poverty", "own_taxes",
+       "federal_taxes", "town_payroll", "town_staff", "credit", "jobs_balance", "amendments", "degree", "literacy", "ideb", "child_literacy", "dropout", "full_time", "schools_offline", "internet", "mobile_5g", "sewage",
+       "sewage_treated", "water_loss", "favela", "commute", "beds", "infant_mortality", "doctors", "dengue", "violent_deaths", "undetermined_deaths", "transport_deaths", "crashes", "women_violence", "outages", "prison_crowding", "judge_pay",
+       "president", "turnout", "governor", "deputies", "gov_votes", "approval", "religion", "biome", "temperature", "rain", "future_heat", "future_rain", "defence", "natural", "farmland", "loss", "clearing",
+       "fires", "floods", "royalties", "garimpo"]
 S = L.SHARE
 WORLD = {"owner": [0, 0, 0, -1, -2], "county": [0, 1, 2, -1, -1], "biome": [1, 2, 3, 0, 0], "cover": [1, 1, 0, 0, 0],
          "pct": {"forest": [60, 10, 0, 0, 0], "open": [5, 30, 0, 0, 0]}}

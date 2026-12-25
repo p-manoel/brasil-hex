@@ -59,10 +59,10 @@ def extra(b) -> list[dict]:
             **{k: got("siconfi").get(k) if got("siconfi") else None for k in OWN_TAXES}, "federal_tax": got("receita").get("total"), "icms_pc": None, **dict.fromkeys(("royalties", "garimpo_ha", "mined_ha")),
             **dict.fromkeys(("exports", "inss_paid", "federal_money", "fiscal_return", "poor", "very_poor", "income_base", "border", "border_line", "twin", "units", "defence")),
             "federal_town": (got("federal_transfers") + got("transfers")["fpm"]) if got("federal_transfers") and got("transfers") else None, "bolsa_paid": got("bolsa_paid") or None, **{f"future_{k}": got("worldclim_future").get(k) for k in FUTURE},
-            "prison_crowding": None, "gov_votes": None, "judge_pay": None,  # its state's are in the state panel
+            "prison_crowding": None, "gov_votes": None, "approval": None, "judge_pay": None,  # its state's are in the state panel
             **dict.fromkeys(("credit_grade", "town_debt", "town_revenue", "spend_share", "cash_share")), "jobs_net": got("caged").get("net"), "amendments": got("amendments") or None,
             **{k: got("sinisa").get(k) for k in ("water_in", "water_lost", "water_used", "sewage_treated")},
-            **{k: got("school_census").get(k) for k in ("enrol_public", "full_time_public")}, "net_4g": None, "net_5g": None,
+            **{k: got("school_census").get(k) for k in ("enrol_public", "full_time_public", "public_schools")}, "schools_offline": got("school_census").get("no_internet"), **dict.fromkeys(("favela", "labour_force", "unemployed", "floods")), "net_4g": None, "net_5g": None,
             "town_payroll": round(sum(got("siconfi_payroll")[k] * s for k, s in (("payroll", 1), ("retired", -1), ("survivors", -1)))) if got("siconfi_payroll") else None, "town_staff": (got("munic") or {}).get("total"),
             **{k: got("worldclim").get(k) for k in CLIMATE},
             **{f"crop_{k}": crops[f"214|{c}"] for k, c in CROPS.items()}, "crop_value": t["pam_total"]["muni"][code]["215|-"] * 1000,
@@ -192,6 +192,16 @@ def main_fields() -> list[dict]:
         _f("gov_votes", ("Votos com o governo dos deputados do estado", "Votes with the government by the state's deputies"), ("dos votos em votações disputadas", "of votes in contested roll calls"), "2023–2026", "residence", "mean", "camara_votes",
            "Parcela dos votos dos deputados federais do estado iguais ao que o governo pediu no plenário da Câmara, em votações disputadas. É o mesmo valor em todos os municípios do estado.",
            "Share of votes by the state's federal deputies that matched what the government asked for on the Chamber's floor, in contested roll calls. The value is the same in every municipality of the state.", "pct"),
+        _f("approval", ("Aprovação do governo federal no estado", "Approval of the federal government in the state"), ("dos eleitores", "of voters"), 2026, "residence", "mean", "approval_poll",
+           "Parcela dos entrevistados no estado que aprova o governo federal, em pesquisa Genial/Quaest de dezembro de 2026. É o mesmo valor em todos os municípios do estado, com margem de 2 a 3 pontos.",
+           "Share of people interviewed in the state who approve of the federal government, in a Genial/Quaest poll of December 2026. The value is the same in every municipality of the state, with a margin of 2 to 3 points.", "pct"),
+        _f("labour_force", ("Força de trabalho", "Labour force"), PEOPLE, 2022, r, "sum", "sidra", "Moradores de 14 anos ou mais que trabalham ou procuram trabalho.", "Residents aged 14 and over who work or look for work."),
+        _f("unemployed", ("Desocupados", "Unemployed"), PEOPLE, 2022, r, "sum", "sidra", "Moradores que procuram trabalho e não encontraram.", "Residents who look for work and have not found it."),
+        _f("favela", ("Moradores de favelas", "Residents of favelas"), PEOPLE, 2022, "residence", "sum", "census_city", "Moradores de favelas e comunidades urbanas no Censo 2022.", "Residents of favelas and urban communities in the 2022 census."),
+        _f("public_schools", ("Escolas públicas", "Public schools"), ("escolas", "schools"), 2025, "territory", "sum", "school_census", "Escolas federais, estaduais e municipais de educação básica em atividade.", "Federal, state and municipal basic-education schools in operation."),
+        _f("schools_offline", ("Escolas públicas sem internet", "Public schools without internet"), ("escolas", "schools"), 2025, "territory", "sum", "school_census", "Escolas públicas que declararam não ter internet.", "Public schools that declared they have no internet."),
+        _f("floods", ("Registros de enchente", "Flood records"), ("registros", "records"), "1991–2025", "territory", "sum", "disasters", "Registros de enchente, inundação, alagamento e enxurrada enviados à Defesa Civil de 1991 a 2025. Depende de a prefeitura registrar.",
+           "Records of floods and flash floods sent to the civil defence from 1991 to 2025. It depends on the town hall filing them."),
         _f("town_payroll", ("Folha da prefeitura, só quem trabalha", "Town hall's payroll, people at work only"), "brl", 2025, t, "sum", "siconfi_payroll",
            "Gasto com pessoal da ativa da prefeitura, da Câmara e dos demais órgãos do município em 2025: tudo o que foi pago direto a pessoal, menos aposentadorias e pensões. Vazio quando não há contas utilizáveis. Brasília não tem prefeitura.",
            "Spending on people at work for the town hall, the council and the municipality's other bodies in 2025: everything paid directly to staff, less retirement and survivors' pensions. Empty without usable accounts. Brasília has no town hall.", "brl"),
@@ -287,8 +297,6 @@ def more_fields() -> list[dict]:
         _f("va_total", ("Valor adicionado, total", "Value added, total"), "brl", 2021, t, "sum", "sidra", "2021 é o último ano publicado por setor.", "2021 is the last year published by sector.", "brl"),
         *(_f(f"va_{k}", (v[1], v[2]), "brl", 2021, t, "sum", "sidra", "Valor adicionado do setor em 2021, o último ano publicado.", "The sector's value added in 2021, the last year published.", "brl") for k, v in SECTORS.items()),
         _f("income_median", ("Renda mediana por pessoa", "Median income per person"), "brl", 2022, r, "mean", "sidra", "Metade dos moradores vive com menos do que isso por mês.", "Half of residents live on less than this per month.", "brl"),
-        _f("labour_force", ("Força de trabalho", "Labour force"), PEOPLE, 2022, r, "sum", "sidra", "Moradores de 14 anos ou mais que trabalham ou procuram trabalho.", "Residents aged 14 and over who work or look for work."),
-        _f("unemployed", ("Desocupados", "Unemployed"), PEOPLE, 2022, r, "sum", "sidra", "Moradores que procuram trabalho e não encontraram.", "Residents who look for work and have not found it."),
         _f("military", ("Militares residentes", "Resident military"), PEOPLE, 2022, r, "sum", "sidra", "Militares das Forças Armadas, policiais militares e bombeiros militares, onde moram.", "Members of the armed forces, military police and military fire service, where they live."),
         _f("homes", ("Domicílios (base da ocupação)", "Homes (tenure base)"), HOMES, 2022, r, "sum", "sidra"),
         _f("rented", ("Alugados", "Rented"), HOMES, 2022, r, "sum", "sidra"),
@@ -308,7 +316,7 @@ def more_fields() -> list[dict]:
     ]
 
 
-DIGITS = {**dict.fromkeys(("dropout", "dropout_primary"), 1), **dict.fromkeys(("outage_hours", "outage_times", "outage_hours_all"), 2), "income_mass": -3, "gov_votes": 3, "town_debt": -3, "town_payroll": -3, "town_revenue": -3, "area_km2": 1, "median_age": 1, **{f"ideb_{k}": 1 for k in IDEB_STAGES}, **dict.fromkeys(("water_in", "water_lost", "water_used", "sewage_treated"), 1), "cleared": 2, "garimpo_ha": 1, "mined_ha": 1, "fiscal_return": 2, **dict.fromkeys(("future_temp", "future_warm", "future_agree"), 2), "future_rain": 1, "future_dry": 1, "temp": 1, "warm": 1, "cold": 1, "child_literacy": 1, "child_literacy_goal": 1, "spend_share": 1, "cash_share": 1, "income_pc": 2, "income_median": 2, "gap": 2}
+DIGITS = {**dict.fromkeys(("dropout", "dropout_primary"), 1), **dict.fromkeys(("outage_hours", "outage_times", "outage_hours_all"), 2), "income_mass": -3, "gov_votes": 3, "approval": 2, "town_debt": -3, "town_payroll": -3, "town_revenue": -3, "area_km2": 1, "median_age": 1, **{f"ideb_{k}": 1 for k in IDEB_STAGES}, **dict.fromkeys(("water_in", "water_lost", "water_used", "sewage_treated"), 1), "cleared": 2, "garimpo_ha": 1, "mined_ha": 1, "fiscal_return": 2, **dict.fromkeys(("future_temp", "future_warm", "future_agree"), 2), "future_rain": 1, "future_dry": 1, "temp": 1, "warm": 1, "cold": 1, "child_literacy": 1, "child_literacy_goal": 1, "spend_share": 1, "cash_share": 1, "income_pc": 2, "income_median": 2, "gap": 2}
 
 
 def values(b, key: str) -> list:

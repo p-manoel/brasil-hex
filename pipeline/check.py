@@ -44,20 +44,20 @@ INDUSTRY_KEYS = ("agriculture mining manufacturing electricity water constructio
 SECTOR_KEYS = ["agro", "industry", "services", "public"]
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth", *YIELD_KEYS]
 ECON_KEYS = ("population pop2010 growth growth_years yields workers jobs formal_jobs formal_total income_pc unemployment "
-             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety health ideb child_literacy transfers taxes credit jobs_balance amendments clearing mining climate climate_future fiscal exports poverty defence social quilombola election services").split()
+             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety health ideb child_literacy transfers taxes credit jobs_balance amendments clearing mining climate climate_future fiscal exports poverty defence social quilombola rural_credit dropout outages crashes women foreigners election services").split()
 RATES = ["unemployment", "informality", "tenure_rented", "degree_pct", "sewage_pct", "internet_pct"]
 TIERS = ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"]
 MUNI_KEYS = ("cell state cbsa region tier population area_km2 pop2010 median_age income_pc gdp gdp_pc gap gap_reason workers "
              "uninsured_workers bolsa_familias households adults25 degree pop15 literate internet sewage commuters commute_long "
              "beds violent_deaths attempted_killings undetermined_deaths transport_deaths births infant_deaths doctors dengue_2024 dengue_2025 fpm fundeb iptu iss itbi federal_tax icms_pc prison_crowding gov_votes judge_pay town_payroll town_staff credit_grade town_debt town_revenue spend_share cash_share jobs_net amendments "
-             "water_in water_lost water_used sewage_treated enrol_public full_time_public net_4g net_5g child_literacy child_literacy_goal cleared royalties garimpo_ha mined_ha federal_town inss_paid bolsa_paid federal_money fiscal_return exports bolsa_people bpc pdm_students pdm_paid mcmv mcmv_subsidised mcmv_pending quilombola formal_total age_15 poor very_poor income_base units defence future_temp future_warm future_rain future_dry future_agree temp warm cold rain ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
+             "water_in water_lost water_used sewage_treated enrol_public full_time_public net_4g net_5g child_literacy child_literacy_goal cleared royalties garimpo_ha mined_ha federal_town inss_paid bolsa_paid federal_money fiscal_return exports bolsa_people bpc pdm_students pdm_paid mcmv mcmv_subsidised mcmv_pending quilombola formal_total age_15 women women_violence femicides foreigners rural_credit pronaf dropout dropout_primary outage_hours outage_times outage_hours_all crashes crash_deaths crash_serious poor very_poor income_base units defence future_temp future_warm future_rain future_dry future_agree temp warm cold rain ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
              "rel_other rel_none rel_total y_food y_production y_gold y_science y_culture y_faith").split()
 TEXT_COLS = {"cbsa", "region", "gap_reason", "tier"}  # may hold strings (unless a lens reads them)
 SIGNED = {"jobs_net", "cash_share", "future_rain", "future_dry"}  # jobs lost, bills larger than the cash in hand, and less rain
 PARTS = [("degree", "adults25"), ("literate", "pop15"), ("sewage", "households"), ("uninsured_workers", "workers"),
-         ("commute_long", "commuters"), ("turnout", "voters"), ("infant_deaths", "births"), ("water_lost", "water_in"), ("full_time_public", "enrol_public"), ("net_5g", "net_4g"), ("net_4g", "population"), ("poor", "income_base"), ("very_poor", "poor"), ("bolsa_people", "population"), ("bpc", "population"), ("quilombola", "population"), ("mcmv_subsidised", "mcmv"), ("mcmv_pending", "mcmv_subsidised")]
+         ("commute_long", "commuters"), ("turnout", "voters"), ("infant_deaths", "births"), ("water_lost", "water_in"), ("full_time_public", "enrol_public"), ("net_5g", "net_4g"), ("net_4g", "population"), ("poor", "income_base"), ("very_poor", "poor"), ("bolsa_people", "population"), ("bpc", "population"), ("quilombola", "population"), ("mcmv_subsidised", "mcmv"), ("mcmv_pending", "mcmv_subsidised"), ("women", "population"), ("foreigners", "population"), ("pronaf", "rural_credit"), ("femicides", "violent_deaths"), ("outage_hours", "outage_hours_all")]
 OVER_ONE = {"sewage_treated": 1.2}  # a share that can pass 100%: sewers also take in rain and well water
-LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia bolsa_jobs bpc pe_de_meia mcmv quilombola transfers icms own_taxes federal_taxes town_payroll town_staff credit jobs_balance amendments degree literacy ideb child_literacy full_time internet mobile_5g sewage sewage_treated water_loss commute "
+LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia bolsa_jobs bpc pe_de_meia mcmv quilombola foreigners rural_credit dropout crashes women_violence outages transfers icms own_taxes federal_taxes town_payroll town_staff credit jobs_balance amendments degree literacy ideb child_literacy full_time internet mobile_5g sewage sewage_treated water_loss commute "
             "beds infant_mortality doctors dengue violent_deaths undetermined_deaths transport_deaths prison_crowding judge_pay president turnout governor deputies gov_votes religion biome temperature rain natural farmland loss clearing fires royalties garimpo federal_money fiscal_return exports poverty future_heat future_rain defence").split()
 LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "celsius", "category"}
 CALC_KINDS = {"ratio", "mean", "density", "change", "largest", "muni", "cell"}
@@ -1350,13 +1350,15 @@ def _check_sums(r: Report, ctx: Ctx) -> None:
     cols, state = ctx.cols, ctx.cols.get("state")
     if not (cols and (nat or states)):
         return
-    fields = {k: (k, None) for k in ("population", "pop2010", "workers", "formal_total", "gdp", "area_km2", "quilombola")}
+    fields = {k: (k, None) for k in ("population", "pop2010", "workers", "formal_total", "gdp", "area_km2", "quilombola", "foreigners")}
     for group, prefix, keys in (("yields", "y_", YIELD_KEYS), ("jobs", "j_", INDUSTRY_KEYS),
                                 ("formal_jobs", "f_", INDUSTRY_KEYS[:-1]), ("gdp_by_sector", "va_", SECTOR_KEYS), ("mining", "", ("royalties", "garimpo_ha", "mined_ha")),
                                 ("fiscal", "", ("federal_town", "inss_paid", "bolsa_paid")), ("exports", "", ("exports",)), ("poverty", "", ("poor", "very_poor", "income_base")),
                                 ("defence", "", ("border", "border_line", "twin", "units")),
                                 ("social", "", ("bolsa_familias", "bolsa_people", "bpc", "pdm_students", "pdm_paid", "mcmv", "mcmv_subsidised", "mcmv_pending"))):
         fields.update({f"{prefix}{k}": (group, k) for k in keys})
+    fields.update({"rural_credit": ("rural_credit", "total"), "pronaf": ("rural_credit", "pronaf"), "crashes": ("crashes", "crashes"), "crash_deaths": ("crashes", "deaths"), "crash_serious": ("crashes", "serious"),
+                   "women": ("women", "women"), "women_violence": ("women", "notified"), "femicides": ("women", "femicides")})
     rows = [("nation", nat, range(N_MUNIS))] if nat else []
     if state:
         rows += [(s.get("abbr"), s, [i for i, v in enumerate(state) if v == n]) for n, s in enumerate(states)]

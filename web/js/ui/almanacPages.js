@@ -1,6 +1,6 @@
 // Almanac pages about federal money, exports, poverty, social programmes, mining and defence. Each takes {title, h2, nation: nation.json's nation, states: states.json}
 // and returns HTML; pedia.js lists them.
-import { compact, esc, fixed, int, money, pct, usd } from "../format.js";
+import { compact, dollars, esc, fixed, int, money, pct, usd } from "../format.js";
 import { T } from "../i18n.js";
 import { fiscalReturn } from "./fiscal.js";
 import { reliance } from "./social.js";
@@ -103,4 +103,22 @@ export function socialPage({ title, h2, nation: n, states }) {
     <p>${T("A maior parte são financiamentos, que dependem de renda e emprego, e por isso o programa pesa mais em cidades médias do Centro-Sul do que onde a moradia é pior. As subsidiadas vão para as famílias mais pobres.",
       "Most of them are loans, which depend on income and jobs, so the programme weighs more in mid-sized towns of the Centre-South than where housing is worst. The subsidised ones go to the poorest families.")}</p>
     <p class="muted">${T("Fontes: MDS, Portal da Transparência, Ministério das Cidades e IBGE.", "Sources: MDS, Portal da Transparência, Ministry of Cities and IBGE.")}</p>`;
+}
+
+/** Power, roads, violence against women, dropout, rural credit and immigrants, by state. */
+export function everydayPage({ title, h2, nation: n, states }) {
+  if (n?.outages?.hours == null) return h2("l-outages", "🔌", title);
+  const women = (o) => (o.women.notified / o.women.women) * 1e4, credit = (o) => o.rural_credit.total / o.population;
+  const row = (name, o) => [name, `${fixed(o.outages.hours, 1)} h`, int(o.crashes.deaths), fixed(women(o), 0), fixed((o.women.femicides / o.women.women) * (1e5 / 3), 1), pct(o.dropout.secondary / 100), dollars(credit(o)), fixed((o.foreigners / o.population) * 1000, 1)];
+  return `${h2("l-outages", "🔌", title)}
+    <p>${T(`Em 2025, cada cliente ficou em média ${fixed(n.outages.hours, 1)} horas sem energia, em ${fixed(n.outages.times, 1)} quedas. Com temporais e emergências, foram ${fixed(n.outages.hours_all, 1)} horas. Nas rodovias federais, ${int(n.crashes.crashes)} acidentes mataram ${int(n.crashes.deaths)} pessoas.`,
+      `In 2025 each customer went ${fixed(n.outages.hours, 1)} hours without power on average, in ${fixed(n.outages.times, 1)} cuts. With storms and emergencies it was ${fixed(n.outages.hours_all, 1)} hours. On federal highways, ${int(n.crashes.crashes)} crashes killed ${int(n.crashes.deaths)} people.`)}</p>
+    <p>${T(`Os bancos contrataram ${money(n.rural_credit.total)} em crédito rural, dos quais ${money(n.rural_credit.pronaf)} pelo Pronaf. ${pct(n.dropout.secondary / 100)} dos alunos do ensino médio deixaram a escola durante o ano. O Censo 2022 contou ${compact(n.foreigners)} de estrangeiros e naturalizados.`,
+      `Banks contracted ${money(n.rural_credit.total)} of rural credit, of which ${money(n.rural_credit.pronaf)} under Pronaf. ${pct(n.dropout.secondary / 100)} of secondary pupils left school during the year. The 2022 census counted ${compact(n.foreigners)} foreigners and naturalised Brazilians.`)}</p>
+    ${table([T("Estado", "State"), T("Sem energia", "Without power"), T("Mortos em rodovias federais", "Deaths on federal highways"), T("Violência notificada por 10 mil mulheres", "Violence notified per 10,000 women"), T("Feminicídios por 100 mil mulheres", "Femicides per 100,000 women"), T("Abandono no ensino médio", "Secondary dropout"), T("Crédito rural por habitante", "Rural credit per resident"), T("Imigrantes por mil", "Immigrants per 1,000")],
+      [row(`<b>${T("Brasil", "Brazil")}</b>`, n), ...down(states, (o) => o.outages.hours).map((x) => row(esc(x.name), x))])}
+    <h4>${T("Violência contra a mulher: o que o número mostra", "Violence against women: what the figure shows")}</h4>
+    <p>${T("São casos que um serviço de saúde atendeu e notificou. Onde poucos serviços notificam, o número fica baixo mesmo com muita violência. Por isso o mapa não chama valor alto de pior.",
+      "These are cases a health service attended and notified. Where few services notify, the figure is low even with much violence. That is why the map does not call a high value worse.")}</p>
+    <p class="muted">${T("Fontes: ANEEL, PRF, Ministério da Saúde, Ministério da Justiça, INEP, Banco Central e IBGE.", "Sources: ANEEL, PRF, Ministry of Health, Ministry of Justice, INEP, Central Bank and IBGE.")}</p>`;
 }

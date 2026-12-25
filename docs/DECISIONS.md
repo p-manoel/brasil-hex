@@ -446,6 +446,23 @@ Sources: the social development ministry (`bolsa`, `bpc`), Portal da Transparên
   municipality, or dated before 2009, are left out.
 - **A municipality missing from the files of Pé-de-Meia and Minha Casa, Minha Vida is a zero**: they list every payment and every contract.
 
+### Everyday life: power, roads, violence against women, dropout, rural credit, immigrants
+
+Sources: ANEEL (`aneel_outages`), PRF (`prf`), the Ministry of Health (`women_violence`), INEP (`inep_flow`), the Central Bank (`sicor`) and the 2022 census (`foreigners`).
+
+- **Hours without power are ANEEL's official indicator (DEC)**, which leaves out storms, critical days and rationing; panels show the figure with them too. ANEEL measures by set of customers, not by municipality: a municipality has the mean of the sets that serve it, weighted
+  by all customers of each set. Brazil comes to 9.34 hours and 4.68 cuts; ANEEL published 9.30 and 4.66. 15 municipalities have no figure.
+- **Crashes are per 100 km²**, as fire detections are, because the traffic on each highway by municipality is not published. Residents would be the wrong base: most drivers are passing through. A municipality without a federal highway shows 0, and the text says so.
+  The file gives 72,529 crashes and 6,043 deaths; the PRF's yearly balance, closed earlier, 72,483 and 6,044.
+- **Notified violence against women is never called better or worse.** The number depends on how many health services notify (285 per 10,000 women in Ijuí, RS, under 1 in Sousa, PB), so the lens and the panels say that a low value does not mean a safe place. A municipality
+  missing from the file had no case notified, which is a zero of notifications and not of violence. Self-inflicted cases are left out. 2025 is still subject to revision.
+- **Femicides are already in `violent_deaths`** and are shown apart, never added. Under ten in three years, there is no comparison with Brazil.
+- **Dropout is leaving during the year**, for all schools, public and private. It is not evasion, which is not coming back the next year.
+- **Rural credit counts where the project is**, at the value contracted. Guararema (SP) leads with R$ 3.0 billion, contracts of agricultural companies, so the lens says that large contracts show in the town of the cooperative or factory. A municipality missing from the file had none.
+  Boa Esperança do Norte's R$ 146 million is in no total.
+- **Immigrants are foreigners plus naturalised Brazilians of the 2022 census**, a sample estimate. Federal Police registrations are published only as reports and panels.
+- **Not added for want of a usable file (December 2026):** vaccination coverage (the open tables stop in 2022; the recent figures are only in the ministry's panels), Ibama's fines (its portal closed and moved to dados.gov.br), BNDES loans and Incra's settlements (their servers did not answer).
+
 ### Mining
 
 Sources: ANM's royalties (`cfem`) and MapBiomas (`mapbiomas_mined`), both 2025.

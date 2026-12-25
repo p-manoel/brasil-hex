@@ -15,6 +15,7 @@ import { FEDERAL_DISTRICT, GRADES, jobsSection, publicMoneySection } from "./cas
 import { healthSection } from "./health.js";
 import { miningSection } from "./mining.js";
 import { socialSection } from "./social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, muniBlocks, outageSection, womenSection } from "./everyday.js";
 import { fiscalSection, povertySection } from "./fiscal.js";
 import { exportsSection, mountExports } from "./exports.js";
 import { defenceSection } from "./defence.js";
@@ -55,6 +56,7 @@ export function openMuniPanel(i, ctx, extra = null) {
     population, workers: v("workers"), yields: extra ? null : munis.yields(i), gap: extra ? null : munis.gap(i),
     growth: pop2010 ? population / pop2010 - 1 : null, growth_years: n.growth_years,
   };
+  const blocks = muniBlocks(v);
   const pc = (k) => (v(k) == null ? null : v(k) / 100);
   const per = (num, den, k = 1) => { const x = share(v(num), v(den)); return x == null ? null : x * k; };
   const nat = (num, den, k = 1) => { const x = national(munis, num, den); return x == null ? null : x * k; };
@@ -114,18 +116,24 @@ export function openMuniPanel(i, ctx, extra = null) {
       jobsSection({ months: n.jobs_balance?.months, net: v("jobs_net") }, population, n),
       servicesSection("water"),
       servicesSection("homes"),
+      outageSection(blocks, n),
       povertySection({ poor: v("poor"), very_poor: v("very_poor"), income_base: v("income_base") }, n),
       socialSection({ ...Object.fromEntries(["bolsa_familias", "bolsa_people", "bpc", "pdm_students", "pdm_paid", "mcmv", "mcmv_subsidised", "mcmv_pending", "households"].map((k) => [k, v(k)])), young: v("age_15") }, population, v("formal_total"), n),
+      creditSection(blocks, n),
+      foreignSection(blocks, n),
       exportsSection(v("exports"), n.exports?.year, population, n),
       miningSection({ royalties: v("royalties"), garimpo_ha: v("garimpo_ha"), mined_ha: v("mined_ha") }, population, v("area_km2"), n),
       climateSection({ temp: v("temp"), warm: v("warm"), cold: v("cold"), rain: v("rain") }, n),
       futureSection(Object.fromEntries(["temp", "warm", "rain", "dry", "agree"].map((k) => [k, v(`future_${k}`)])), n),
       defenceSection(v("defence") == null ? null : { category: v("defence"), units: v("units") }),
       schoolSection({ early: v("ideb_early"), late: v("ideb_late"), high: v("ideb_high") }, n, "muni", { value: v("child_literacy"), goal_2030: v("child_literacy_goal") }),
+      dropoutSection(blocks, n),
       servicesSection("schools"),
       healthSection({ births: v("births"), infant_deaths: v("infant_deaths"), doctors: v("doctors"), dengue: { 2024: v("dengue_2024"), 2025: v("dengue_2025") } }, population, n,
         row("l-beds", "🏥", "Leitos por mil habitantes", "Hospital beds per 1,000", "beds", "population", true, (x) => fixed(x, 1), 1000)),
       safetySection({ violent_deaths: v("violent_deaths"), attempted_killings: v("attempted_killings"), undetermined_deaths: v("undetermined_deaths"), transport_deaths: v("transport_deaths") }, population, n),
+      womenSection(blocks, n),
+      crashSection(blocks, n),
       !extra && beside("works", recordsSection()),
       servicesSection("rules"),
       electionSection({ voters: v("voters"), turnout: v("turnout"), votes: Object.fromEntries((nation.candidates || []).map((c) => [c.number, v(`pres_${c.number}`)])) }, nation),

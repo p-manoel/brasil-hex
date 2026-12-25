@@ -115,6 +115,8 @@ boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `
 `DEFENCE_CATS` in `lenses.py`: 0 none, 1 military unit, 2 border strip, 3 strip with a unit, 4 twin city), `future_{temp,warm,rain,dry,agree}` (change to 2041–2060 at the seat: °C, °C, %, %, share of the models),
 `formal_total` (salaried formal jobs, 2024, by workplace), `age_15` (residents aged 15 to 19), `bolsa_people` (people in Bolsa Família families, 11/2026), `bpc` (people, 09/2026), `pdm_students` (paid for classes in 04/2026), `pdm_paid` (reais, 2025),
 `mcmv` (homes contracted 2009–2026 = `mcmv_subsidised` + financed), `mcmv_pending` (subsidised, not delivered), `quilombola` (people, 2022),
+`women` (2022), `women_violence` (notifications, 2025; 0 = none on file), `femicides` (2023–2025, part of `violent_deaths`), `foreigners` (foreign and naturalised, 2022), `rural_credit`, `pronaf` (reais contracted, 2025), `dropout`, `dropout_primary` (% of
+pupils, 2025), `outage_hours`, `outage_times`, `outage_hours_all` (per customer, 2025; the last with storms and emergencies), `crashes`, `crash_deaths`, `crash_serious` (federal highways, 2025; 0 = none recorded),
 `rel_{catholic,evangelical,spiritist,afro,other,none,total}`, `y_{food,production,gold,science,culture,faith}`.
 
 `gap` = GDP ÷ (income_pc × population × 12), divided by the national ratio; flagged at ≥ 2.0. `gap_reason`: `farm`,
@@ -167,7 +169,7 @@ and `domain` is `[0, n-1]`), `strength` (a column of percentages: the category's
 values). Columns a calc reads must be numbers or null. Ids: density, growth, age, race, tier, income, gdp_pc, gap,
 informality, bolsa_familia, transfers, icms, own_taxes, federal_taxes, degree, literacy, ideb, child_literacy, full_time, internet, mobile_5g, sewage, sewage_treated, water_loss, commute, beds, infant_mortality, doctors,
 dengue, violent_deaths, undetermined_deaths, transport_deaths, prison_crowding, president, turnout, governor, deputies, gov_votes, religion, biome, temperature, rain, natural, farmland, loss,
-clearing, fires, royalties, garimpo, federal_money, fiscal_return, exports, poverty, future_heat, future_rain, defence, bolsa_jobs, bpc, pe_de_meia, mcmv, quilombola. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
+clearing, fires, royalties, garimpo, federal_money, fiscal_return, exports, poverty, future_heat, future_rain, defence, bolsa_jobs, bpc, pe_de_meia, mcmv, quilombola, foreigners, rural_credit, dropout, crashes, women_violence, outages. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
 compares the two. Domains are the 2nd–98th percentiles of hex values; `sewage_treated` can pass 1, so its domain stops at 1.
 
 ## Yields and the economic shape
@@ -209,6 +211,9 @@ are those of its main municipality's seat; a state's and Brazil's, the mean of t
 `poverty{year 2022, poor, very_poor, income_base, gini}` (people with up to half and up to a quarter of a minimum wage each, of `income_base`; `gini` null for cities),
 `social{bpc_month, pdm_month, pdm_year, mcmv_years, bolsa_familias, bolsa_people, bpc, pdm_students, pdm_paid, mcmv, mcmv_subsidised, mcmv_pending, mcmv_financed, young, households}` (people, homes and reais; `young` = residents aged 15 to 19; sums of municipalities, so without Boa
 Esperança do Norte), `quilombola` (people, 2022),
+`rural_credit{year 2025, total, pronaf}` (reais; sums of municipalities), `dropout{year 2025, secondary, primary}` (%; INEP's own for Brazil and the states, for a city the mean by residents aged 15 to 19),
+`outages{year 2025, hours, times, hours_all}` (weighted by customers for Brazil and the states, by residents for a city), `crashes{year 2025, crashes, deaths, serious}`,
+`women{year 2025, women, notified, femicides, years [2023, 2025]}`, `foreigners` (people, 2022),
 `mining{year 2025, royalties, area_year 2025, garimpo_ha, mined_ha}`,
 `defence{year 2024, list_year 2020, munis, border, border_line, twin, units, by_force{navy, army, air}}` (municipalities in the strip, on the line and twin cities, of `munis`; military units on a partial list),
 `services{water_lost, sewage_treated, full_time, net_4g, net_5g}` (shares, 0–1; `sewage_treated` up to 1.2. Water and sewage of Brazil and the states are the ministry's own rows; null
@@ -442,6 +447,8 @@ sha256, bytes}]}]`
 - `ibge_localidades`: `{"muni":{code:{name, uf, region_immediate, region_immediate_name}}}`; `ibge_sedes`: `{code:[lon,lat]}`
 - `regic`: `{"muni":{code:{city, city_name, tier}}}`; `capes`: `{"muni":{code:{faculty, programs}}}` (counts only)
 - `inep`: `{enrol_inperson, institutions}`; `cnes`: `{beds}`; `bolsa`: `{families, people, registered}`; `bpc`: `{people, elderly, disabled}`; `pe_de_meia`: `{students, paid}`; `mcmv`: `{subsidised, pending, financed}`; `quilombola`: people; `inpe_fires`: `{fires}`
+- `sicor`: `{total, pronaf, contracts}`; `prf`: `{crashes, deaths, serious}`; `women_violence`: `{women, notified}`, with `unplaced` and `new`; `inep_flow`: `{primary, secondary}`, `foreigners`: `{naturalised, foreign}` and `aneel_outages`: `{hours, times, hours_all}`,
+  these three with `published` ("1" = Brazil, and the state codes)
 - `sinesp`: `{"years", "muni":{code:{homicide, femicide, robbery_death, assault_death, attempted_homicide, attempted_femicide}},
   "unplaced", "state_year", "state":{UF:{vehicle_robbery, cargo_robbery, rape, rape_vulnerable, police_killings}}}`; municipal
   values add the years up; a state value is null when any month was left blank

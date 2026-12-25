@@ -11,6 +11,7 @@ import { jobsSection, publicMoneySection } from "./cash.js";
 import { healthSection } from "./health.js";
 import { miningSection } from "./mining.js";
 import { socialSection } from "./social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, outageSection, womenSection } from "./everyday.js";
 import { fiscalSection, povertySection } from "./fiscal.js";
 import { exportsSection, mountExports } from "./exports.js";
 import { defenceSection } from "./defence.js";
@@ -77,17 +78,23 @@ export function openStatePanel(idx, ctx) {
       jobsSection(st.jobs_balance, st.population, n, st.pulse),
       servicesSection("water"),
       servicesSection("homes"),
+      outageSection(st, n),
       povertySection(st.poverty, n),
       socialSection(st.social, st.population, st.formal_total, n),
+      creditSection(st, n),
+      foreignSection(st, n),
       exportsSection(st.exports?.exports, st.exports?.year, st.population, n),
       miningSection(st.mining, st.population, st.area_km2, n),
       climateSection(st.climate, n, "land"),
       futureSection(st.climate_future, n),
       defenceSection(st.defence),
       schoolSection(st.ideb, n, "state", st.child_literacy),
+      dropoutSection(st, n),
       servicesSection("schools"),
       healthSection(st.health, st.population, n),
       safetySection(st.safety, st.population, n, st.crime),
+      womenSection(st, n),
+      crashSection(st, n),
       stateGovSection("police", abbr),
       stateGovSection("prisons", abbr),
       beside("courts", withSlot(stateGovSection("court", abbr), "judges")),

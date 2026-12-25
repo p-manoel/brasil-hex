@@ -23,10 +23,12 @@ from .yields import ATTEMPTS, CANDIDATES, CLIMATE, FUTURE, CROPS, DENGUE_YEARS, 
 INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "regic", "capes", "inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes",
             "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
             "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
-            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola"]
+            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola",
+            "sicor", "inep_flow", "aneel_outages", "prf", "women_violence", "foreigners"]
 OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes", "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
             "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
-            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola"}
+            "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola",
+            "sicor", "inep_flow", "aneel_outages", "prf", "women_violence", "foreigners"}
 
 CITY_TIERS = {"1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"}
 CITY_MIN_POP = 100_000
@@ -236,6 +238,16 @@ class Base:
             c[f"mcmv_{k}"] = take("mcmv", k, 0.0)
         c["mcmv"] = c["mcmv_subsidised"] + c["mcmv_financed"]
         c["quilombola"] = take("quilombola", lambda x: x, math.nan)
+        # The files of rural credit and of federal highways list every contract and every crash: a municipality not in them had none.
+        c["rural_credit"], c["pronaf"] = take("sicor", "total", 0.0), take("sicor", "pronaf", 0.0)
+        for k in ("crashes", "deaths", "serious"):
+            c["crashes" if k == "crashes" else f"crash_{k}"] = take("prf", k, 0.0)
+        c["dropout"], c["dropout_primary"] = take("inep_flow", "secondary", math.nan), take("inep_flow", "primary", math.nan)
+        for k in ("hours", "times", "hours_all"):
+            c[f"outage_{k}"] = take("aneel_outages", k, math.nan)
+        c["women"], c["women_violence"] = take("women_violence", "women", math.nan), take("women_violence", "notified", math.nan)
+        c["femicides"] = take("sinesp", "femicide", math.nan)  # three-year sum, already inside violent_deaths
+        c["foreigners"] = take("foreigners", lambda r: None if None in r.values() else sum(r.values()), math.nan)
         c["fires"] = take("inpe_fires", "fires", 0.0)
         # Three-year sums. The police file has a row, zero included, for every municipality; the health table lists only those with a death.
         c["violent_deaths"] = sum(take("sinesp", k, math.nan) for k in VIOLENT_DEATHS)

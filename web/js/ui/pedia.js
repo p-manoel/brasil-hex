@@ -11,7 +11,7 @@ import { billsPage, congressPage } from "./power.js";
 import { payrollPage } from "./payroll.js";
 import { spendingPage } from "./spending.js";
 import { auditPage } from "./audit.js";
-import { defencePage, exportsPage, fiscalPage, miningPage, povertyPage, socialPage } from "./almanacPages.js";
+import { defencePage, everydayPage, exportsPage, fiscalPage, miningPage, povertyPage, socialPage } from "./almanacPages.js";
 import { day } from "../ext/events/lib.js";
 
 const COVER_ICON = { rainforest: "l-natural", woodland: "l-natural", cropland: "l-farmland" };
@@ -380,6 +380,7 @@ export function initPedia(data) {
     fiscal: [T("Dinheiro da União", "Federal money"), (title) => fiscalPage({ title, h2, nation: data.nation.nation, states: data.states })],
     exports: [T("Exportações", "Exports"), (title) => exportsPage({ title, h2, nation: data.nation.nation, states: data.states })],
     social: [T("Benefícios sociais", "Social benefits"), (title) => socialPage({ title, h2, nation: data.nation.nation, states: data.states })],
+    everyday: [T("Vida cotidiana", "Everyday life"), (title) => everydayPage({ title, h2, nation: data.nation.nation, states: data.states })],
     poverty: [T("Pobreza e desigualdade", "Poverty and inequality"), (title) => povertyPage({ title, h2, nation: data.nation.nation, states: data.states })],
     mining: [T("Mineração", "Mining"), (title) => miningPage({ title, h2, nation: data.nation.nation, states: data.states })],
     defence: [T("Defesa e fronteiras", "Defence and borders"), (title) => defencePage({ title, h2, nation: data.nation.nation, states: data.states })],

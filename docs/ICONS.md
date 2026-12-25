@@ -100,6 +100,12 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-pe_de_meia` — sock with a coin
 - `l-mcmv` — two small houses
 - `l-quilombola` — drum
+- `l-foreigners` — suitcase with a globe
+- `l-rural_credit` — sprout growing out of a coin
+- `l-dropout` — schoolbook and an arrow leaving it
+- `l-crashes` — road under a warning triangle
+- `l-women_violence` — Venus symbol
+- `l-outages` — light bulb struck through
 - `l-future_heat` — sun over a rising line
 - `l-future_rain` — cloud over an up and a down arrow
 - `l-defence` — shield crossed by a border line

@@ -5,6 +5,7 @@ import { T, tx } from "../../i18n.js";
 import { futureSection, showPanel } from "../../ui/infoPanel.js";
 import { fiscalSection, povertySection } from "../../ui/fiscal.js";
 import { socialSection } from "../../ui/social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, outageSection, womenSection } from "../../ui/everyday.js";
 import { exportsSection, mountExports } from "../../ui/exports.js";
 import { miningSection } from "../../ui/mining.js";
 import { defenceSection } from "../../ui/defence.js";
@@ -90,12 +91,18 @@ export function openOutlook(d, nation, { onClose, onPedia, loadData, openAlmanac
       fiscalSection(n.fiscal, n.population, n, "nation"),
       povertySection(n.poverty, n),
       socialSection(n.social, n.population, n.formal_total, n),
+      dropoutSection(n, n),
+      womenSection(n, n),
+      crashSection(n, n),
+      outageSection(n, n),
+      creditSection(n, n),
+      foreignSection(n, n),
       exportsSection(n.exports?.exports, n.exports?.year, n.population, n, true),
       miningSection(n.mining, n.population, n.area_km2, n),
       defenceSection(n.defence),
       futureSection(n.climate_future, n),
     ],
-    foot: `${T("Fontes: Banco Central (SGS e Focus), IBGE, Tesouro Nacional, Ministério do Trabalho, Portal da Transparência, MDS, Ministério das Cidades, INSS, MDIC, ANM, MapBiomas, Ministério da Defesa, WorldClim, TSE e Senado", "Sources: Banco Central (SGS and Focus), IBGE, National Treasury, Ministry of Labour, Portal da Transparência, MDS, Ministry of Cities, INSS, MDIC, ANM, MapBiomas, Ministry of Defence, WorldClim, TSE and Senate")}.`,
+    foot: `${T("Fontes: Banco Central (SGS e Focus), IBGE, Tesouro Nacional, Ministério do Trabalho, Portal da Transparência, MDS, Ministério das Cidades, INEP, Ministério da Saúde, Ministério da Justiça, PRF, ANEEL, INSS, MDIC, ANM, MapBiomas, Ministério da Defesa, WorldClim, TSE e Senado", "Sources: Banco Central (SGS and Focus), IBGE, National Treasury, Ministry of Labour, Portal da Transparência, MDS, Ministry of Cities, INEP, Ministry of Health, Ministry of Justice, PRF, ANEEL, INSS, MDIC, ANM, MapBiomas, Ministry of Defence, WorldClim, TSE and Senate")}.`,
     onClose, onPedia,
     wire(panel) {
       mountPower(panel, {}, loadData, openAlmanac);

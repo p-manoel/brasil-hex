@@ -396,6 +396,25 @@ def social(b, idx) -> dict:
             **{k: b.total(k, idx)[0] for k in SOCIAL}, "young": b.total("age_15", idx)[0], "households": b.total("households", idx)[0]}
 
 
+def everyday(b, idx, place: str | None) -> dict:
+    """Rural credit (reais contracted in a year), pupils who left school during the year (%), hours and times without power per customer, crashes on federal
+    highways, violence against women and foreign residents (`foreigners`, naturalised Brazilians included).
+
+    INEP's and ANEEL's own figures for Brazil and the states; a city's are the mean of its municipalities, by residents aged 15 to 19 and by residents."""
+    year = lambda name: (b.others[name] or {}).get("year")  # noqa: E731
+    total = lambda key: b.total(key, idx)[0]  # noqa: E731
+    flow, power = ((b.others[name] or {}).get("published", {}).get(place) for name in ("inep_flow", "aneel_outages"))
+    span = (b.others["sinesp"] or {}).get("years")
+    return {
+        "rural_credit": {"year": year("sicor"), "total": total("rural_credit"), "pronaf": total("pronaf")},
+        "dropout": {"year": year("inep_flow"), **({k: flow[k] for k in ("secondary", "primary")} if flow else {"secondary": b.mean("dropout", "age_15", idx), "primary": b.mean("dropout_primary", "age_15", idx)})},
+        "outages": {"year": year("aneel_outages"), **{k: power[k] if power else b.mean(f"outage_{k}", "population", idx, 2) for k in ("hours", "times", "hours_all")}},
+        "crashes": {"year": year("prf"), "crashes": total("crashes"), "deaths": total("crash_deaths"), "serious": total("crash_serious")},
+        "women": {"year": year("women_violence"), "women": total("women"), "notified": total("women_violence"), "femicides": total("femicides"), "years": [span[0], span[-1]] if span else None},
+        "foreigners": total("foreigners"),
+    }
+
+
 def defence(b, idx) -> dict:
     """Municipalities in the border strip, on the border line, and twin cities, of `munis`; military units on the ministry's partial list, by force."""
     strip, units = b.others["ibge_border"], b.others["military_units"]
@@ -588,6 +607,7 @@ def economy(b, idx=None, place: str | None = None) -> dict:
         "defence": defence(b, idx),
         "social": social(b, idx),
         "quilombola": b.total("quilombola", idx)[0],
+        **everyday(b, idx, place),
         "election": election(b, idx, place),
         **({"survey": survey_totals(b, idx, place), "crime": crime(b, place), "pulse": pulse(b, place)} if place else {}),
     }

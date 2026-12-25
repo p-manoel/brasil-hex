@@ -11,6 +11,7 @@ import { FEDERAL_DISTRICT, jobsSection, publicMoneySection } from "./cash.js";
 import { healthSection } from "./health.js";
 import { miningSection } from "./mining.js";
 import { socialSection } from "./social.js";
+import { crashSection, creditSection, dropoutSection, foreignSection, outageSection, womenSection } from "./everyday.js";
 import { fiscalSection, povertySection } from "./fiscal.js";
 import { exportsSection, mountExports } from "./exports.js";
 import { defenceSection } from "./defence.js";
@@ -71,17 +72,23 @@ export function openCityPanel(city, ctx) {
       jobsSection(city.jobs_balance, city.population, n),
       servicesSection("water"),
       servicesSection("homes"),
+      outageSection(city, n),
       povertySection(city.poverty, n),
       socialSection(city.social, city.population, city.formal_total, n),
+      creditSection(city, n),
+      foreignSection(city, n),
       exportsSection(city.exports?.exports, city.exports?.year, city.population, n),
       miningSection(city.mining, city.population, city.area_km2, n),
       climateSection(city.climate, n),
       futureSection(city.climate_future, n),
       defenceSection(city.defence),
       schoolSection(city.ideb, n, city.counties?.length > 1 ? "city" : "muni", city.child_literacy),
+      dropoutSection(city, n, city.counties?.length > 1 ? "city" : ""),
       servicesSection("schools"),
       healthSection(city.health, city.population, n),
       safetySection(city.safety, city.population, n),
+      womenSection(city, n),
+      crashSection(city, n),
       beside("works", recordsSection()),
       servicesSection("rules"),
       electionSection(city.election, nation),

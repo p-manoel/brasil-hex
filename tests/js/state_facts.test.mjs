@@ -7,6 +7,7 @@ import { skip, start, broken } from "./browser.mjs";
 const read = (n) => JSON.parse(fs.readFileSync(new URL(`../../web/data/${n}.json`, import.meta.url)));
 const ui = (f) => import(`../../web/js/ui/${f}.js`);
 const { socialSection } = await ui("social");
+const everyday = await ui("everyday");
 const [{ fiscalSection, povertySection }, { exportsSection, exportsHtml }, { miningSection }, { defenceSection }, { futureSection }, pages] =
   await Promise.all(["fiscal", "exports", "mining", "defence", "infoPanel", "almanacPages"].map(ui));
 const n = read("nation").nation, states = read("states"), cities = read("cities"), file = read("exports");
@@ -21,6 +22,7 @@ test("Brazil, every state and every city fill the sections without holes", () =>
     clean(miningSection(o.mining, o.population, o.area_km2, n).html);
     clean(futureSection(o.climate_future, n).html);
     clean(socialSection(o.social, o.population, o.formal_total, n).html);
+    for (const f of ["outageSection", "crashSection", "womenSection", "dropoutSection", "creditSection", "foreignSection"]) clean(everyday[f](o, n, kind).html);
     const d = defenceSection(o.defence);
     if (d) clean(d.html); else assert.ok(!o.defence.border && !o.defence.units);
   }
@@ -68,6 +70,18 @@ test("social programmes: a real zero is said, and reliance says what it does not
   assert.match(html, /também trabalham/);
   assert.match(socialSection(s, 1000, null, n).html, /sem dados/);
   assert.equal(socialSection({ bolsa_people: null }, 1000, 100, n), null);
+});
+
+test("everyday figures: unknown shows no section, zero is said, few femicides get no comparison", () => {
+  const { muniBlocks, outageSection, crashSection, womenSection, creditSection, foreignSection, dropoutSection } = everyday;
+  const none = muniBlocks(() => null);
+  for (const f of [outageSection, crashSection, womenSection, creditSection, foreignSection, dropoutSection]) assert.equal(f(none, n), null);
+  const o = muniBlocks((k) => ({ population: 9000, area_km2: 300, crashes: 0, rural_credit: 0, pronaf: 0, women: 4500, women_violence: 9, femicides: 1 })[k] ?? null);
+  assert.match(crashSection(o, n).html, /Nenhum acidente registrado/);
+  assert.match(creditSection(o, n).html, /Nenhum contrato/);
+  assert.match(womenSection(o, n).html, /<b>20,0<\/b>/);
+  assert.match(womenSection(o, n).html, /poucos casos/);
+  assert.match(womenSection(o, n).html, /não quer dizer lugar seguro/);
 });
 
 test("the Almanac pages have no holes", () => {

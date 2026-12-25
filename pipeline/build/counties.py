@@ -14,7 +14,7 @@ import numpy as np
 
 from ..core.store import load_interim_payload, write_web
 from .munibase import AGE_GROUPS, INTERIMS, base
-from .yields import CANDIDATES, CROPS, GAP_FLAG, HERDS, IDEB_STAGES, INDUSTRIES, PARTIES, SECTORS, YIELDS, leaders
+from .yields import CANDIDATES, CLIMATE, CROPS, DENGUE_YEARS, GAP_FLAG, HERDS, IDEB_STAGES, INDUSTRIES, OWN_TAXES, PARTIES, SECTORS, YIELDS, leaders
 
 REQUIRES = list(INTERIMS)
 PRODUCES = ["munis.json", "munis_more.json"]
@@ -27,9 +27,9 @@ TIER_INDEX = {"1": 0, "2": 1, "3": 2, "4": 3, "5": 4}  # REGIC class -> category
 EXTRA = [{
     "geoid": "5101837", "name": "Boa Esperança do Norte", "state": "MT", "parents": ["5106240", "5107925"],
     "note": "Município instalado em 2025 com terras de Nova Ubiratã e Sorriso. O Censo 2022 e o PIB de 2023 ainda o contam nesses dois municípios. O Bolsa Família (2026), "
-    "o Ideb, as lavouras e os rebanhos (2025) e a eleição de 2026 já são publicados em separado e não entram nos números deles.",
+    "o Ideb, a alfabetização, o FPM, os impostos, a folha e os servidores da prefeitura, as emendas, as lavouras e os rebanhos (2025), água, esgoto e lixo, as escolas, as regras da prefeitura, o saldo de empregos, a dengue (2025), os médicos e a eleição de 2026 já são publicados em separado e não entram nos números deles. Os nascimentos e as mortes infantis são só os de 2025.",
     "note_en": "Municipality installed in 2025 with land from Nova Ubiratã and Sorriso. The 2022 census and the 2023 GDP still count it in those two. Bolsa Família (2026), "
-    "the Ideb, crops and herds (2025) and the 2026 election are already published separately and are not in their figures.",
+    "the Ideb, children who can read, FPM, taxes, the town hall's payroll and staff, budget amendments, crops and herds (2025), water, sewage and rubbish, schools, the town hall's rules, the balance of jobs, dengue (2025), doctors and the 2026 election are already published separately and are not in their figures. Births and infant deaths are those of 2025 only.",
 }]
 
 
@@ -41,12 +41,22 @@ def extra(b) -> list[dict]:
         crops, herds = t["pam_soy_etc"]["muni"][code], t["ppm"]["muni"][code]
         families = (b.others["bolsa"] or {"muni": {}})["muni"].get(code, {})
         schools = (b.others["ideb"] or {"muni": {}})["muni"].get(code, {})
+        got = lambda name: (b.others[name] or {"muni": {}})["muni"].get(code, {})  # noqa: E731
         votes = (b.others["tse"] or {"muni": {}})["muni"].get(code, {})
         out.append({**e, "values": {
             "voters": votes.get("voters"), "turnout": votes.get("turnout"), **{f"pres_{x['number']}": votes.get(x["number"]) for x in CANDIDATES},
             **dict.fromkeys(("fed_lead", "fed_share", "gov_lead", "gov_share")), **leaders(b.others["tse_votes"]).get(code, {}),
             **{f"ideb_{k}": schools.get(k) for k in IDEB_STAGES},
             "bolsa_familias": families.get("families"),
+            "transport_deaths": got("sim").get("transport"), "births": got("infant").get("births"), "infant_deaths": got("infant").get("deaths"),
+            "doctors": got("doctors").get("doctors"), **{f"dengue_{y}": got("dengue").get(str(y)) if y >= 2025 else None for y in DENGUE_YEARS},  # not installed before
+            "fpm": got("transfers").get("fpm"), "fundeb": got("transfers").get("fundeb"), "child_literacy": got("child_literacy").get("2025"),
+            **{k: got("siconfi").get(k) if got("siconfi") else None for k in OWN_TAXES}, "federal_tax": got("receita").get("total"), "icms_pc": None, "prison_crowding": None, "gov_votes": None, "judge_pay": None,  # its state's are in the state panel
+            **dict.fromkeys(("credit_grade", "town_debt", "town_revenue", "spend_share", "cash_share")), "jobs_net": got("caged").get("net"), "amendments": got("amendments") or None,
+            **{k: got("sinisa").get(k) for k in ("water_in", "water_lost", "water_used", "sewage_treated")},
+            **{k: got("school_census").get(k) for k in ("enrol_public", "full_time_public")}, "net_4g": None, "net_5g": None,
+            "town_payroll": round(sum(got("siconfi_payroll")[k] * s for k, s in (("payroll", 1), ("retired", -1), ("survivors", -1)))) if got("siconfi_payroll") else None, "town_staff": (got("munic") or {}).get("total"),
+            **{k: got("worldclim").get(k) for k in CLIMATE},
             **{f"crop_{k}": crops[f"214|{c}"] for k, c in CROPS.items()}, "crop_value": t["pam_total"]["muni"][code]["215|-"] * 1000,
             **{f"herd_{k}": herds[f"105|{c}"] for k, c in HERDS.items()},
         }})
@@ -62,6 +72,7 @@ def _f(key, label, unit, year, basis, agg, source, description="", description_e
 
 PEOPLE, HOMES, WORKERS = ("pessoas", "people"), ("domicílios", "homes"), ("trabalhadores", "workers")
 VICTIMS, SPAN, LAST = ("vítimas", "victims"), "2023 a 2025", "2023–2025"
+WATER, PUPILS = ("mil m³ por ano", "thousand m³ a year"), ("matrículas", "enrolments")
 JOBS, TONNES, HEAD = ("empregos", "jobs"), ("toneladas", "tonnes"), ("cabeças", "head")
 
 
@@ -80,6 +91,10 @@ def main_fields() -> list[dict]:
     faith = [("catholic", "Católica apostólica romana", "Roman Catholic"), ("evangelical", "Evangélicas", "Evangelical / Protestant"), ("spiritist", "Espírita", "Spiritist"),
              ("afro", "Umbanda e candomblé", "Umbanda and Candomblé"), ("other", "Outras religiões e tradições indígenas", "Other religions and Indigenous traditions"),
              ("none", "Sem religião", "No religion")]
+    net = ("Valor de 2025 nas contas que a prefeitura entregou ao Tesouro, já sem restituições e descontos. Vazio quando não entregou ou quando as contas têm erro.",
+           "2025 amount in the accounts the town hall sent to the National Treasury, net of refunds and discounts. Empty where it sent none or they are wrong.")
+    signal = ("Moradores de 2022 que vivem onde pelo menos uma operadora oferece o sinal, em setembro de 2026, segundo o modelo da Anatel. Não é medição do sinal nem da velocidade.",
+              "Residents of 2022 who live where at least one operator offers the signal, in September 2026, according to Anatel's model. It is not a measurement of signal or speed.")
     return [
         _f("cell", ("Hexágono da sede", "Seat hex"), "", 2022, t, "none", "ibge_sedes", "Hexágono de terra onde fica a sede do município, ou o mais próximo.", "Land hex holding the municipal seat, or the nearest one."),
         _f("state", ("Estado", "State"), "", 2022, t, "none", "ibge_localidades", "Posição na lista de estados de world.json.", "Position in the state list of world.json."),
@@ -120,6 +135,66 @@ def main_fields() -> list[dict]:
            "Victims of attempted homicide or femicide recorded by the police, 2023 to 2025 added up. Each state records them differently: compare with care."),
         _f("undetermined_deaths", ("Mortes de intenção indeterminada", "Deaths of undetermined intent"), ("mortes", "deaths"), LAST, r, "sum", "sim", f"Mortes por causa externa em que não se apurou se foi acidente, suicídio ou agressão, pelo município em que a pessoa morava, soma de {SPAN}.",
            "Deaths from external causes where it was not established whether they were an accident, suicide or assault, by the municipality where the person lived, 2023 to 2025 added up."),
+        _f("transport_deaths", ("Mortes no trânsito", "Traffic deaths"), ("mortes", "deaths"), LAST, r, "sum", "sim", f"Mortes em acidentes de transporte, pelo município em que a pessoa morava, e não onde foi o acidente, soma de {SPAN}. Quase todas são no trânsito; inclui as poucas de barco e avião.",
+           "Deaths in transport accidents, by the municipality where the person lived, not where the accident was, 2023 to 2025 added up. Nearly all are road deaths; the few by boat and plane are included."),
+        _f("births", ("Nascidos vivos", "Live births"), ("nascimentos", "births"), LAST, r, "sum", "infant", f"Nascidos vivos pelo município em que a mãe morava, soma de {SPAN}.", "Live births by the municipality where the mother lived, 2023 to 2025 added up."),
+        _f("infant_deaths", ("Mortes antes de 1 ano", "Deaths under one year"), ("mortes", "deaths"), LAST, r, "sum", "infant", f"Mortes de crianças com menos de 1 ano, pelo município em que moravam, soma de {SPAN}.", "Deaths of children under one, by the municipality where they lived, 2023 to 2025 added up."),
+        _f("doctors", ("Médicos", "Doctors"), ("médicos", "doctors"), 2026, "workplace", "sum", "doctors", "Médicos registrados no CNES em novembro de 2026. Cada um conta em um só município, mesmo que trabalhe em vários. Vazio quando nenhum foi contado ali: não quer dizer que falte médico.", "Doctors registered in CNES in November 2026. Each counts in one municipality only, even when working in several. Empty where none was counted: it does not mean there is no doctor."),
+        *(_f(f"dengue_{y}", (f"Casos prováveis de dengue em {y}", f"Probable dengue cases in {y}"), ("casos", "cases"), y, r, "sum", "dengue", "Casos prováveis notificados, pelo município em que a pessoa morava.", "Probable cases reported, by the municipality where the person lived.") for y in DENGUE_YEARS),
+        _f("fpm", ("FPM recebido", "FPM received"), "brl", 2025, t, "sum", "transfers", "Fundo de Participação dos Municípios repassado pela União em 2025, já sem os 20% que vão para o Fundeb.", "Municipal Participation Fund paid by the federal government in 2025, net of the 20% that goes to Fundeb.", "brl"),
+        _f("fundeb", ("Fundeb recebido", "Fundeb received"), "brl", 2025, t, "sum", "transfers", "Tudo o que a prefeitura recebeu do fundo da educação básica em 2025: impostos estaduais, federais e municipais redistribuídos por aluno, mais o complemento da União.", "Everything the town hall received from the basic education fund in 2025: state, federal and municipal taxes shared out per pupil, plus the federal top-up.", "brl"),
+        *(_f(k, (f"{pt} arrecadado", f"{en} collected"), "brl", 2025, t, "sum", "siconfi", f"{dp} {net[0]}", f"{de} {net[1]}", "brl") for k, pt, en, dp, de in (
+            ("iptu", "IPTU", "IPTU (property tax)", "Imposto sobre imóveis urbanos.", "Tax on urban property."),
+            ("iss", "ISS", "ISS (services tax)", "Imposto sobre serviços.", "Tax on services."),
+            ("itbi", "ITBI", "ITBI (property sales tax)", "Imposto sobre a compra e venda de imóveis.", "Tax on the sale of property."))),
+        _f("federal_tax", ("Tributos federais pagos aqui", "Federal taxes paid here"), "brl", 2025, t, "sum", "receita", "Impostos e contribuições federais, inclusive a previdência, no lugar onde foram pagos: em geral a sede da empresa, e não onde ela produz ou vende.",
+           "Federal taxes and contributions, social security included, where they were paid: usually the company's head office, not where it produces or sells.", "brl"),
+        _f("icms_pc", ("ICMS do estado por habitante", "State ICMS per resident"), "brl", 2025, t, "mean", "siconfi", "ICMS arrecadado pelo governo do estado em 2025, dividido pelos moradores do estado. É o mesmo valor em todos os municípios do estado: não existe arrecadação de ICMS por município.",
+           "ICMS (sales tax) collected by the state government in 2025, divided by the state's residents. The value is the same in every municipality of the state: there is no municipal figure for ICMS.", "brl"),
+        _f("prison_crowding", ("Presos para cada 100 vagas no estado", "Prisoners per 100 places in the state"), ("presos por 100 vagas", "prisoners per 100 places"), 2025, t, "mean", "sisdepen",
+           "Presos no fim de 2025 divididos pelas vagas de todos os presídios do estado, incluindo os federais. É o mesmo valor em todos os municípios do estado: o preso vem do estado inteiro.",
+           "Prisoners at the end of 2025 divided by the places in all prisons of the state, federal ones included. The value is the same in every municipality of the state: prisoners come from all over it."),
+        _f("gov_votes", ("Votos com o governo dos deputados do estado", "Votes with the government by the state's deputies"), ("dos votos em votações disputadas", "of votes in contested roll calls"), "2023–2026", "residence", "mean", "camara_votes",
+           "Parcela dos votos dos deputados federais do estado iguais ao que o governo pediu no plenário da Câmara, em votações disputadas. É o mesmo valor em todos os municípios do estado.",
+           "Share of votes by the state's federal deputies that matched what the government asked for on the Chamber's floor, in contested roll calls. The value is the same in every municipality of the state.", "pct"),
+        _f("town_payroll", ("Folha da prefeitura, só quem trabalha", "Town hall's payroll, people at work only"), "brl", 2025, t, "sum", "siconfi_payroll",
+           "Gasto com pessoal da ativa da prefeitura, da Câmara e dos demais órgãos do município em 2025: tudo o que foi pago direto a pessoal, menos aposentadorias e pensões. Vazio quando não há contas utilizáveis. Brasília não tem prefeitura.",
+           "Spending on people at work for the town hall, the council and the municipality's other bodies in 2025: everything paid directly to staff, less retirement and survivors' pensions. Empty without usable accounts. Brasília has no town hall.", "brl"),
+        _f("town_staff", ("Servidores da prefeitura", "Town hall staff"), ("pessoas", "people"), 2025, "workplace", "sum", "munic",
+           "Pessoas que trabalham para a prefeitura, suas autarquias e fundações, com qualquer vínculo, inclusive estagiários, segundo a própria prefeitura. A Câmara Municipal fica fora.",
+           "People working for the town hall, its agencies and foundations, under any tie, interns included, as the town hall itself answered. The council is left out."),
+        _f("judge_pay", ("Remuneração média dos juízes do estado", "Average pay of the state's judges"), "brl", 2025, t, "mean", "dadosjusbr",
+           "Salário-base mais o que é pago além dele, média por mês de 2025, dos juízes do Tribunal de Justiça do estado. É o mesmo valor em todos os municípios do estado. Vazio onde os meses publicados não permitem comparar.",
+           "Base pay plus what is paid on top of it, average per month of 2025, of the judges of the state's court. The value is the same in every municipality of the state. Empty where the months published do not allow a comparison.", "brl"),
+        _f("credit_grade", ("Nota de crédito da prefeitura", "Town hall's credit grade"), "", 2025, t, "none", "capag", "Capacidade de pagamento (Capag) calculada pelo Tesouro sobre as contas de 2025: 0 A+, 1 A, 2 B+, 3 B, 4 C, 5 D. Vazio quando não há nota, o que não quer dizer nota ruim. Brasília tem a nota do Distrito Federal.",
+           "Ability to pay (Capag) worked out by the Treasury from the 2025 accounts: 0 A+, 1 A, 2 B+, 3 B, 4 C, 5 D. Empty where there is no grade, which does not mean a bad one. Brasília has the Federal District's grade."),
+        _f("town_debt", ("Dívida da prefeitura", "Town hall's debt"), "brl", 2025, t, "sum", "capag", "Dívida consolidada no fim de 2025. Vazio quando o Tesouro não tem as contas ou a receita delas está errada.", "Consolidated debt at the end of 2025. Empty where the Treasury does not have the accounts or their revenue is wrong.", "brl"),
+        _f("town_revenue", ("Receita corrente líquida da prefeitura", "Town hall's net current revenue"), "brl", 2025, t, "sum", "capag", "O que entrou no caixa de forma regular em 2025, já sem os repasses obrigatórios. Vazio quando o valor publicado está errado.", "What came in regularly in 2025, net of compulsory transfers. Empty where the published figure is wrong.", "brl"),
+        _f("spend_share", ("Gasto corrente sobre a receita corrente", "Current spending over current revenue"), "%", 2025, t, "none", "capag", "Média de 2023 a 2025, com mais peso no último ano. A partir de 95%, a nota desse indicador é C. Só para quem tem nota.", "Average of 2023 to 2025, the last year weighing most. From 95% up, this indicator's grade is C. Only where there is a grade.", "float"),
+        _f("cash_share", ("Caixa livre sobre a receita", "Free cash over revenue"), "%", 2025, t, "none", "capag", "Dinheiro em caixa menos as contas a pagar, dividido pela receita corrente líquida. Negativo: o caixa não cobre as contas. Só para quem tem nota.", "Cash in hand minus bills due, divided by net current revenue. Negative: cash does not cover the bills. Only where there is a grade.", "float"),
+        _f("jobs_net", ("Saldo de empregos formais", "Balance of formal jobs"), JOBS, "11/2025–10/2026", "workplace", "sum", "caged", "Admissões menos desligamentos com carteira assinada em 12 meses, no município do empregador. Negativo: perdeu empregos.",
+           "Hirings minus separations under a formal contract over 12 months, in the employer's municipality. Negative: jobs were lost."),
+        _f("amendments", ("Emendas parlamentares recebidas", "Budget amendments received"), "brl", 2025, t, "sum", "amendments", "Dinheiro que deputados e senadores destinaram no orçamento federal, pago à prefeitura ou a fundos municipais em 2025. Vazio em Brasília e Fernando de Noronha, que não têm prefeitura.",
+           "Money members of Congress steered in the federal budget, paid to the town hall or to municipal funds in 2025. Empty in Brasília and Fernando de Noronha, which have no town hall.", "brl"),
+        _f("child_literacy", ("Crianças alfabetizadas", "Children who can read"), "%", 2025, t, "mean", "child_literacy", "Alunos do 2º ano das escolas municipais que leem e escrevem no nível esperado. Vazio quando o INEP não publicou.", "Second-year pupils of municipal schools who read and write at the expected level. Empty where INEP published none.", "float"),
+        _f("child_literacy_goal", ("Meta de crianças alfabetizadas em 2030", "Goal for children who can read, 2030"), "%", 2030, t, "mean", "child_literacy", "Meta do município para 2030, fixada pelo INEP.", "The municipality's goal for 2030, set by INEP.", "float"),
+        _f("water_in", ("Água produzida e comprada", "Water produced and bought"), WATER, 2025, t, "sum", "sinisa", "Água que entrou no sistema em 2025, base da perda. Vazio sem resposta, com número impossível ou onde mais de 20% é vendida a outros municípios.",
+           "Water that entered the system in 2025, the base of the loss. Empty without an answer, with an impossible figure, or where over 20% is sold to other municipalities.", "float"),
+        _f("water_lost", ("Água perdida", "Water lost"), WATER, 2025, t, "sum", "sinisa", "Água que saiu do sistema sem ser consumida nem usada em serviços, em 2025: vazamentos, ligações clandestinas e erros de medição.",
+           "Water that left the system without being consumed or used in services, in 2025: leaks, illegal connections and metering errors.", "float"),
+        _f("water_used", ("Água consumida", "Water consumed"), WATER, 2025, t, "sum", "sinisa", "Água consumida em 2025. O ministério a toma como o esgoto gerado.", "Water consumed in 2025. The ministry takes it as the sewage produced.", "float"),
+        _f("sewage_treated", ("Esgoto tratado", "Sewage treated"), WATER, 2025, t, "sum", "sinisa", "Esgoto tratado em 2025. Zero onde a prefeitura declarou não haver rede pública. Pode passar da água consumida, porque a rede também recebe chuva e água de poço.",
+           "Sewage treated in 2025. Zero where the city hall declared that there is no public network. It can exceed the water consumed, because sewers also take in rain and well water.", "float"),
+        _f("enrol_public", ("Matrículas em escolas públicas", "Enrolments in public schools"), PUPILS, 2025, t, "sum", "school_census", "Matrículas da educação básica em escolas federais, estaduais e municipais, no município da escola.",
+           "Basic-education enrolments in federal, state and municipal schools, in the municipality of the school."),
+        _f("full_time_public", ("Matrículas em tempo integral em escolas públicas", "Full-time enrolments in public schools"), PUPILS, 2025, t, "sum", "school_census", "Matrículas com 7 horas por dia ou mais.", "Enrolments with 7 hours a day or more."),
+        _f("net_4g", ("Moradores com cobertura 4G", "Residents with 4G coverage"), PEOPLE, 2026, r, "sum", "anatel", *signal),
+        _f("net_5g", ("Moradores com cobertura 5G", "Residents with 5G coverage"), PEOPLE, 2026, r, "sum", "anatel", *signal),
+        _f("cleared", ("Vegetação desmatada", "Vegetation cleared"), "km²", "2021–2025", t, "sum", "prodes", "Vegetação natural suprimida, soma de 2021 a 2025 em todos os biomas (INPE, PRODES).", "Natural vegetation cleared, 2021 to 2025 added up over all biomes (INPE, PRODES).", "float"),
+        _f("temp", ("Temperatura média", "Mean temperature"), "°C", "1970–2000", t, "mean", "worldclim", "Média do ano na sede do município, de 1970 a 2000.", "Yearly mean at the municipality's seat, 1970 to 2000.", "float"),
+        _f("warm", ("Máxima do mês mais quente", "High of the hottest month"), "°C", "1970–2000", t, "mean", "worldclim", "Média das máximas diárias do mês mais quente na sede do município, de 1970 a 2000.", "Average daily high of the hottest month at the municipality's seat, 1970 to 2000.", "float"),
+        _f("cold", ("Mínima do mês mais frio", "Low of the coldest month"), "°C", "1970–2000", t, "mean", "worldclim", "Média das mínimas diárias do mês mais frio na sede do município, de 1970 a 2000.", "Average daily low of the coldest month at the municipality's seat, 1970 to 2000.", "float"),
+        _f("rain", ("Chuva por ano", "Rain per year"), "mm", "1970–2000", t, "mean", "worldclim", "Chuva média por ano na sede do município, de 1970 a 2000.", "Average rain per year at the municipality's seat, 1970 to 2000."),
         *(_f(f"ideb_{k}", (f"Ideb, {pt}", f"Ideb, {en}"), ("nota de 0 a 10", "score from 0 to 10"), 2025, t, "mean", "ideb", "Nota das escolas públicas do município. Vazio quando o INEP não publicou.", "Score of the municipality's public schools. Empty where INEP published none.", "float")
           for k, pt, en in zip(IDEB_STAGES, ("anos iniciais (1º ao 5º)", "anos finais (6º ao 9º)", "ensino médio"), ("years 1 to 5", "years 6 to 9", "secondary school"))),
         _f("voters", ("Eleitores aptos", "Registered voters"), ("eleitores", "voters"), 2026, t, "sum", "tse", "Pessoas aptas a votar no 2º turno de 2026, no município onde votam.", "People entitled to vote in the 2026 runoff, in the municipality where they vote."),
@@ -171,7 +246,7 @@ def more_fields() -> list[dict]:
     ]
 
 
-DIGITS = {"income_mass": -3, "area_km2": 1, "median_age": 1, **{f"ideb_{k}": 1 for k in IDEB_STAGES}, "income_pc": 2, "income_median": 2, "gap": 2}
+DIGITS = {"income_mass": -3, "gov_votes": 3, "town_debt": -3, "town_payroll": -3, "town_revenue": -3, "area_km2": 1, "median_age": 1, **{f"ideb_{k}": 1 for k in IDEB_STAGES}, **dict.fromkeys(("water_in", "water_lost", "water_used", "sewage_treated"), 1), "cleared": 2, "temp": 1, "warm": 1, "cold": 1, "child_literacy": 1, "child_literacy_goal": 1, "spend_share": 1, "cash_share": 1, "income_pc": 2, "income_median": 2, "gap": 2}
 
 
 def values(b, key: str) -> list:

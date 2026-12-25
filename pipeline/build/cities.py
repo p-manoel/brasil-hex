@@ -161,6 +161,18 @@ def build() -> None:
             "median_age_en": "Population-weighted mean of the municipalities' median ages: an approximation.",
             "ideb": "Notas do INEP para o Brasil e os estados; no ensino médio, a do estado é a da rede estadual. Nas cidades de vários municípios, média ponderada pela população: uma aproximação.",
             "ideb_en": "INEP's scores for Brazil and the states; for secondary school, the state's is that of state-run schools. In cities of several municipalities, the population-weighted mean: an approximation.",
+            "child_literacy": "Resultado do INEP para o Brasil e os estados: escolas públicas. Nas cidades, só escolas municipais; nas de vários municípios, média ponderada pela população: uma aproximação, que só aparece se há resultado para metade dos moradores ou mais.",
+            "child_literacy_en": "INEP's result for Brazil and the states: public schools. In cities, municipal schools only; in those of several municipalities, the population-weighted mean: an approximation, shown only if there is a result for at least half of the residents.",
+            "transfers": "Soma do que as prefeituras receberam. O dinheiro dos governos estaduais não entra; o Distrito Federal recebe o Fundeb como estado, por isso só tem o FPM.",
+            "transfers_en": "Sum of what town halls received. Money of state governments is not included; the Federal District gets Fundeb as a state, so it has FPM only.",
+            "taxes": "ICMS, IPVA e ITCMD são do governo do estado, por isso não são soma de municípios. IPTU, ISS e ITBI somam as prefeituras com contas de 2025 utilizáveis no Tesouro. Tributos federais contam onde foram pagos.",
+            "taxes_en": "ICMS, IPVA and ITCMD belong to the state government, so they are not a sum of municipalities. IPTU, ISS and ITBI add up the town halls with usable 2025 accounts at the Treasury. Federal taxes count where they were paid.",
+            "credit": "Uma nota não se soma nem se tira média: a de um estado é a do governo do estado; a de uma cidade, a da prefeitura do município principal (em Brasília, a do Distrito Federal). `town_halls` soma dívida e receita das prefeituras com contas.",
+            "credit_en": "A grade cannot be added up or averaged: a state's is its state government's; a city's, that of its main municipality's town hall (in Brasília, the Federal District's). `town_halls` adds up the debt and revenue of the town halls with accounts.",
+            "jobs_balance": "O Brasil inclui 2.932 empregos que o Novo Caged não atribui a nenhum município: por isso é maior que a soma dos estados.",
+            "jobs_balance_en": "Brazil includes 2,932 jobs that Novo Caged assigns to no municipality, so it is more than the sum of the states.",
+            "amendments": "Só 2025: até 2024, parte das emendas aparecia em nome de uma empresa de economia mista, e não da prefeitura que recebeu, e os anos não se comparam.",
+            "amendments_en": "2025 only: until 2024, part of the amendments was booked under a state-controlled company, not the town hall that got them, so the years do not compare.",
             "formal_lower": "O IBGE oculta valores quando há poucas empresas. Nas cidades, a soma dos municípios é então um limite inferior. "
             "No Brasil e nos estados, os empregos por setor são os que o IBGE publica para eles; onde até o valor do estado é oculto, vale a soma dos municípios.",
             "formal_lower_en": "IBGE withholds values when there are few companies. In cities, the sum of the municipalities is then a lower bound. "

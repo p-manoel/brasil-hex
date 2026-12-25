@@ -135,7 +135,7 @@ function withYear(f) {
   return !y || /\b(19|20)\d\d\b/.test(plain(f.html)) ? f.html : f.html.replace(/\.$/, `, ${T("em", "in")} ${y}.`);
 }
 /** Runs an advisor's rules for a scope. A rule that fails is reported and skipped; the others still show. */
-export function findingsFor(rules, scope, max = 6) {
+export function findingsFor(rules, scope, max = 8) {
   const out = [];
   for (const rule of rules) {
     try {

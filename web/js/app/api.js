@@ -393,10 +393,10 @@ export function createUi(app, { toast, onLayout }) {
  * app.ui.setMapToggle(id, on) → bool       switch one from code, as the menu would (false if no such toggle)
  * app.ui.mapToggles() → [{id, label, on}]   for debugging and tests
  *
- * opts: {dock (the #lens-dock element), after (element to insert the button after), area (#lens-area),
+ * opts: {dock (the #lens-dock element), after (element to insert the button after),
  *        hash: {register, update, value}, onChange()}
  */
-export function createMapToggles({ dock, after, area, hash, onChange }) {
+export function createMapToggles({ dock, after, hash, onChange }) {
   const toggles = new Map(); // id → {id, label, icon, title, get, set, def}
   let btn = null, pop = null, restoreFocus = null;
   // The ids the URL asked for (a Set), or null when the URL has no layers= key. Ids of toggles that are not
@@ -451,7 +451,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     pop.hidden = true;
     pop.setAttribute("role", "menu");
     pop.setAttribute("aria-label", T("Camadas do mapa", "Map layers"));
-    (area || document.body).insertBefore(pop, (area || document.body).firstChild);
+    dock.appendChild(pop); // above the dock and over the legends, whatever their height
     btn.onclick = () => (pop.hidden ? open() : close());
     pop.onclick = (e) => {
       const row = e.target.closest("[data-toggle]");

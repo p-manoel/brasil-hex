@@ -1,5 +1,5 @@
-// Economia: output, income and the distance between them.
-import { T, b, int, dollars, share, times, reais, fixed, esc, rangeRule } from "./engine.js";
+// Economia: output, income, the distance between them, and the federal transfer to municipalities.
+import { T, b, int, dollars, share, times, reais, fixed, esc, rateRule, rangeRule } from "./engine.js";
 
 const SECTOR = {
   agro: ["a agropecuária", "farming"], industry: ["a indústria", "industry"], services: ["os serviços privados", "private services"],
@@ -112,5 +112,19 @@ export const rules = [
     id: "income-range", title: ["Renda entre os municípios", "Income across municipalities"], key: "income_pc", f: dollars, what: ["a renda média mensal por pessoa", "average monthly income per person"],
     src: ["income"], year: "2022", basis: "residence", lens: "income", explore: { level: "munis", x: "degree_pct", y: "income_pc" },
   }),
+  rateRule({
+    id: "fpm", title: ["Repasse federal aos municípios", "Federal transfer to municipalities"], key: "fpm_pc", f: dollars,
+    sentence: (c, v) => T(`O Fundo de Participação dos Municípios (FPM) repassou ${v} por habitante ${esc(c.in)} em 2025`, `The Municipal Participation Fund (FPM) paid ${v} per resident ${esc(c.in)} in 2025`),
+    national: (c, v) => T(`O Fundo de Participação dos Municípios (FPM) repassou ${v} por habitante no Brasil em 2025`, `The Municipal Participation Fund (FPM) paid ${v} per resident in Brazil in 2025`),
+    src: ["transfers", "pop"], year: "2025 · 2022", basis: "territory", lens: "transfers", explore: { level: "munis", x: "population", y: "fpm_pc" },
+    caveat: ["O fundo garante um mínimo a cada município: onde há muitos municípios pequenos, o valor por habitante é maior. Não mostra a arrecadação própria.", "The fund guarantees each municipality a minimum: where there are many small ones, the amount per resident is higher. It does not show their own revenue."],
+  }),
+  rateRule({
+    id: "own-taxes", title: ["Impostos das prefeituras", "Town hall taxes"], key: "own_taxes_pc", f: dollars,
+    sentence: (c, v) => T(`As prefeituras arrecadaram ${v} por habitante em IPTU, ISS e ITBI ${esc(c.in)} em 2025`, `Town halls collected ${v} per resident in property, services and property sales taxes ${esc(c.in)} in 2025`),
+    national: (c, v) => T(`As prefeituras arrecadaram ${v} por habitante em IPTU, ISS e ITBI no Brasil em 2025`, `Town halls collected ${v} per resident in property, services and property sales taxes in Brazil in 2025`),
+    src: ["siconfi", "pop"], year: "2025 · 2022", basis: "territory", lens: "own_taxes", explore: { level: "munis", x: "gdp_pc", y: "own_taxes_pc" },
+    caveat: ["Não conta os municípios sem contas de 2025 utilizáveis no Tesouro.", "It leaves out the municipalities without usable 2025 accounts at the Treasury."],
+  }),
 ];
-export const measures = ["gdp_pc", "income_pc", "gap"];
+export const measures = ["gdp_pc", "income_pc", "gap", "fpm_pc", "own_taxes_pc", "amendments_pc", "town_debt_pct"];

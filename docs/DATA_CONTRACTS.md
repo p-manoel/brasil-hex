@@ -31,9 +31,16 @@ only binding contract. Change a shape here first, then on both sides. The reason
 | `weights`, `munis` | world, counties | right after it (lenses and search wait) |
 | `infrastructure`, `protected`, `resources`, `wonders` | same names | after the first frame |
 | `munis_more`, `citizens`, `districts`, `sources` | counties, citizens, districts, catalog | on demand |
+| `outlook` | same name | when the "Brazil in 2027" panel or its Almanac page opens |
+| `services` | same name | with the first place panel |
+| `payroll`, `spending` | same names | with the first place panel, or its Almanac page |
+| `audit` | same name | when its switch goes on, with the first place panel, or its Almanac page |
+| `flights`, `reservoirs`, `disasters`, `works`, `prisons` | same names | when their switch goes on, or with the first place panel (`prisons`: city or municipality) |
+| `state_gov` | same name | with the first state panel, or its Almanac page |
+| `congress`, `bills` | power | `congress` with the first state panel, the "Brazil in 2027" panel or its Almanac page; `bills` with its Almanac page |
 
 `check` requires world, weights, munis, cities, states, nation, lenses and sources; the others are optional (a missing
-file loads as null). Not built: military, trade, disasters.
+file loads as null). Not built: military, trade.
 
 ## Pipeline conventions
 
@@ -44,7 +51,8 @@ file loads as null). Not built: military, trade, disasters.
   Interims made by builders start with `_`. A module that does not import is skipped with a message for named builds;
   building everything refuses to start.
 - Every raw file goes through `Source.download()` (or an equivalent) that records URL, SHA-256, bytes and date in
-  `data/raw/<id>/manifest.json`. Under `--offline` nothing touches the network.
+  `data/raw/<id>/manifest.json`. Under `--offline` nothing touches the network. `resume=True` continues a download that the server cuts and keeps
+  the file only when it has exactly the declared size.
 - **Builder checks:** `check(web_dir) -> [(level, message)]`, level `PASS|NOTE|WARN|FAIL`. A missing output of an optional
   file is a NOTE. A check that raises is a FAIL.
 - Libraries: numpy, shapely, pyproj, pyogrio, geopandas, rasterio, duckdb, openpyxl, remotezip.
@@ -58,6 +66,7 @@ file loads as null). Not built: military, trade, disasters.
  "owner":[], "county":[], "elev":[], "elev_max":[], "elev_range":[], "water":[], "relief":[], "biome":[], "cover":[],
  "features":[], "pct":{"forest":[], "open":[], "pasture":[], "crop":[], "mosaic":[], "wetland":[], "developed":[],
                        "bare":[], "plantation":[], "loss":[]},
+ "climate":{"temp":[], "rain":[]},   // °C (one decimal) and mm a year (to the ten), 1970–2000; null off Brazilian land
  "tables":{"water":[], "relief":[], "cover":[], "biome":[], "features":[]},   // {id,key,name,name_en,color,rule,rule_en}
  "states":[{"fips","abbr","name","region"}],        // 27, sorted by code
  "counties":[{"geoid","name"}],                     // 5,570
@@ -99,7 +108,7 @@ and so does its `people` column (largest remainder). `people` comes from the Cen
 boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `gap_reason`, `workers`,
 `uninsured_workers`, `bolsa_familias`, `households`, `sewage`, `net_homes`, `internet`, `adults25`, `degree`, `pop15`,
 `literate`, `commuters`, `commute_long`, `beds`, `fires`, `violent_deaths`,
-`attempted_killings`, `undetermined_deaths` (three-year sums, 2023–2025), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `voters`, `turnout`, `fed_lead`, `gov_lead` (index of the leading party in the categories of the party lenses), `fed_share`, `gov_share` (its percentage of valid votes), `pres_13`, `pres_22` (2026 presidential runoff), `race_{white,black,mixed,asian,indigenous}`,
+`attempted_killings`, `undetermined_deaths`, `transport_deaths`, `births`, `infant_deaths` (three-year sums, 2023–2025), `doctors`, `dengue_{2024,2025}`, `water_in`, `water_lost`, `water_used`, `sewage_treated` (thousand m³, 2025; null = no usable answer), `enrol_public`, `full_time_public` (2025, by school), `net_4g`, `net_5g` (residents covered, 2026), `fpm`, `fundeb` (reais, 2025), `iptu`, `iss`, `itbi`, `federal_tax` (reais collected, 2025), `icms_pc` (reais per resident of the **state**, the same on all its municipalities), `prison_crowding` (prisoners per 100 places in all prisons of the **state**, 31/12/2025, the same way), `gov_votes` (0 to 1: share of the votes of the **state's** federal deputies cast as the government asked, contested roll calls of 2023 to 2026, the same way), `credit_grade` (0 A+, 1 A, 2 B+, 3 B, 4 C, 5 D; null = no grade, never a bad one), `town_debt`, `town_revenue` (reais to the thousand; consolidated debt and net current revenue), `spend_share`, `cash_share` (%, null without a grade; `cash_share` can be negative), `jobs_net` (formal jobs created minus lost in 12 months, can be negative), `amendments` (reais paid to town halls in 2025; null in Brasília and Fernando de Noronha), `child_literacy`, `child_literacy_goal` (0–100; 2025 result and 2030 goal; `mean`), `cleared` (km², 2021–2025), `temp`, `warm`, `cold` (°C) and `rain` (mm a year), 1970–2000 at the seat (`mean`), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `voters`, `turnout`, `fed_lead`, `gov_lead` (index of the leading party in the categories of the party lenses), `fed_share`, `gov_share` (its percentage of valid votes), `pres_13`, `pres_22` (2026 presidential runoff), `race_{white,black,mixed,asian,indigenous}`,
 `rel_{catholic,evangelical,spiritist,afro,other,none,total}`, `y_{food,production,gold,science,culture,faith}`.
 
 `gap` = GDP ÷ (income_pc × population × 12), divided by the national ratio; flagged at ≥ 2.0. `gap_reason`: `farm`,
@@ -131,7 +140,7 @@ A city in more than one state has only `pres1`, `fed_parties` and `fed` with an 
 ## lenses.json: definitions only
 
 `{"version":1, "vintage", "vintage_en", "hex_km2", "note", "note_en", "groups":[{"id","name","name_en"}], "lenses":[...]}`;
-groups: people, prosperity, knowledge, life, politics, faith, land.
+groups: people, prosperity, knowledge, life, health, politics, faith, land.
 
 A lens: `id, group, name(_en), icon "l-<id>", emoji, unit(_en), format int|brl|pct|float|years|minutes|category,
 scale log|linear, domain [lo, hi], ramp [colours], higher_is good|bad|neutral, source (a sources.json id), year, calc,
@@ -148,12 +157,12 @@ and `domain` is `[0, n-1]`), `strength` (a column of percentages: the category's
 | `{"kind":"muni","col","peopled"}` | the hex's dominant municipality's value; `peopled: true` = null where nobody lives |
 | `{"kind":"cell","path","k"}` | a world.json column (`pct.forest`, `biome`); `path` may be a list to add |
 
-`w` is the `people` weight; `ratio`, `mean` and `density` may say `"w":"area"` (the fires lens does, so empty land has
+`w` is the `people` weight; `ratio`, `mean` and `density` may say `"w":"area"` (the fires and clearing lenses do, so empty land has
 values). Columns a calc reads must be numbers or null. Ids: density, growth, age, race, tier, income, gdp_pc, gap,
-informality, bolsa_familia, degree, literacy, ideb, internet, sewage, commute, beds, violent_deaths,
-undetermined_deaths, president, turnout, governor, deputies, religion, biome, natural, farmland, loss,
-fires. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
-compares the two. Domains are the 2nd–98th percentiles of hex values.
+informality, bolsa_familia, transfers, icms, own_taxes, federal_taxes, degree, literacy, ideb, child_literacy, full_time, internet, mobile_5g, sewage, sewage_treated, water_loss, commute, beds, infant_mortality, doctors,
+dengue, violent_deaths, undetermined_deaths, transport_deaths, prison_crowding, president, turnout, governor, deputies, gov_votes, religion, biome, temperature, rain, natural, farmland, loss,
+clearing, fires. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
+compares the two. Domains are the 2nd–98th percentiles of hex values; `sewage_treated` can pass 1, so its domain stops at 1.
 
 ## Yields and the economic shape
 
@@ -173,9 +182,27 @@ Census 2022 population: 203,080,756; 2010: 190,755,799.
 workers, jobs{} (by residence), formal_jobs{} (by workplace), formal_lower[] (sections with a suppressed part), formal_total,
 income_pc, median_age, unemployment, informality, tenure_rented, gdp, gdp_year 2023, gdp_by_sector{agro,industry,services,
 public}, gdp_sector_year 2021, gap{ratio,flag,reason}, area_km2, degree_pct, sewage_pct, internet_pct,
-safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths}` (three-year sums), `ideb{year 2025, early, late, high}` (0–10 or null: years 1–5, years 6–9, secondary),
+safety{years [2023,2025], violent_deaths, attempted_killings, undetermined_deaths, transport_deaths}` (three-year sums), `health{years [2023,2025], births, infant_deaths, doctors,
+dengue{"2024","2025"}}` (`doctors` leaves unknown members out, so it can be a lower bound), `child_literacy{year 2025, value, goal_2030}` (0–100 or null; public schools for the nation and states, municipal schools for cities, null
+when most residents live where there is no result),
+`transfers{year 2025, fpm, fundeb, fundeb_population}` (reais received by town halls; null for a city with an unknown member; residents of the
+municipalities whose Fundeb is known),
+`taxes{year 2025, state{icms, ipva, itcmd}|null, municipal{iptu, iss, itbi, covers [with accounts, all], population}, federal{total, parts|null}}` (reais collected, net of
+refunds and waived tax. `state`: the state government's own, null for cities. `municipal`: null amounts for a city whose main municipality has no usable accounts; `population` =
+residents of those that did, to divide by. `parts{prev, ir, cofins_pis, csll, ipi, import, iof, other}`: Brazil and the states only, adding up to `total`),
+`credit{year 2025, grade, debt, spend, cash, town_halls{debt, revenue, covers [with accounts, all], grades?}}` (`grade` A+ to D or null: a state's is its government's, a city's its main
+municipality's, Brazil has none; the three shares are fractions, `cash` can be negative; `town_halls` adds up the municipalities, in reais; `grades` counts them from A+ to D, Brazil and states only),
+`jobs_balance{months [first, last], net, by{farm, industry, construction, trade, services}, unplaced?}` (`unplaced`: Brazil only, jobs without a municipality; Brazil = states + `unplaced`; a few jobs
+have no sector), `amendments{year 2025, town_halls, population, state?}` (reais; `town_halls` null where the main municipality has no town hall; `population` = residents to divide by; `state`, Brazil and
+states only: paid to the state government, apart), `clearing{years [2021,2025], km2, by_year{year: km²}}`,
+`climate{years [1970,2000], temp, warm, cold, rain}` (°C: yearly mean, average daily high of the hottest month, average daily low of the coldest; mm a year. A city's
+are those of its main municipality's seat; a state's and Brazil's, the mean of their land hexes),
+`services{water_lost, sewage_treated, full_time, net_4g, net_5g}` (shares, 0–1; `sewage_treated` up to 1.2. Water and sewage of Brazil and the states are the ministry's own rows; null
+for a city whose main municipality has no usable figure, or where most residents live in municipalities without one),
+`ideb{year 2025, early, late, high}` (0–10 or null: years 1–5, years 6–9, secondary),
 `election{year 2026, voters, turnout, votes{"13","22"}}` (runoff; ballot number → valid votes; Brazil includes voters abroad). Nation and states also
 have `crime{year, vehicle_robbery, cargo_robbery, rape, police_killings}`, each `{n, rate}` (per 100,000 residents) or null,
+`pulse{quarter "2026-03", unemployment, unemployment_before, month "2026-11", building, building_before}` (% and R$/m²; `_before` = the same period a year earlier),
 and `survey{bolsa_familias, crop_<id>, crop_value, herd_<id>}`: farm totals from IBGE's own rows, and Bolsa Família with Boa
 Esperança do Norte included.
 
@@ -187,7 +214,7 @@ finance real_estate professional admin public_admin education health arts other 
 
 `{"vintage"(_en), "year":2022, "gdp_vintage"(_en), "nation":{shape}, "candidates":[{number, name, party, color}], "congress":{year, first_round[[number, name, party, votes]], fed[[party, seats, votes]], sen[[party, seats]]} or null, "yields":[{key, icon "y-<key>", emoji, color, format,
 unit(_en), label(_en), year, basis, source, industries, column, description(_en), note(_en)}], "industries"(_en),
-"sectors"(_en), "gap":{national_ratio, flag, text(_en), reasons(_en)}, "notes":{median_age(_en), ideb(_en), formal_lower(_en), area_km2(_en)}}`
+"sectors"(_en), "gap":{national_ratio, flag, text(_en), reasons(_en)}, "notes":{median_age(_en), ideb(_en), formal_lower(_en), area_km2(_en), credit(_en), jobs_balance(_en), amendments(_en)}}`
 
 ## states.json
 
@@ -258,6 +285,129 @@ kind natural|world|landmark, motif (ICONS.md), rule, rank, metrics, text(_en), s
 cbsa|null, curated}]}`. `curated` = picked by hand.
 `metrics.whc_id` = number on the UNESCO list; `metrics.iphan` = code in Iphan's register, for the picks that are listed. Universities are `landmark` with motif `university`.
 
+## flights.json, reservoirs.json, disasters.json, works.json, prisons.json
+
+The event layers (`web/js/ext/events/`) and the section that starts with "Desastres" in the panels (`web/js/ui/records.js`). All have
+`version`, `sources`, `note(_en)` (the limits, shown in the legend). Columns under `munis` follow the order of `world.counties`.
+
+- `flights`: `{"year", "total", "left_out":{same_city, unplaced, small}, "nodes":[{id, name, state, x, y, cell, cbsa|null, county}],
+  "airports":{ICAO: name}, "routes":[[node, node, passengers, flights, [[ICAO, ICAO, passengers], …]], …]}`, busiest first, both directions added.
+  A node is a city, or a municipality outside them (`id` = its code). Routes plus `left_out` = `total`. `flights` 0 = only flights with a stop.
+- `reservoirs`: `{"date", "date_before", "stored_energy":{subsystem or "SIN": %}, "unplaced": count, "reservoirs":[{id, name, river, storage,
+  pct|null, pct_before|null, level_m|null, useful_hm3|null, x, y, cell, county, state, cbsa}]}`. `storage` false = run-of-river: `pct` is always null.
+  `pct` is as published: it can pass 100 or be negative.
+- `disasters`: `{"years":[first, last], "min_deaths", "min_displaced", "drought_note(_en)", "groups":[{id, name(_en), color, records, deaths, displaced}],
+  "types":[{name(_en), group}], "by_year":[[year, records, deaths, displaced]], "without_record", "events":[[municipality index, cell, date, type,
+  deaths, displaced]], "munis":{records, deaths, displaced, floods, drought_years}}`. `events` holds only records at or above either minimum, most deaths
+  first. `records` 0 = nothing in the Atlas, which is not "no disaster".
+- `works`: `{"date", "situations":[{id, name(_en), color, total}], "kinds":[{id, name(_en)}], "agencies":[name], "states":{UF:{stalled, unfinished,
+  running, overdue, unplaced_stalled, unplaced_unfinished, unplaced_running}}, "munis":{stalled, unfinished, running, overdue}, "fields", "items":[[…]]}`,
+  one item per stalled or unfinished work with a place, in the order of `fields`. `exact` 0 = placed at the town its name cites; `since` = when the system
+  recorded the stop; `value` null = missing or a token amount. A state = its municipalities + `unplaced_*`.
+- `prisons`: `{"date", "total":{units, held, places}, "unplaced":{units, held, places, states}, "unit_fields", "munis":[{muni, held, places, x, y, cell,
+  units:[[name, held, places, sex, federal]]}]}`, one item per municipality with a prison, most prisoners first. `muni` = index in `world.counties`; `sex` `m`, `f`
+  or `mf`; `federal` 0 or 1. `total` = `munis` + `unplaced`. The position is the municipality's seat, not the prison's.
+
+## outlook.json
+
+`{"version", "sources", "note"(_en), "years":[2027 … 2030], "forecast_date", "indicators":[…], "budget"}`: national figures only.
+
+- An indicator: `{key, name(_en), format, higher_is_good (true, false or null), description(_en), source, when(_en), value, points:[["2026-10", x]], forecast:[4 values]|null, ahead(_en)}`.
+  `value` is the last point, `when` its period in words, `ahead` what the forecast measures. Formats of its own: `pct2`, `balance` (% of GDP, negative = deficit), `gdp`, `brl0`, `usd`.
+- `budget`: `{year, note(_en), years:[2016 …], parts:[keys], millions:{key:[one per year]}}`, millions of reais at each year's prices. `parts` add up to `spending`; `bpc` is inside `other_mandatory`.
+
+## services.json
+
+`{"version", "sources", "years":{water, schools, census, rules, mobile}, "sold_limit": 20, "rules":[{key, label(_en)} × 12], "munis":{column:[5570 values]}, "extra":{code:{same keys}}, "places":{"1"|UF|city id:{same keys}}}`
+
+- Shares (0–1 or null): `water`, `sewer` (residents served by the network, SINISA), `dumped` (rubbish sent to open dumps or controlled landfills), `nursery_home` (children aged 0 to 3 in nursery, 2022 census, by home).
+- `network`: 1 or 0, the city hall's answer on a public sewer network; null = no answer. `sold`: % of the water sold to other municipalities. Neither exists for Brazil and the states.
+- Counts, where the school is: `schools`, `public_schools`, `no_water`, `no_power`, `no_sewage`, `no_internet` (public schools only), `enrol`, `nursery`, `nursery_full_time`. `favela`: residents, 2022.
+- `rules`: a string with one character for each of `rules`: `1` yes, `0` no, `?` not answered. Brazil and the states: `[[yes, answered], …]`. A city has its main municipality's `rules`, `network` and `sold`.
+- `covers{water_lost:[known, all], sewage_treated:[known, all]}`: only cities of several municipalities.
+- Counts of Brazil = the states = the municipalities plus `extra`. `water`, `sewer` and `nursery_home` of Brazil and the states are the publishers' own.
+
+## spending.json
+
+`{"version", "sources", "year", "areas":["01"…"28"], "audit_court":{code: reais}, "munis":{"all", "01"…"28": [5570 values]}, "extra":{code: row}, "places":{"1"|UF|city id: row | null}, "states":{UF: row}, "union": row}`
+
+What town halls, state governments and the Union spent by area in the year (Siconfi annex I-E, "Despesas Liquidadas"), whole reais. A row = `{all, "01"…"28"}`; `all` = the sum of the areas, without money moved inside the same
+government. The ids are the official function numbers; `web/js/ui/spending.js` has their names (10 health, 12 education, 01 council or legislature with audit courts).
+
+- null = unknown. In delivered accounts an area that is missing is 0, except a town's `01`: every municipality has a council, so it is null. A negative area is null.
+- `places` add up the municipalities and leave unknown areas out. Each also has `covers:[municipalities known, all]`, `population` of the known, `new` = the row of the municipality without census population (take it out before
+  dividing by `population`) or null, and `council:{covers, all, population}` of the municipalities whose council is known: divide `01` by these. null = the city's main municipality is unknown. `places.DF` is null; the Federal District is in `states`.
+- `audit_court`: the part of `01` that is the municipality's own audit court. Only São Paulo and Rio de Janeiro have one.
+
+## payroll.json
+
+`{"version", "sources", "years":{accounts, staff, courts:[2025, 2026], federal:"2026-10", cabinet:"2026-11"}, "monthly", "types", "munis", "extra":{code:{…}}, "places":{"1"|UF|city id:{…}}, "states":{UF:{…}}, "nation"}`
+
+What governments spend on their own people. Whole reais of the year unless said otherwise. No names. null = unknown; in delivered accounts a line that is missing is 0.
+
+- `munis` = `{accounts, staff, pay, council}`, each `{column:[5570 values]}`; `extra` has the same shape with single values.
+  - `accounts` (Siconfi annex I-D, "Despesas Liquidadas"): `spending` (all, without money moved inside the same government), `payroll` (3.1.90, paid directly), of which `retired`, `survivors`, `temporary`,
+    `fixed` (salary **and** fixed supplements, 13th salary and holidays), `variable` (overtime and the like), `employer` (INSS and FGTS); outside the payroll `daily`, `travel`, `consulting`, `outsourced`, `food`, `transport`, `indemnity`
+    (also refunds to people who are not staff). People at work = `payroll - retired - survivors`. A single line is null when only the total is known (`corrections_br.json`).
+  - `staff` (Munic): `statutory`, `clt`, `appointed`, `interns`, `temporary`, `total` = their sum; `direct` + `indirect` = `total`. `total` is null when one part was not answered.
+  - `pay`: `mayor`, `deputy`, `councillor`: `[reais a month, month of 2026, 1 = the amount repeats | 0 = the median of months that vary]` or null.
+  - `council` (RGF, annex 1, the report the council sends itself, 12 months to December): `active` (councillors, aides and staff at work, employer's contributions included), `retired` (pensions the council pays itself);
+    null = no usable report; `retired` alone can be null too. The municipal audit courts of São Paulo and Rio de Janeiro are left out. `filed`: 1 = the Treasury has a report, 0 = it has none. It is also inside `accounts.payroll`: do not add the two.
+- `places`: `council{active, retired, covers:[councils known, all], filed, population, new}`, null when a city's main municipality is unknown. `accounts` and `staff` as above plus `covers:[municipalities known, all]`, `population` of the known, and `new`, the part of the municipality that has no census population (take it out before dividing by `population`).
+  null = the city's main municipality is unknown. `pay`: a city has its main municipality's; Brazil and the states `[median, municipalities with a value]`.
+- `states`: `accounts` as above for the state government plus `branches{executive, legislature, courts, prosecutors}` = `{gross, active, retired}` (fiscal report, 12 months; another definition: they do not add up to `payroll`; null = paid by the Union);
+  `court` and `prosecutors` = `{name, years:{"2025"|"2026": {months, dropped, members, member_months, base, extras, types, comparable} | null}, same}`. Averages are `base / member_months` and `extras / member_months`. `types` adds up to `extras`.
+  `dropped` = months with an error in the source: impossible amounts, or a copy of the month before. `comparable` = December and at least 10 months. `same` = the months both years have: `{months, "2025":{member_months, base, extras}, "2026":{…}}`;
+  `congress{deputies{year:{seats, salary, allowance, cabinet, housing, aided, flats}}, senators{year:{seats, salary, allowance, outside, no_page}, cabinet{pay, staff} (one month), homes{flats, aided}}}`;
+  `federal{people, base, indemnities, occasional, thirteenth, holidays}` (one month).
+- `nation`: `accounts` of the Union, `states` (the 27 state governments added up), `groups{state_courts, state_prosecutors, federal_courts, labour_courts, higher_courts, military_courts, union_prosecutors}`, `congress`, `federal`, `federal_unplaced` (people without a single state).
+
+`munis.json` has three columns: `town_payroll` (people at work, to the thousand), `town_staff`, and `judge_pay` (base plus extras a month in 2025, the state's value repeated; null when not `comparable`).
+
+## audit.json
+
+`{"version", "sources", "date", "note", "note_en", "statuses", "rules", "cases", "unsettled":{"munis"}}`
+
+Public-money figures that looked odd, with what the review found (`docs/DECISIONS.md`, "Points of attention"). Built from `pipeline/data/audit_br.json`, same shape without `cell` and `corrected`. Every text has its `_en`. No names.
+
+- `statuses`: `{id, name, color, description}`; 1 explained, 2 filing error, 3 over a legal limit, 4 unexplained, 5 official finding, 6 suspicious. The order on screen is 5, 6, 3, 4, 2, 1.
+- `rules`: how figures were picked: `{id, name, found, investigated?, not_investigated}`.
+- `cases`: `{id, geoid | null, uf | null, cell | null, slot, place, subject, period, published, expected | null, rule, status, refused, why, checked, links:[{title, url}], official, money | null, date, second_reading}`.
+  - `published` and `expected` are text, never a number to add up. `money` = whole reais involved, or null.
+  - `slot` = the figure it sits beside in a panel: `areas`, `taxes`, `cash`, `town`, `council`, `transfers`, `works`, `courts`, `government`, or null (state's list and Almanac only).
+  - `refused` = figures an import left out because of it: `mayor`, `deputy`, `councillor`, `payroll`, `staff`, `taxes`, `areas` (spending by area), `area` (one area of it), `council_payroll`, `council_retired` (its pensions alone), `grade` (credit grade), `revenue` (net current revenue, and debt with it), `line` (one line of the accounts), `months` (months of a court). The map must have null there.
+  - `corrected` (optional) = figures the map shows from another official source (`pipeline/data/corrections_br.json`): same words, with `consulting` and `daily` for single lines of the accounts and `council` for the council's area.
+  - `geoids` (optional) = one case for several town halls with the same problem: `geoid`, `uf` and `cell` are null, the map has no mark, and each town's panel shows it with its own `each:{code:{place, published}}`.
+  - `misread` (optional) = true when the source has two amounts for one office and the map's reading may have picked the wrong one: the panel gives both even though the case is explained. The text calls one right only with a second official source.
+  - `official` (status 5 only) = `{body, date, stage, url}`, on the body's own site.
+  - Status 6 also has `evidence:[{text, title, url}]` (two or more different links), `tested:[{text}]` and `unknown`.
+  - `cell` = the seat, or the state capital when only `uf` is given; null for national cases.
+- `unsettled.munis`: `{code:{mayor | deputy | councillor:[lowest, highest, months, why?]}}`: amounts of 2026 that vary too much, or are too few, to give a normal month. `why`: `two` = different amounts in the same month; `page` = the website's column is not the pay. The pay is null in `payroll.json`.
+
+## state_gov.json
+
+`{"version", "sources", "years":{staff, police, prisons, court}, "tools":[{key, year, label(_en)} × 13], "places":{"1"|UF:{…}}}`: figures of the state, which no municipality has.
+
+- `staff`: `direct` (executive branch), of which `statutory`, `clt`, `appointed`, `interns`, `temporary`; `indirect` (agencies, foundations, companies). null = not answered. Brazil: `[sum, states counted]`.
+- `tools`: a string with one character for each of `tools`: `1` yes, `0` no, `p` being written, `?` not answered. Brazil: `[[yes, answered], …]`.
+- `police{military, civil, fire, cameras}`: people on active duty and body cameras. `cameras` 0 = the state reported zero.
+- `prisons{units, held, places, pretrial:[people, prisoners in the prisons that answered], working:[same], federal, unplaced}`; `federal` and `unplaced` count prisons.
+- `court{pending, new, closed, cost (reais), judges, staff, ruling_months}`. Brazil's `ruling_months` is the publisher's; every other figure of Brazil is the sum of the 27.
+
+## congress.json and bills.json
+
+`congress.json`: `{"version", "sources", "years", "checked", "listed", "majorities", "seats", "states", "votes", "assemblies", "councils"}`. Counts of votes are `[as the government asked, votes counted]`. A null party = no party.
+
+- `majorities{absolute, three_fifths, two_thirds}`: `[Chamber, Senate]`. `seats{camara, senado}`: `[[party, seats]]` from 1 February 2027, most seats first.
+- `states{UF:{camara:[[party, seats]], senado:[[name, party, last year of the term, 1 if the seat is under dispute on `checked`]] × 3}}`.
+- `votes{camara, senado}`: `{years:{year:{roll_calls, guided, all, contested}}, nation:{all, contested}, uf:{UF:{all, contested}}}`; in `years` and `nation`, `all` and `contested` are `{votes: roll calls, count}`.
+  The Chamber also has `party{party:{all, contested}}`, for parties with at least `listed` counted votes.
+- `assemblies{UF:[seats of the governor's party, seats]}`; `councils{councils, councillors, both, median, majority, none}`: the share of the mayor's party in the `both` places with a mayor and a council.
+  The seats of each assembly and council are in `votes-<uf>.json`.
+
+`bills.json`: `{"version", "sources", "day", "majorities", "groups":[{id, name(_en)}], "bills":[{house, kind, number, year, last, group, passed, majority, name(_en), url|null}]}`. `kind` is PEC, PLP, PL or PDL; `passed` is the
+house that already approved it, `both` when it came back with changes, or null; `majority` is `simple` or a key of `majorities`. The texts are written by hand in `pipeline/data/bills_br.json`; the build stops when a selected bill has none.
+
 ## sources.json
 
 `[{id, title(_en), publisher, homepage, license, description(_en), used_for(_en), vintage, files:[{file, url, retrieved,
@@ -274,7 +424,26 @@ sha256, bytes}]}]`
 - `sinesp`: `{"years", "muni":{code:{homicide, femicide, robbery_death, assault_death, attempted_homicide, attempted_femicide}},
   "unplaced", "state_year", "state":{UF:{vehicle_robbery, cargo_robbery, rape, rape_vulnerable, police_killings}}}`; municipal
   values add the years up; a state value is null when any month was left blank
-- `sim`: `{"years", "muni":{code:{assault, undetermined}}, "unplaced", "total"}`; a municipality not listed had no such death
+- `infant`: `{"years", "muni":{code:{births, deaths}}, "unplaced", "total"}`; `doctors`: `{"month", "muni":{code:{doctors}}, "total"}`, a municipality not
+  listed is unknown; `dengue`: `{"years", "muni":{code:{"2024", "2025"}}, "unplaced", "total"}`, not listed = no case
+- `siconfi`: `{"year", "state":{UF:{icms, ipva, itcmd, gross{…}}}, "muni":{code:{iptu, iss, itbi, gross{…}}|null}}` (reais; null = no usable accounts)
+- `receita`: `{"year", "state":{UF:{ir, cofins_pis, csll, ipi, import, iof}}, "muni":{code:{total, prev}}, "abroad":{total, prev}}` (reais)
+- `capag`: `{"year", "position", "grades", "muni":{code:{grade, why, debt, spend, cash, debt_brl, revenue_brl}}, "state":{UF:{grade, debt, spend, cash}}}` (fractions; Brasília only as a state)
+- `caged`: `{"months", "muni":{code:{net, farm, industry, construction, trade, services}}, "unplaced":{same}, "by_month"}`; every municipality is listed, zero is a measurement
+- `amendments`: `{"year", "muni":{code: reais}, "state":{UF: reais}}` (sums only: the download names beneficiaries)
+- `bcb`: `{"asof", "series":{key:{last, points}}}`; `focus`: `{"date", "years", "median", "asked"}`; `rtn`: `{"year", "millions"}`; `ibge_econ`: `{"gdp", "unemployment", "building"}`
+- `sinisa`: `{"year", "muni":{code:{residents, water_served, water_in, water_lost, water_used, water_sold, sewer_network, sewer_served, sewage_treated, waste, waste_bad, waste_served}},
+  "published":{"1" or state code}}` (thousand m³, tonnes, %); `school_census`: `{"year", "muni":{code: counts}}`; `census_city`: `{"year", "muni":{code:{favela, children_0_3,
+  nursery_attend}}, "published":{…:{nursery_rate}}}`; `anatel`: `{"period", …}`, residents covered; `city_rules`: `{"year", "muni":{code:{12 rules: 1, 0 or null}}}`
+- `transfers`: `{"year", "muni":{code:{fpm, fundeb}}, "total"}`; `child_literacy`: `{"year", "muni":{code:{"2023", "2024", "2025", "goals":{"2026" … "2030"}}},
+  "published":{"1" or state code: same}}`; `prodes`: `{"years", "muni":{code:{"2021" … "2025"}}, "biomes", "total"}`, km²
+- `anac_airports`: also `routes:[{a, b, passengers, paid, flights}]`, domestic, `a` <= `b`; `ons_reservoirs`: `{date, date_before, reservoirs, unplaced:[name],
+  stored_energy}`; `disasters`: `{years, group_of, fields, records:[[code, date, type, deaths, displaced]]}`; `works`: `{date, works:[{id, situation, name, uf,
+  system, agency, type, due, stalled_on, done, value, points}]}`
+- `sisdepen`: `{"year", "half", "date", "prisons":[{name, uf, code|null, federal, sex, places, held, pretrial, working|null}]}`; `estadic`: `{"year", "states":{UF:{direct, indirect:{staff, statutory,
+  clt, appointed, interns, temporary}, tools:{key: "yes", "no", "preparing" or null}}}}`; `cnj`: `{"year", "nation", "states":{UF:{pending, new, closed, cost, judges, staff, ruling_months}}}`;
+  `mjsp_perfil`: `{"year", "nation", "states":{UF:{military, civil, fire, cameras}}}`
+- `sim`: `{"years", "muni":{code:{assault, undetermined, transport}}, "unplaced", "total"}`; a municipality not listed had no such death
 - `ideb`: `{"year", "muni":{code:{early, late, high}}, "published":{"1" or state code:{early, late, high}}}`; null = no published
   score. Includes 5101837, which is in no column
 - `tse`: `{"year", "candidates":[{number, name, party}], "muni":{code:{voters, turnout, "13", "22"}}, "published":{"1" or state
@@ -283,6 +452,8 @@ sha256, bytes}]}]`
 - `tse_votes`: `{"year", "president":{people, muni, total}, "states":{UF:{"people":[[name, party, office, elected]],
   "muni":{code:{gov1, gov2, sen, fed, loc: {index: votes}}}, "parties":{code:{fed, loc: {party: votes}}}, "annulled":{office: votes}}},
   "mayors", "councils"}`: every vote, before the builder cuts the lists
+- `camara_votes`, `senado_votes`: `{"years":{year:{roll_calls, guided, all, contested}}}`, where `all` and `contested` are `{votes, nation, party, uf}` with `[as asked, counted]` pairs (`pipeline/sources/_votes.py`); the Chamber adds
+  `left_out:[roll call]`, the Senate `secret`, `senators:[{uf, name, party}]` (term to 2031) and `bills`. `camara_bills`: `{"day", "bills":[{house, id, kind, number, year, last, official}]}`
 - `_world` (made by `world`): `gridId, owner, county, water, cover, biome, pct, states, counties, pairs{cell, muni, area,
   people}` with fractional weights.
 
@@ -290,7 +461,7 @@ sha256, bytes}]}]`
 
 **Modules.** `main.js` owns input, state and wiring; `world.js` prepares the world (`WATER = -1`, `FOREIGN = -2`);
 `camera.js`; `render/*` draws; `ui/*` owns panels; `munis.js` and `lensEngine.js` compute; `ext/<name>/index.js` exports
-`install(app)` (`cityView`, `advisors`, `layers`).
+`install(app)` (`cityView`, `advisors`, `events`, `layers`, `outlook`).
 
 **Extension API** (`window.__app`). The list of methods and events is the header of `web/js/ext/index.js`; keep it there.
 Rules beyond it:
@@ -298,11 +469,11 @@ Rules beyond it:
 - `app.data.<name>` is null until loaded and when missing; `app.loadData(name)` fetches once and emits `"data"`.
 - Static layers are drawn into the cached map. Built-in z: water 10, land 20, grid 30, terrain glyphs 40, rivers and
   borders 50, city tiles 60, fog 70, resources 80, state names 90. Suggested: 45 improvements, 55 roads and rail, 58
-  protected land, 65 sites.
+  protected land and air routes, 65 sites, 82 to 84 event marks (above the resource medallions, which stand on the same spots).
 - Nothing animates continuously; keep a layer under about 3 ms per cache render; `draw` may run some frames after a change,
   so draw only from state covered by `sig()`.
 - A layer's `tooltip` string is HTML: escape data.
-- **URL:** `#lens=&city=&state=&muni=&at=x,y,z` plus extension keys. `at` = map-km centre and log2 of the zoom relative to
+- **URL:** `#lens=&city=&state=&muni=&at=x,y,z` plus extension keys (`brasil=2027` opens the national panel). `at` = map-km centre and log2 of the zoom relative to
   the whole-country view.
 - A lens's `unit` should be a plain phrase; legends print it once under the ticks.
 

@@ -1,6 +1,6 @@
-// Território: biomes, vegetation, protected land, fire, and how people are spread over it. `needs`: protected.json.
+// Território: biomes, vegetation, clearing, protected land, fire, and how people are spread over it. `needs`: protected.json.
 import { T, tx } from "../../../i18n.js";
-import { b, int, share, fixed, few, esc, pct, rateRule } from "./engine.js";
+import { b, int, share, fixed, few, esc, pct, versus, rateRule } from "./engine.js";
 
 const HEXES = ["Média dos hexágonos do mapa: um valor aproximado.", "Average of the map's hexes: an approximate value."];
 
@@ -36,6 +36,35 @@ function natural(c) {
       { label: T("Área úmida", "Wetland"), v: h.wetland, color: "#3987e5" }, { label: T("Outros usos", "Other"), v: Math.max(0, 1 - n(h)), color: "#5b6673" },
     ] },
     caveat: T("Média aproximada dos hexágonos do mapa. A perda soma só os hexágonos em que a vegetação diminuiu, sem descontar regeneração em outros.", "Approximate average of the map's hexes. The loss adds up only the hexes where vegetation shrank, without subtracting regrowth elsewhere."),
+  };
+}
+
+function clearing(c) {
+  const p = c.pair("cleared_pct"), t = c.total("cleared"), years = Object.entries(c.obj.clearing?.by_year || {});
+  if (!p || !t || !years.length) return null;
+  const km2 = (v) => `${fixed(v, v < 100 ? 1 : 0)} km²`;
+  const top = c.br ? c.data.levels.states.rows.map((r) => ({ r, v: c.data.value("cleared", r.idx).v })).sort((x, y) => y.v - x.v)[0] : null;
+  return {
+    id: "clearing", title: T("Desmatamento recente", "Recent clearing"), src: ["prodes"], year: "2021–2025", basis: "territory", lens: "clearing", explore: { level: "munis", x: "area_km2", y: "cleared_pct" },
+    html: T(`De agosto de 2020 a julho de 2025, foram derrubados ${b(km2(t.here))} de vegetação natural ${esc(c.in)}, ${b(share(p.here))} do território`, `From August 2020 to July 2025, ${b(km2(t.here))} of natural vegetation were cleared ${esc(c.in)}, ${b(share(p.here))} of the territory`)
+      + (c.br ? T(`. ${c.ufWith(top.r, "The")} teve a maior área: ${b(share(top.v / t.all))} do total.`, `. ${c.ufWith(top.r, "The")} had the largest area: ${b(share(top.v / t.all))} of the total.`) : `, ${esc(versus(p, share))}.`),
+    viz: { type: "bars", rows: years.map(([y, v]) => ({ label: y, v, text: km2(v) })) },
+    caveat: T("Cada ano vai de agosto a julho. Conta a primeira derrubada, legal ou não, sem descontar o que voltou a crescer. Não é a taxa oficial da Amazônia divulgada nas notícias.",
+      "Each year runs from August to July. It counts first-time clearing, legal or not, without subtracting regrowth. It is not the official Amazon rate quoted in the news."),
+  };
+}
+
+function climate(c) {
+  const t = c.pair("temp"), r = c.pair("rain"), deg = (v) => `${fixed(v, 1)} °C`, mm = (v) => `${int(v)} mm`;
+  if (!t || !r) return null;
+  const T0 = c.br ? c.states("temp") : null, R0 = c.br ? c.states("rain") : null;
+  return {
+    id: "climate", title: T("Temperatura e chuva", "Temperature and rain"), src: ["climate"], year: "1970–2000", basis: "territory", lens: "temperature", viz: { type: "strip", key: c.br ? "temp" : "rain" },
+    explore: { level: "munis", x: "temp", y: "rain" },
+    html: T(`De 1970 a 2000, a temperatura média ${esc(c.in)} foi de ${b(deg(t.here))}${c.br ? "" : `, ${esc(versus(t, deg))}`}. Choveram ${b(mm(r.here))} por ano${c.br ? "" : `, ${esc(versus(r, mm))}`}.`,
+      `From 1970 to 2000, the mean temperature ${esc(c.in)} was ${b(deg(t.here))}${c.br ? "" : `, ${esc(versus(t, deg))}`}. Rain came to ${b(mm(r.here))} a year${c.br ? "" : `, ${esc(versus(r, mm))}`}.`)
+      + (T0 && R0 ? T(` O estado mais frio é ${c.uf(T0.lo.r)} (${deg(T0.lo.v)}); o mais seco, ${c.uf(R0.lo.r)} (${mm(R0.lo.v)}).`, ` The coolest state is ${c.uf(T0.lo.r)} (${deg(T0.lo.v)}); the driest, ${c.uf(R0.lo.r)} (${mm(R0.lo.v)}).`) : ""),
+    caveat: T("Médias do território, estimadas a partir de estações meteorológicas. Hoje faz mais calor do que nesse período.", "Averages over the territory, estimated from weather stations. Today is warmer than in that period."),
   };
 }
 
@@ -87,7 +116,8 @@ function whereThePeopleAre(c) {
 }
 
 export const rules = [
-  biomes, natural, protectedLand, growth, whereThePeopleAre,
+  biomes, natural, clearing, protectedLand, growth, whereThePeopleAre,
+  climate,
   rateRule({
     id: "fires", title: ["Focos de fogo", "Fire detections"], key: "fires_rate", f: (v) => fixed(v, 1),
     sentence: (c, v, p) => T(`O satélite de referência registrou ${v} ${few(p.here, "foco", "focos")} de fogo por 100 km² ${esc(c.in)} em 2025`, `The reference satellite recorded ${v} fire detections per 100 km² ${esc(c.in)} in 2025`),
@@ -96,5 +126,5 @@ export const rules = [
     caveat: ["Um foco é um ponto quente na imagem de satélite, não um incêndio nem uma área queimada.", "A detection is a hot pixel in the satellite image, not a fire or a burnt area."],
   }),
 ];
-export const measures = ["density", "growth", "fires_rate"];
+export const measures = ["density", "growth", "cleared_pct", "fires_rate", "temp", "rain"];
 export const needs = ["protected"];

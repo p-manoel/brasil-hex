@@ -8,6 +8,7 @@ const float = (v) => fixed(v, Math.abs(v) < 0.1 && v !== 0 ? 2 : Math.abs(v) < 1
 
 const FULL = {
   int, brl: dollars, money, pct: (v) => pct(v, 1), signed: (v) => signedPct(v, 1), float, years: (v) => fixed(v, 1),
+  percent: (v) => `${fixed(v, 1, 0)}%`, // already 0 to 100
   km2: (v) => fixed(v, v < 100 ? 1 : 0), ratio: (v) => `${fixed(v, 2)}×`,
 };
 /** Full value for cells, tooltips and lists; `mark` is "", "≥" (lower bound) or "≈" (approximation). */
@@ -16,6 +17,7 @@ export const fmtValue = (m, v, mark = "") => (known(v) ? `${mark ? `${mark} ` : 
 export function fmtAxis(m, v) {
   if (!known(v)) return "";
   if (m.format === "pct" || m.format === "signed") return (m.format === "signed" ? signedPct : pct)(v, Math.abs(v) < 0.01 && v !== 0 ? 1 : 0);
+  if (m.format === "percent") return FULL.percent(v);
   if (m.format === "money" || m.format === "brl") return money(v);
   if (Math.abs(v) >= 1000) return compact(v);
   return fixed(v, Math.abs(v) >= 10 ? 0 : Math.abs(v) >= 1 ? 1 : 2, 0);

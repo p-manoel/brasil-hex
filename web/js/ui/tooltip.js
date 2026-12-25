@@ -1,4 +1,4 @@
-import { esc, int, pct, popShort, compact, royalty } from "../format.js";
+import { esc, fixed, int, pct, popShort, compact, royalty } from "../format.js";
 import { formatLensValue } from "./lenses.js";
 import { glyph } from "./icon.js";
 import { capitalNote } from "./cityPanel.js";
@@ -12,10 +12,12 @@ const el = () => document.getElementById("tooltip");
 const emptyText = (peopled) => (peopled === false ? T("sem moradores", "no residents") : peopled == null ? T("sem moradores ou quase", "no or almost no residents") : T("sem dados", "no data"));
 const nameOf = (table, id) => tx(table.find((t) => t.id === id), "name");
 
+const deathsOf = (id) => (id === "infant_mortality" ? "infant_deaths" : /_deaths$/.test(id) ? id : null); // the column a rate counts
 /** Marks a rate of deaths that rests on a handful of cases in all the municipalities of the hex together. */
 function unstable(lens, munis, i) {
-  if (!/_deaths$/.test(lens.id) || lens.values[i] == null || !munis?.loaded) return "";
-  const n = munis.inCell(i).reduce((a, m) => a + (munis.value(lens.id, m.index) ?? 0), 0);
+  const col = deathsOf(lens.id);
+  if (!col || lens.values[i] == null || !munis?.loaded) return "";
+  const n = munis.inCell(i).reduce((a, m) => a + (munis.value(col, m.index) ?? 0), 0);
   return fewCases(n) ? ` <span class="muted">(${T("poucos casos", "few cases")})</span>` : "";
 }
 
@@ -41,6 +43,10 @@ export function showCellTooltip(mx, my, w, i, { lens = null, munis = null, showR
     const cover = w.cover[i] > 0 ? nameOf(w.tables.cover, w.cover[i]) : null;
     if (biome || cover) lines.push([biome && `${T("Bioma", "Biome")}: ${esc(biome)}`, cover && esc(cover)].filter(Boolean).join(" · "));
     lines.push(`${esc(nameOf(w.tables.relief, w.relief[i]))} · ${int(raw.elev[i])} m${raw.elev_max?.[i] > raw.elev[i] ? ` <span class="muted">(${T("até", "up to")} ${int(raw.elev_max[i])} m)</span>` : ""}`);
+    const temp = raw.climate?.temp[i], rain = raw.climate?.rain[i]; // the lens line below already says its own
+    const air = [temp != null && lens?.id !== "temperature" && T(`${fixed(temp, 0)}\u00a0°C em média`, `${fixed(temp, 0)}\u00a0°C on average`),
+      rain != null && lens?.id !== "rain" && T(`${int(rain)} mm de chuva por ano`, `${int(rain)} mm of rain a year`)].filter(Boolean);
+    if (air.length) lines.push(air.join(" · "));
   } else if (o === FOREIGN) {
     lines.push(`<span class="muted">${T("Fora do Brasil (não mapeado)", "Outside Brazil (not mapped)")} · ${int(raw.elev[i])} m</span>`);
   }

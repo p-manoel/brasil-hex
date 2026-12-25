@@ -132,14 +132,14 @@ def helper_files(module_file: Path, seen: set[Path] | None = None) -> set[Path]:
 
 
 def is_stale(mod: ModuleType) -> bool:
-    """True unless every PRODUCES output exists and is newer than all REQUIRES interims and the code."""
+    """True unless every PRODUCES output exists and is newer than all REQUIRES interims, its FILES (hand-written ones in the repository) and the code."""
     outs = [output_path(p) for p in mod.PRODUCES]
     if not outs or not all(p.exists() for p in outs):
         return True
     inputs = [output_path(r) for r in getattr(mod, "REQUIRES", [])]
     if not all(p.exists() for p in inputs):
         return True  # let build() fail with its own clear message
-    inputs += helper_files(Path(mod.__file__))
+    inputs += [*helper_files(Path(mod.__file__)), *getattr(mod, "FILES", [])]
     return max((p.stat().st_mtime for p in inputs), default=0) >= min(p.stat().st_mtime for p in outs)
 
 

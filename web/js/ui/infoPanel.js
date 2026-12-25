@@ -66,10 +66,10 @@ export function amenities(o, n) {
   const p = (x) => pct(x);
   return `
     ${statRow("l-income", "💵", T("Renda mensal por pessoa", "Monthly income per person"), o.income_pc, n.income_pc, dollars, true)}
-    ${statRow("unemployment", "😐", T("Desemprego", "Unemployment"), o.unemployment, n.unemployment, p, false)}
+    ${statRow("unemployment", "😐", T("Desemprego (Censo 2022)", "Unemployment (2022 census)"), o.unemployment, n.unemployment, p, false)}
     ${statRow("l-informality", "🧾", T("Trabalho sem previdência", "Uninsured workers"), o.informality, n.informality, p, false)}
     ${statRow("l-degree", "🎓", T("Superior completo (25+)", "University degree (25+)"), o.degree_pct, n.degree_pct, p, true)}
-    ${statRow("l-sewage", "🚿", T("Rede de esgoto", "Sewer network"), o.sewage_pct, n.sewage_pct, p, true)}
+    ${statRow("l-sewage", "🚿", T("Rede de esgoto (Censo 2022)", "Sewer network (2022 census)"), o.sewage_pct, n.sewage_pct, p, true)}
     ${statRow("l-internet", "📶", T("Internet em casa", "Internet at home"), o.internet_pct, n.internet_pct, p, true)}
     ${statRow("i-real_estate", "🔑", T("Domicílios alugados", "Rented homes"), o.tenure_rented, n.tenure_rented, p, null)}`;
 }
@@ -126,6 +126,56 @@ export function growthSpan(o, n = null) {
     yrs ? ` <span class="since">${T("desde", "since")} ${yrs[0]}</span>` : ""}</span>`;
 }
 
+const NONE = () => T("sem dados", "no data");
+const reais = (x) => (x == null ? NONE() : dollars(x));
+/** A share of an area that may be tiny: "<0,1%", never a false zero. */
+const areaShare = (x) => (x == null ? NONE() : x > 0 && x < 0.0005 ? `<${pct(0.001)}` : pct(x));
+
+/**
+ * What the town halls received per resident. t: {fpm, fundeb} in reais. FPM is federal money, net of the part withheld for
+ * Fundeb; Fundeb is all they got from the fund, mostly state taxes. More money per head is neither good nor bad.
+ * paidAsState: a missing Fundeb is the Federal District's; false for a new municipality, whose Fundeb is just not there.
+ */
+export function transferRows(t, people, n, state = false, paidAsState = true) {
+  if (!t) return "";
+  const nt = n.transfers, per = (x, p) => (x == null || !(p > 0) ? null : x / p), year = nt?.year ?? t.year ?? "";
+  const row = (k, label) => statRow("l-transfers", "🏦", label, per(t[k], people), per(nt?.[k], (k === "fundeb" && nt?.fundeb_population) || n.population), reais, null);
+  const sums = [
+    t.fpm != null && T(`${money(t.fpm)} do FPM (pago pela União)`, `${money(t.fpm)} from FPM (paid by the federal government)`),
+    t.fundeb != null && T(`${money(t.fundeb)} do Fundeb (o fundo da educação básica)`, `${money(t.fundeb)} from Fundeb (the basic education fund)`),
+  ].filter(Boolean).join(T(" e ", " and "));
+  return `${row("fpm", T("FPM por habitante", "FPM per person"))}${row("fundeb", T("Fundeb por habitante", "Fundeb per person"))}
+    <p class="stat-note">${[
+    sums && `${T(`Recebido em ${year}`, `Received in ${year}`)}: ${sums}.`,
+    state ? t.fundeb != null && T("Soma das prefeituras; não inclui o governo do estado.", "Town halls added up, without the state government.")
+      : T("O FPM garante um mínimo a cada município, por isso os menores recebem mais por habitante.", "FPM guarantees each municipality a minimum, so the smallest receive more per person."),
+    paidAsState && t.fpm != null && t.fundeb == null && T("O Fundeb do Distrito Federal é pago como o de um estado e não entra aqui.", "The Federal District's Fundeb is paid as a state's and is not counted here."),
+  ].filter(Boolean).join(" ")}</p>`;
+}
+
+/** Natural vegetation cleared, as a share of the place's area. c: {km2, by_year (optional)}. */
+export function clearingRow(c, area, n) {
+  if (!c || c.km2 == null) return "";
+  const nc = n.clearing, y = nc?.years ?? c.years, last = y && c.by_year?.[y[1]], per = (x, a) => (x == null || !(a > 0) ? null : x / a);
+  const km = (x) => `${x > 0 && x < 10 ? fixed(x, x < 0.1 ? 2 : 1) : int(x)} km²`;
+  return `${statRow("l-clearing", "🌲", y ? T(`Área desmatada, ${y[0]}–${y[1]}`, `Area cleared, ${y[0]}–${y[1]}`) : T("Área desmatada", "Area cleared"), per(c.km2, area), per(nc?.km2, n.area_km2), areaShare, false)}
+    <p class="stat-note">${km(c.km2)} ${T("de vegetação primária em cinco anos", "of primary vegetation in five years")}${last != null ? T(`, ${km(last)} em ${y[1]}`, `, ${km(last)} in ${y[1]}`) : ""}. ${
+      T("Cada ano vai de agosto a julho. Soma o desmate legal e o ilegal; não é a taxa oficial da Amazônia.", "Each year runs from August to July. Legal and illegal clearing together; not the official Amazon rate.")}</p>`;
+}
+
+const degrees = (x) => (x == null ? NONE() : `${fixed(x, 1)}\u00a0°C`);
+
+/** Climate normals of a place, as a panel section or null. c: {temp, warm, cold, rain}; where: "seat" (one town) or "land" (a mean over the territory). */
+export function climateSection(c, n, where = "seat") {
+  if (!c || c.temp == null) return null;
+  const nc = n.climate, y = nc?.years, whole = (x) => `${fixed(x, 0)}\u00a0°C`;
+  return { title: T("Clima", "Climate"), html: `${statRow("l-temperature", "🌡️", T("Temperatura média", "Mean temperature"), c.temp, nc?.temp, degrees, null)}${
+    statRow("l-rain", "🌧️", T("Chuva por ano", "Rain per year"), c.rain, nc?.rain, (x) => (x == null ? NONE() : `${int(x)} mm`), null)}
+    <p class="stat-note">${c.warm == null || c.cold == null ? "" : T(`As máximas do mês mais quente ficam em torno de ${whole(c.warm)}; as mínimas do mês mais frio, de ${whole(c.cold)}. `,
+      `Highs in the hottest month are around ${whole(c.warm)}; lows in the coldest month, around ${whole(c.cold)}. `)}${
+      y ? T(`Médias de ${y[0]} a ${y[1]}${where === "land" ? " em todo o território" : ""}: hoje faz mais calor.`, `Averages for ${y[0]} to ${y[1]}${where === "land" ? " over the whole territory" : ""}: today is warmer.`) : ""}</p>` };
+}
+
 export const popLine = (o, extra = "") =>
   `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <span><b>${int(o.population)}</b> ${T("habitantes", "people")}</span>${o.workers != null ? `<span>${T(`${compact(o.workers)} ocupados`, `${compact(o.workers)} working`)}</span>` : ""}${extra}</div>`;
 
@@ -138,7 +188,7 @@ export function cityFull(city) {
   return `${T("Arranjo populacional", "Population arrangement")}: ${parts.slice(0, -1).join(", ")} ${T("e", "and")} ${parts.at(-1)}`;
 }
 
-const KIND = { city: () => T("Cidade", "City"), state: () => T("Estado", "State"), muni: () => T("Município", "Municipality") };
+const KIND = { nation: () => T("País", "Country"), city: () => T("Cidade", "City"), state: () => T("Estado", "State"), muni: () => T("Município", "Municipality") };
 
 /**
  * Fill and show the panel.

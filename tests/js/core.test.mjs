@@ -1,7 +1,8 @@
-// The core without a browser: the URL hash with extensions that register late, downloads that fail, and codes of
-// municipalities newer than the census.
+// The core: the URL hash with extensions that register late, downloads that fail, codes of municipalities newer than the
+// census, and (in a browser) the lens menu on small screens.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { skip, start } from "./browser.mjs";
 
 const page = { hash: "", pathname: "/", search: "" };
 const go = (u) => { page.hash = u.includes("#") ? u.slice(u.indexOf("#")) : ""; };
@@ -81,4 +82,41 @@ test("no state colour can be mistaken for water", async () => {
   const { STATE_PALETTE } = await import("../../web/js/color.js");
   assert.equal(new Set(STATE_PALETTE.map(String)).size, 12);
   for (const [r, g, b] of STATE_PALETTE) assert.ok(!(g > r && b > 0.75 * g), `rgb(${r}, ${g}, ${b}) is blue or teal`);
+});
+
+test("the panel of Brazil in 2027 opens from a link, gives way to a place, and closes", { skip }, async (t) => {
+  const open = await start(t), page = await open("#brasil=2027");
+  const panel = page.locator("#city-panel");
+  await panel.locator("[data-chart]").first().waitFor();
+  assert.equal(await panel.locator("[data-chart]").count(), 11);
+  assert.match(await panel.innerText(), /previsão do mercado em 18\/12\/2026[^]*déficit de 9,38% do PIB[^]*De cada R\$\s100 gastos/i);
+  await page.evaluate(() => window.__app.selectState("RJ"));
+  assert.deepEqual(await page.evaluate(() => [window.__app.mode, document.getElementById("city-panel").dataset.kind]), [null, "state"]);
+  await page.locator("#btn-outlook").click();
+  await panel.locator("[data-chart]").first().waitFor();
+  assert.equal(await page.evaluate(() => window.__app.state.selectedState), null);
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await page.evaluate(() => [window.__app.mode, document.getElementById("city-panel").hidden]), [null, true]);
+});
+
+test("the lens menu fits a phone and a short window, and every lens can be reached", { skip }, async (t) => {
+  const open = await start(t);
+  for (const [width, height] of [[375, 667], [844, 390], [1200, 500]]) for (const lang of ["pt", "en"]) {
+    const page = await open(`?lang=${lang}`, { viewport: { width, height } }), at = `${width}×${height} ${lang}`;
+    await page.waitForSelector("#btn-lenses .caret");
+    await page.click("#btn-lenses");
+    const r = await page.evaluate(() => {
+      const box = document.getElementById("lens-picker").getBoundingClientRect(), tiles = [...document.querySelectorAll(".lp-tile")];
+      const seen = (el) => { el.scrollIntoView({ block: "nearest" }); const b = el.getBoundingClientRect(); return b.top >= box.top && b.bottom <= box.bottom + 1 && b.left >= box.left && b.right <= box.right; };
+      return {
+        top: box.top - document.getElementById("topbar").getBoundingClientRect().bottom, bottom: innerHeight - box.bottom, height: box.height, count: tiles.length,
+        hidden: tiles.filter((x) => !seen(x)).map((x) => x.dataset.id), cut: tiles.filter((x) => x.scrollWidth > x.clientWidth || x.scrollHeight > x.clientHeight).map((x) => x.dataset.id),
+        noIcon: tiles.filter((x) => !x.querySelector(".lp-ic svg")).map((x) => x.dataset.id), heads: [...document.querySelectorAll(".lp-group h4")].filter((h) => !h.querySelector("svg")).map((h) => h.textContent),
+      };
+    });
+    assert.ok(r.top >= 0 && r.bottom >= 0 && r.height > 180, `${at}: ${JSON.stringify(r)}`);
+    assert.deepEqual([r.hidden, r.cut, r.noIcon, r.heads], [[], [], [], []], at);
+    assert.ok(r.count > 29, `${at}: ${r.count}`);
+    await page.close();
+  }
 });

@@ -27,6 +27,26 @@ test("a region adds up numerators and denominators; it never averages rates", ()
   assert.equal(regions.byKey.get("110001").name, "Alfa Norte");
 });
 
+test("health, clearing and children who can read: sum over sum, except the weighted mean", () => {
+  near(at(regions, "infant_rate", "110001").v, 3 / 150 * 1000); // not the mean of 10 and 40
+  near(at(regions, "dengue_rate", "110001").v, 140 / 1000 * 1e5 / 2);
+  assert.ok(Number.isNaN(at(munis, "infant_rate", "1200001").v)); // unknown deaths, no births
+  assert.ok(Number.isNaN(at(munis, "dengue_rate", "1200001").v)); // one year unknown: no average
+  assert.equal(at(munis, "infant_rate", "1100003").v, 0); // zero is a measurement
+  assert.deepEqual(at(regions, "child_literacy", "110001"), { v: (50 * 900 + 90 * 100) / 1000, mark: "≈" });
+  assert.equal(fmtCell(munis, data.metrics.get("child_literacy"), munis.byKey.get("1100001")), "50%");
+  assert.equal(fmtCell(munis, data.metrics.get("child_literacy"), munis.byKey.get("1100003")), "sem dados");
+  assert.deepEqual(data.value("cleared", data.byState.get(0)), { v: 1.5, mark: "≥" });
+});
+
+test("a published result that does not exist stays unknown, whatever its municipalities say", () => {
+  const f = tinyCountry();
+  f.states = [{ child_literacy: { year: 2025, value: 61, goal_2030: 80 } }, { child_literacy: { year: 2025, value: null, goal_2030: null } }];
+  const d = createData(f), [a, b] = d.levels.states.rows;
+  assert.deepEqual(d.value("child_literacy", a.idx), { v: 61, mark: "" });
+  assert.equal(d.value("child_literacy", b.idx).v, null);
+});
+
 test("unknown stays unknown: marked in groups, never zero", () => {
   assert.ok(Number.isNaN(at(munis, "sewage_pct", "1100003").v));
   assert.ok(Number.isNaN(at(regions, "sewage_pct", "110002").v));
@@ -79,7 +99,7 @@ test("CSV: codes, raw numbers, empty for unknown, bounds noted, a source line", 
   assert.ok(csv.startsWith("\ufeff"));
   assert.match(lines[0], /^codigo_ibge;nome;uf;/);
   assert.match(lines[1], /^11;Alfa;AA;;1050;0,785714285714;aproximação$/);
-  assert.match(lines.at(-2), /^Fonte: IBGE, Censo 2022, tabela 4714 \| .*tabela 6805.*2026-12-23\. Nos estados, .* publicados pelo IBGE\. O Ideb é a nota publicada pelo INEP e os votos são os totais do TSE\.$/);
+  assert.match(lines.at(-2), /^Fonte: IBGE, Censo 2022, tabela 4714 \| .*tabela 6805.*2026-12-23\. Nos estados, .* publicados pelo IBGE\. O Ideb e as crianças alfabetizadas são os resultados publicados pelo INEP .*, e os votos são os totais do TSE\.$/);
   const m = toCsv(munis, munis.rows, ms, { lang: "en" }).split("\r\n");
   assert.match(m[1], /^1100001,São José,AA,[^,]*,900,0\.9$/);
   assert.match(m[3], /,50,$/);
@@ -144,6 +164,41 @@ test("the real files: 27, 467, 510 and 5,570 rows that agree with states.json, c
       if (l === d.levels.states) assert.equal(x.mark[r.k], ""); // INEP's own score, not a mean
       else if (o.ideb[k] != null) assert.equal(x.mark[r.k], r.idx.length > 1 ? "≈" : "", r.name);
     }
+  }
+  const payroll = JSON.parse(readFileSync(new URL("payroll.json", WEB))).places;
+  for (const l of [d.levels.states, d.levels.cities]) for (const r of l.rows) {
+    const { accounts: a, staff: s } = payroll[r.key], v = (k) => d.value(k, r.idx).v;
+    if (!a) assert.equal(v("town_payroll_pc"), null, r.name);
+    else close(v("town_payroll_pc"), (a.payroll - a.retired - a.survivors - a.new.active) / a.population, 500 * r.idx.length / a.population + 0.01, `${r.name} payroll`);
+    if (!s) assert.equal(v("town_staff_rate"), null, r.name); else close(v("town_staff_rate"), (s.total - s.new.total) / s.population * 1000, 1e-6, `${r.name} staff`);
+  }
+  // The new columns against the figures the panels read. A fund a panel leaves blank is blank here too.
+  for (const [l, of] of [[d.levels.states, (r) => f.states[r.ref]], [d.levels.cities, (r) => r.ref]]) for (const r of l.rows) {
+    const o = of(r), h = o.health, v = (k) => d.value(k, r.idx), full = (...keys) => r.idx.every((i) => keys.every((k) => f.munis.cols[k][i] != null));
+    for (const [k, x] of [["births", h.births], ["infant_deaths", h.infant_deaths], ["doctors", h.doctors], ["dengue_2024", h.dengue[2024]], ["dengue_2025", h.dengue[2025]], ["transport_deaths", o.safety.transport_deaths]]) assert.equal(v(k).v, x, `${r.name} ${k}`);
+    for (const k of ["fpm", "fundeb"]) if (o.transfers[k] == null) assert.equal(v(k).v, null, r.name); else close(v(k).v, o.transfers[k], r.idx.length, `${r.name} ${k}`);
+    const own = o.taxes.municipal, taxes = ["iptu", "iss", "itbi"], paid = taxes.reduce((s, k) => s + own[k], 0);
+    for (const k of taxes) if (own[k] == null) assert.equal(v(k).v, null, r.name); else close(v(k).v, own[k], r.idx.length, `${r.name} ${k}`);
+    if (own.iptu == null) assert.equal(v("own_taxes_pc").v, null, r.name); else close(v("own_taxes_pc").v, paid / own.population, 0.01, `${r.name} own taxes`);
+    close(v("federal_tax").v, o.taxes.federal.total, r.idx.length, `${r.name} federal taxes`);
+    if (full("federal_tax")) close(v("federal_tax_pc").v, o.taxes.federal.total / o.population, 0.01, r.name);
+    if (o.amendments.town_halls == null) assert.equal(v("amendments_pc").v, null, r.name); else close(v("amendments_pc").v, o.amendments.town_halls / o.amendments.population, 0.01, `${r.name} amendments`);
+    const halls = o.credit.town_halls;
+    if (halls.debt == null) assert.equal(v("town_debt_pct").v, null, r.name); else close(v("town_debt_pct").v, halls.debt / halls.revenue, 1e-4, `${r.name} town halls' debt`);
+    assert.equal(v("jobs_net").v, o.jobs_balance.net, `${r.name} jobs`);
+    for (const [k, x] of [["water_loss_pct", "water_lost"], ["sewage_treated_pct", "sewage_treated"], ["full_time_pct", "full_time"], ["mobile_4g_pct", "net_4g"], ["mobile_5g_pct", "net_5g"]]) assert.deepEqual(v(k), { v: o.services[x], mark: "" }, `${r.name} ${k}`);
+    close(v("jobs_net_rate").v, o.jobs_balance.net / o.population * 1000, 1e-9, `${r.name} jobs per 1,000`);
+    if (l === d.levels.states) close(v("icms_pc").v, o.taxes.state.icms / o.population, 0.51, r.name);
+    close(v("cleared").v, o.clearing.km2, 0.06 + 0.005 * r.idx.length, `${r.name} cleared`);
+    for (const k of ["temp", "warm", "cold", "rain"]) assert.deepEqual(v(k), { v: o.climate[k], mark: "" }, `${r.name} ${k}`);
+    if (full("births", "infant_deaths")) close(v("infant_rate").v, h.infant_deaths / h.births * 1000, 1e-9, r.name);
+    if (full("doctors")) close(v("doctors_rate").v, h.doctors / o.population * 1000, 1e-9, r.name);
+    if (full("fpm")) close(v("fpm_pc").v, o.transfers.fpm / o.population, 0.01, r.name);
+    const x = v("child_literacy"), y = o.child_literacy.value;
+    if (y == null) assert.equal(x.v, null, r.name);
+    else close(x.v, y, 0.0501, `${r.name} child literacy`);
+    if (l === d.levels.states) assert.equal(x.mark, "");
+    else if (y != null && r.idx.length > 1) assert.equal(x.mark, "≈", r.name);
   }
   for (const r of d.levels.states.rows) assert.equal(int(d.levels.states.column("area_km2").v[r.k]), int(f.states[r.ref].area_km2), r.name);
   // No measure mixes the census (home) with formal jobs (workplace).

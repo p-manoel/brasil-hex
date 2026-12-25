@@ -1,4 +1,4 @@
-"""ANAC: public aerodromes and one year of passenger traffic by airport.
+"""ANAC: public aerodromes and one year of passenger traffic, by airport and by pair of airports.
 
 The traffic file holds every month since 2000 (360 MB), sorted by year, so only the byte range of YEAR is read.
 """
@@ -39,14 +39,15 @@ class AnacAirports(Source):
         homepage="https://www.gov.br/anac/pt-br/assuntos/dados-e-estatisticas",
         license="Dados abertos",
         description=f"Aeródromos públicos e passageiros embarcados em {YEAR} em cada aeroporto brasileiro (pagos e gratuitos). Quem faz "
-        "conexão conta uma vez por voo.",
-        used_for=["Aeroportos do mapa"],
+        "conexão conta uma vez por voo. As rotas somam os dois sentidos de cada par de aeroportos, só voos domésticos.",
+        used_for=["Aeroportos do mapa", "Rotas aéreas do mapa e das cidades"],
     )
     info_en = {
         "title": "ANAC public aerodromes and air transport statistics",
         "description": f"Public aerodromes and, for {YEAR}, passengers boarded on flights leaving each Brazilian airport "
-        "(paid and free). A connecting passenger counts once per flight.",
-        "used_for": ["Airports on the map"],
+        "(paid and free). A connecting passenger counts once per flight. Routes add up both directions of each pair of airports, "
+        "domestic flights only.",
+        "used_for": ["Airports on the map", "Air routes on the map and in the cities"],
     }
 
     def fetch(self, force=False):
@@ -95,14 +96,19 @@ class AnacAirports(Source):
                      "lat": br_float(r["LATGEOPOINT"].replace(".", ",")), "lon": br_float(r["LONGEOPOINT"].replace(".", ","))}
                     for r in csv.DictReader(f, delimiter=";")]
         boarded, months = defaultdict(float), set()
+        pairs = defaultdict(lambda: [0.0, 0.0, 0.0])  # (a, b) in alphabetical order -> passengers, paid ones, flights
         with open(self.raw_dir / TRAFFIC, encoding="utf-8-sig", newline="") as f:
             for r in csv.DictReader(f, delimiter=";"):
                 if r["ANO"] != str(YEAR):
                     continue
                 months.add(int(r["MES"]))
+                paid, free = (br_float(r[k]) or 0 for k in ("PASSAGEIROS_PAGOS", "PASSAGEIROS_GRATIS"))
                 if r["AEROPORTO_DE_ORIGEM_PAIS"] == "BRASIL":
-                    boarded[r["AEROPORTO_DE_ORIGEM_SIGLA"]] += sum(
-                        br_float(r[k]) or 0 for k in ("PASSAGEIROS_PAGOS", "PASSAGEIROS_GRATIS"))
+                    boarded[r["AEROPORTO_DE_ORIGEM_SIGLA"]] += paid + free
+                if r["NATUREZA"] == "DOMÉSTICA":
+                    pair = pairs[tuple(sorted((r["AEROPORTO_DE_ORIGEM_SIGLA"], r["AEROPORTO_DE_DESTINO_SIGLA"])))]
+                    for k, v in enumerate((paid + free, paid, br_float(r["DECOLAGENS"]) or 0)):
+                        pair[k] += v
         if len(months) != 12:
             raise ValueError(f"traffic block holds months {sorted(months)}")
         total = sum(boarded.values())
@@ -113,4 +119,7 @@ class AnacAirports(Source):
         for a in aero:
             a["boarded"] = round(boarded[a["icao"]]) if a["icao"] in boarded else None
         return {"vintage": f"ANAC {YEAR}", "_files": ["aerodromos.csv", TRAFFIC], "year": YEAR,
-                "total": round(total), "airports": sorted(aero, key=lambda a: a["icao"])}
+                "total": round(total), "airports": sorted(aero, key=lambda a: a["icao"]),
+                # every domestic pair with passengers; a == b are flights that returned to where they left from
+                "routes": [{"a": a, "b": b, "passengers": round(n), "paid": round(p), "flights": round(f)}
+                           for (a, b), (n, p, f) in sorted(pairs.items(), key=lambda kv: (-kv[1][0], kv[0])) if n > 0]}

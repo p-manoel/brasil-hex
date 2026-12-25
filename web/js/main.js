@@ -106,7 +106,7 @@ async function main() {
     url.schedule();
   });
   const loadSources = () => loadData("sources").then((d) => d || [], () => []);
-  const pedia = initPedia({ world, nation, munis, lenses: lensFile, w, states, loadSources, resources: () => app.data.resources });
+  const pedia = initPedia({ world, nation, munis, lenses: lensFile, w, states, loadSources, loadData, resources: () => app.data.resources });
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------
@@ -526,6 +526,7 @@ async function main() {
     w, nation, states, cities, munis, loadData,
     onClose: () => clearSelection(),
     onPedia: () => pedia.open("yields"),
+    onCases: (ids) => pedia.open("audit", ids),
     onState: (idx) => selectState(idx, { fly: true }),
     onCity: (city) => selectCity(city, { fly: true }),
     onMuni: (i) => selectMuni(i, { fly: true }),
@@ -878,7 +879,7 @@ async function main() {
 
   // Map layer switches (app.ui.addMapToggle), in a menu next to the Resources toggle; kept in the hash (layers=).
   const mapToggles = createMapToggles({
-    dock: document.getElementById("lens-dock"), after: resBtn, area: document.getElementById("lens-area"),
+    dock: document.getElementById("lens-dock"), after: resBtn,
     hash: { register: url.register, update: url.schedule, value: url.value },
     onChange: () => requestDraw(),
   });

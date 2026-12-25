@@ -53,7 +53,7 @@
 //   app.search, app.share, app.help, app.lensDock, app.reports, app.pedia, app.minimap, app.url, app.perf, app.stats()
 // Text and numbers: T("pt", "en"), tx(obj, "name") from ../i18n.js; compact, money, dollars (whole reais), int, pct, signedPct,
 //   fixed(n, decimals), yieldValue(yield, v), popShort, esc from ../format.js.
-const MODULES = ["./cityView/index.js", "./advisors/index.js", "./layers/index.js"];
+const MODULES = ["./cityView/index.js", "./advisors/index.js", "./events/index.js", "./layers/index.js", "./outlook/index.js"];
 
 export async function installExtensions(app, list = MODULES) {
   const loads = list.map((spec) => import(spec).then((m) => ({ m }), (err) => ({ err })));

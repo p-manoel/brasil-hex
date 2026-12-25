@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections import Counter
 
+import numpy as np
+
 GAP_FLAG = 2.0  # GDP to income, relative to Brazil, from which the UI warns that output is not local income
 
 # CNAE 2.0 sections A-U + ill-defined: key -> (pt, en, SIDRA 10262 category = residents, SIDRA 9528 category = formal jobs)
@@ -140,7 +142,7 @@ CRIMES = {"vehicle_robbery": ["vehicle_robbery"], "cargo_robbery": ["cargo_robbe
 def safety(b, idx) -> dict:
     """Killings, attempts and deaths of undetermined intent over `years`, first and last included."""
     years = (b.others["sinesp"] or {}).get("years")
-    return {"years": [years[0], years[-1]] if years else None, **{k: b.total(k, idx)[0] for k in ("violent_deaths", "attempted_killings", "undetermined_deaths")}}
+    return {"years": [years[0], years[-1]] if years else None, **{k: b.total(k, idx)[0] for k in ("violent_deaths", "attempted_killings", "undetermined_deaths", "transport_deaths")}}
 
 
 def crime(b, place: str) -> dict:
@@ -164,6 +166,169 @@ def crime(b, place: str) -> dict:
                 n, pop = n + sum(got), pop + people[uf]
         out[key] = {"n": n, "rate": round(n / pop * 1e5, 2)} if pop else None
     return out
+
+
+DENGUE_YEARS = (2024, 2025)
+
+
+def health(b, idx) -> dict:
+    """Births and deaths under one year over `years`, doctors registered now, and probable dengue cases of each year."""
+    years = (b.others["infant"] or {}).get("years")
+    return {"years": [years[0], years[-1]] if years else None, **{k: b.total(k, idx)[0] for k in ("births", "infant_deaths", "doctors")},
+            "dengue": {str(y): b.total(f"dengue_{y}", idx)[0] for y in DENGUE_YEARS}}
+
+
+def child_literacy(b, idx, place: str | None) -> dict:
+    """Share of second-year pupils who read and write as expected, and the goal for 2030: INEP's own figures for Brazil and the
+    states, else the population-weighted mean of the municipalities (an approximation: pupils assessed would be the right weight). A
+    city where most residents live in a municipality without a result has none: Brasília would show its neighbours' schools."""
+    data = b.others["child_literacy"]
+    if data is None:
+        return {"year": None, "value": None, "goal_2030": None}
+    if place:
+        row = data["published"].get(place, {"2025": None, "goals": {"2030": None}})
+        return {"year": data["year"], "value": row["2025"], "goal_2030": row["goals"]["2030"]}
+    return {"year": data["year"], **{out: b.mean(k, "population", idx, 1, least=0.5) for out, k in (("value", "child_literacy"), ("goal_2030", "child_literacy_goal"))}}
+
+
+def transfers(b, idx, place: str | None) -> dict:
+    """What town halls received. A city with an unknown member is null: Brasília's joined city would show its neighbours' Fundeb as its own.
+    `fundeb_population`: residents of the municipalities whose Fundeb is known, to divide by (the Federal District is paid as a state)."""
+    got = {k: b.total(k, idx) for k in ("fpm", "fundeb")}
+    return {"year": (b.others["transfers"] or {}).get("year"), **{k: None if partial and not place else v for k, (v, partial) in got.items()},
+            "fundeb_population": b.known("fundeb", "population", idx)}
+
+
+STATE_TAXES, OWN_TAXES = ("icms", "ipva", "itcmd"), ("iptu", "iss", "itbi")
+FEDERAL_TAXES = ("ir", "cofins_pis", "csll", "ipi", "import", "iof")  # by state, besides social security ("prev") and "other"
+
+
+def taxes(b, idx, place: str | None) -> dict:
+    """Taxes collected in the year, in reais, by who collects them.
+
+    state      ICMS, IPVA and ITCMD: collected by the state government, so only Brazil and the states have them. They are NOT a sum of municipalities.
+    municipal  IPTU, ISS and ITBI: the sum of the town halls with usable accounts, `covers` = [how many, of how many], `population` = residents of those,
+               to divide by. A city whose main municipality is missing is null: it would show its suburbs' taxes as its own.
+    federal    what was paid to the Receita Federal in the place: the sum of its municipalities. `parts` (Brazil and the states) adds up to `total`;
+               `other` is what is left: rural land tax, fuel levy, civil servants' pensions, instalments, and small differences between the two files."""
+    accounts, revenue = b.others["siconfi"], b.others["receita"]
+    years = [d["year"] for d in (accounts, revenue) if d]
+    ufs = [] if not place else sorted(set(b.uf)) if place == "1" else [b.uf[idx[0]]]
+    known = [i for i in idx if b.cols["iptu"][i] == b.cols["iptu"][i]]
+    main = place or not b.others["siconfi"] or b.index[b.regic_city[idx[0]]] in known
+    total, parts = b.total("federal_tax", idx)[0], None
+    if revenue and ufs:
+        parts = {"prev": b.total("federal_prev", idx)[0], **{k: sum(revenue["state"][u][k] for u in ufs) for k in FEDERAL_TAXES}}
+        parts["other"] = total - sum(parts.values())
+    return {
+        "year": years[0] if years else None,
+        "state": {k: sum(accounts["state"][u][k] for u in ufs) for k in STATE_TAXES} if accounts and ufs else None,
+        "municipal": {**{k: b.total(k, idx)[0] if main else None for k in OWN_TAXES}, "covers": [len(known), len(idx)], "population": b.known("iptu", "population", idx)},
+        "federal": {"total": total, "parts": parts},
+    }
+
+
+FEDERAL_DISTRICT = "5300108"  # Brasília: a municipality in IBGE's list, governed as a state
+CREDIT_PARTS = ("debt", "spend", "cash")
+JOB_GROUPS = ("farm", "industry", "construction", "trade", "services")
+
+
+def credit(b, idx, place: str | None) -> dict:
+    """The Treasury's credit grade, from the accounts of `year`. A grade cannot be added up or averaged.
+
+    grade, debt, spend, cash   a state's: its state government's. A city's: its main municipality's town hall (Brasília's: the Federal District's).
+                               Brazil has none. The three are shares: debt and cash of net current revenue, spending of current revenue.
+    town_halls                 the municipalities added up: debt and net current revenue in reais of those with accounts, `covers` = [how many, of how many];
+                               `grades` (Brazil and the states) counts them from A+ to D, and those left out have no grade."""
+    data = b.others["capag"]
+    if data is None:
+        return {"year": None, "grade": None, **dict.fromkeys(CREDIT_PARTS), "town_halls": None}
+    core = b.regic_city[idx[0]]
+    if place == "1":
+        row = {}
+    elif place or core == FEDERAL_DISTRICT:
+        row = data["state"][b.uf[b.index[core]]]
+    else:
+        row = data["muni"].get(core, {})
+    halls = [i for i in idx if b.codes[i] in data["muni"]]
+    known = [i for i in halls if b.cols["town_revenue"][i] == b.cols["town_revenue"][i]]
+    grades = [int(b.cols["credit_grade"][i]) for i in halls if b.cols["credit_grade"][i] == b.cols["credit_grade"][i]]
+    share = lambda k: None if row.get("grade") is None and k != "debt" else row.get(k)  # noqa: E731
+    return {
+        "year": data["year"], "grade": row.get("grade"), **{k: None if share(k) is None else round(share(k), 4) for k in CREDIT_PARTS},
+        "town_halls": {"debt": b.total("town_debt", known)[0] if known else None, "revenue": b.total("town_revenue", known)[0] if known else None, "covers": [len(known), len(idx)],
+                       **({"grades": [grades.count(g) for g in range(len(data["grades"]))]} if place else {})},
+    }
+
+
+def jobs_balance(b, idx, place: str | None) -> dict:
+    """Formal jobs created minus lost from the first to the last of `months`, in all and by sector, where the employer is.
+
+    Brazil and the states include the municipality that is not in the list (NOT_IN_LIST). Brazil also includes `unplaced`, the moves without a
+    municipality, and so equals the published balance: it is that much more than the sum of the states."""
+    data = b.others["caged"]
+    if data is None:
+        return {"months": None, "net": None, "by": dict.fromkeys(JOB_GROUPS)}
+    rows = [data["muni"][b.codes[i]] for i in idx] + [data["muni"][c] for uf, codes in NOT_IN_LIST.items() if place in ("1", uf) for c in codes]
+    if place == "1":
+        rows.append(data["unplaced"])
+    total = lambda k: sum(r[k] for r in rows)  # noqa: E731
+    return {"months": data["months"], "net": total("net"), "by": {k: total(k) for k in JOB_GROUPS}, **({"unplaced": data["unplaced"]["net"]} if place == "1" else {})}
+
+
+def amendments(b, idx, place: str | None) -> dict:
+    """Budget amendments paid to town halls in `year`, in reais; `population`: residents of the municipalities that have one, to divide by.
+
+    A city whose main municipality has no town hall is null: Brasília's joined city would show its neighbours' money as its own.
+    `state` (Brazil and the states): paid to the state government and its bodies, apart from the town halls."""
+    data = b.others["amendments"]
+    if data is None:
+        return {"year": None, "town_halls": None, "population": 0}
+    main = place or data["muni"].get(b.regic_city[idx[0]]) is not None
+    out = {"year": data["year"], "town_halls": b.total("amendments", idx)[0] if main else None, "population": b.known("amendments", "population", idx)}
+    if place:
+        out["state"] = sum(data["state"].values()) if place == "1" else data["state"][b.uf[idx[0]]]
+    return out
+
+
+def pulse(b, place: str) -> dict:
+    """Unemployment in the latest quarter and the cost of building in the latest month, each beside the same period a year before (seasons cancel out)."""
+    data = b.others["ibge_econ"]
+    if data is None:
+        return {"quarter": None, "unemployment": None, "unemployment_before": None, "month": None, "building": None, "building_before": None}
+    out = {}
+    for key, when in (("unemployment", "quarter"), ("building", "month")):
+        row = data[key][place]
+        last = max(row)
+        out.update({when: f"{last[:4]}-{last[4:]}", key: row[last], f"{key}_before": row.get(f"{int(last[:4]) - 1}{last[4:]}")})
+    return out
+
+
+def clearing(b, idx) -> dict:
+    """Natural vegetation cleared, km², over `years` and in each of them."""
+    data = b.others["prodes"]
+    if data is None:
+        return {"years": None, "km2": None, "by_year": {}}
+    rows = [data["muni"][b.codes[i]] for i in idx if b.codes[i] in data["muni"]]
+    by_year = {str(y): round(sum(r[str(y)] for r in rows), 1) for y in data["years"]} if rows else {}
+    return {"years": [data["years"][0], data["years"][-1]], "km2": round(sum(sum(r.values()) for r in rows), 1) if rows else None, "by_year": by_year}
+
+
+CLIMATE = ("temp", "warm", "cold", "rain")  # °C: yearly mean, afternoons of the hottest month, dawns of the coldest; mm a year
+
+
+def climate(b, idx, place: str | None) -> dict:
+    """Climate normals: a city's are those of its main municipality's seat; a state's and Brazil's, the mean of their land hexes."""
+    data = b.others["worldclim"]
+    if data is None:
+        return {"years": None, **dict.fromkeys(CLIMATE)}
+    if place:
+        mine = [i for i, o in enumerate(b.world["owner"]) if o >= 0 and place in ("1", b.state_fips[o])]
+        rows = {k: [v for i in mine if (v := data["cells"][k][i]) is not None] for k in CLIMATE}
+        got = {k: sum(v) / len(v) if v else None for k, v in rows.items()}
+    else:
+        got = data["muni"][b.regic_city[idx[0]]]
+    return {"years": data["years"], **{k: v if v is None else round(v) if k == "rain" else round(v, 1) for k, v in got.items()}}
 
 
 IDEB_STAGES = ("early", "late", "high")  # years 1-5, years 6-9, secondary school
@@ -245,6 +410,37 @@ def congress(data: dict | None) -> dict | None:
 NOT_IN_LIST = {"51": ["5101837"]}  # state -> municipalities newer than the 2022 list, counted apart by the newest sources
 
 
+def core_rate(b, num: str, den: str, idx) -> float | None:
+    """sum(num) / sum(den) of a city's municipalities that have both. None if its main municipality is one of the unknown, or if most residents
+    live in them: the rest would pass for the city."""
+    both = ~(np.isnan(b.cols[num][idx]) | np.isnan(b.cols[den][idx]))
+    pop = b.cols["population"][idx]
+    return b.rate(num, den, idx, 4) if both[list(idx).index(b.index[b.regic_city[idx[0]]])] and pop[both].sum() >= pop.sum() / 2 else None
+
+
+def services(b, idx, place: str | None) -> dict:
+    """Shares 0..1: water lost and sewage treated (sewage can pass 1), pupils of public schools who stay all day, residents with 4G and 5G.
+
+    Water and sewage of Brazil and the states are the ministry's own rows, not sums: it consolidates by provider (pipeline/sources/sinisa.py).
+    Their pupils include the municipality that is not in the list (NOT_IN_LIST)."""
+    pairs = {"water_lost": ("water_lost", "water_in"), "sewage_treated": ("sewage_treated", "water_used"), "full_time": ("full_time_public", "enrol_public"),
+             "net_4g": ("net_4g", "population"), "net_5g": ("net_5g", "population")}
+    if not place:
+        return {k: core_rate(b, *pair, idx) for k, pair in pairs.items()}
+    out = {k: b.rate(*pair, idx, 4) for k, pair in pairs.items()}
+    if water := b.others["sinisa"]:
+        out.update({k: round(water["published"][place][k] / 100, 4) for k in ("water_lost", "sewage_treated")})
+    if schools := b.others["school_census"]:
+        rows = [schools["muni"][c] for c in [*(b.codes[i] for i in idx), *new_in(place)]]
+        out["full_time"] = round(sum(r["full_time_public"] for r in rows) / sum(r["enrol_public"] for r in rows), 4)
+    return out
+
+
+def new_in(place: str) -> list[str]:
+    """The municipalities of a state, or of Brazil ("1"), that are not in the list."""
+    return [c for uf, codes in NOT_IN_LIST.items() if place in ("1", uf) for c in codes]
+
+
 def survey_totals(b, idx, place: str) -> dict:
     """Bolsa Família, crops and herds of Brazil ("1") or a state, new municipalities included (they are in no column)."""
     new = [c for uf, codes in NOT_IN_LIST.items() if place in ("1", uf) for c in codes]
@@ -300,7 +496,17 @@ def economy(b, idx=None, place: str | None = None) -> dict:
         "sewage_pct": b.rate("sewage", "households", idx),
         "internet_pct": b.rate("internet", "net_homes", idx),
         "safety": safety(b, idx),
+        "health": health(b, idx),
         "ideb": ideb(b, idx, place),
+        "child_literacy": child_literacy(b, idx, place),
+        "transfers": transfers(b, idx, place),
+        "taxes": taxes(b, idx, place),
+        "credit": credit(b, idx, place),
+        "jobs_balance": jobs_balance(b, idx, place),
+        "amendments": amendments(b, idx, place),
+        "services": services(b, idx, place),
+        "clearing": clearing(b, idx),
+        "climate": climate(b, idx, place),
         "election": election(b, idx, place),
-        **({"survey": survey_totals(b, idx, place), "crime": crime(b, place)} if place else {}),
+        **({"survey": survey_totals(b, idx, place), "crime": crime(b, place), "pulse": pulse(b, place)} if place else {}),
     }

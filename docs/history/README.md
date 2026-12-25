@@ -9,3 +9,4 @@ are in [DECISIONS.md](../DECISIONS.md) and [DATA_CONTRACTS.md](../DATA_CONTRACTS
 | `BR_CONTRACT.md` | instructions to the agents that built it | says it overrides `DATA_CONTRACTS.md`: it no longer does. Science total in section 6, corrected in section 11 |
 | `AGENT_BRIEF.md` | working rules for those agents | all of it |
 | `research/` | the five detailed reports and the grid test script | science total 78,961; they name scripts and downloads in a temporary folder that no longer exists |
+| `NEXT_SOURCES.md` | ranking of public sources to add, each tested on 24 December 2026 | addresses, as sites change; items 1 to 4, 7, 10, 13 and 14 are on the map |

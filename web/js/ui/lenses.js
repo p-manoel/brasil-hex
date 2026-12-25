@@ -28,17 +28,37 @@ const SHORT_UNIT = {
   literacy: ["das pessoas (15+)", "of people (15+)"],
   violent_deaths: ["por 100 mil hab. por ano", "per 100,000 people a year"],
   undetermined_deaths: ["por 100 mil hab. por ano", "per 100,000 people a year"],
+  transport_deaths: ["por 100 mil hab. por ano", "per 100,000 people a year"],
+  gov_votes: ["dos votos dos deputados do estado", "of votes by the state's deputies"],
+  prison_crowding: ["presos por 100 vagas no estado", "prisoners per 100 places in the state"],
+  transfers: ["por habitante em 2025", "per person in 2025"],
+  icms: ["por habitante do estado em 2025", "per resident of the state in 2025"],
+  own_taxes: ["por habitante em 2025", "per person in 2025"],
+  town_payroll: ["por habitante em 2025", "per person in 2025"],
+  town_staff: ["por mil habitantes", "per 1,000 people"],
+  judge_pay: ["por mês, média de 2025", "a month, average of 2025"],
+  federal_taxes: ["por habitante em 2025", "per person in 2025"],
+  jobs_balance: ["por mil hab. em 12 meses", "per 1,000 people in 12 months"],
+  amendments: ["por habitante em 2025", "per person in 2025"],
+  full_time: ["dos alunos das públicas", "of public school pupils"],
+  water_loss: ["da água perdida", "of the water lost"],
+  child_literacy: ["% dos alunos do 2º ano", "% of year 2 pupils"],
+  infant_mortality: ["por mil nascidos vivos", "per 1,000 births"],
+  doctors: ["por mil habitantes", "per 1,000 people"],
+  dengue: ["casos por 100 mil hab. por ano", "cases per 100,000 people a year"],
+  clearing: ["da área, 2021 a 2025", "of the area, 2021 to 2025"],
   natural: ["da terra", "of the land"], farmland: ["da terra", "of the land"], loss: ["da terra", "of the land"],
 };
 function lensUnit(lens) {
-  if (lens.format === "category" || lens.format === "years") return "";
+  if (["category", "years", "celsius"].includes(lens.format)) return "";
   const u = SHORT_UNIT[lens.id] ? T(...SHORT_UNIT[lens.id]) : tx(lens, "unit") || "";
   return /^(brl|r\$|%|pct)$/i.test(u) ? "" : u; // the number already says it
 }
-const addUnit = (lens, s) => { const u = lensUnit(lens); return !u ? s : u[0] === "×" ? s + u : `${s}${u.length <= 12 ? "\u00a0" : " "}${u}`; };
+const addUnit = (lens, s) => { const u = lensUnit(lens); return !u ? s : /^[×%]/.test(u) ? s + u : `${s}${u.length <= 12 ? "\u00a0" : " "}${u}`; };
 
 /** The value with its unit: "5,4 hab./km²", "42% dos trabalhadores". */
-export const formatLensValue = (lens, v) => (v == null || !Number.isFinite(v) ? NO_DATA() : addUnit(lens, formatLensNumber(lens, v)));
+export const formatLensValue = (lens, v) => (v == null || !Number.isFinite(v) ? NO_DATA()
+  : addUnit(lens, lens.format === "pct" && v > 0 && v < 0.0005 ? `<${pct(0.001)}` : formatLensNumber(lens, v))); // a trace is not zero
 
 /** The number alone. */
 export function formatLensNumber(lens, v) {
@@ -48,6 +68,7 @@ export function formatLensNumber(lens, v) {
     case "brl": return Math.abs(v) < 1e5 ? dollars(v) : money(v);
     case "pct": return pct(v, Math.abs(v) < 0.1 ? 1 : 0);
     case "years": return `${fixed(v, 1)} ${T("anos", "years")}`;
+    case "celsius": return `${fixed(v, 1)}\u00a0°C`;
     case "int": return intish(v);
   }
   return Math.abs(v) < 10 ? fixed(v, Math.abs(v) < 1 ? 2 : 1) : compact(v);
@@ -59,7 +80,7 @@ export function formatLensNumber(lens, v) {
 export function formatLensTick(lens, t, k = -1) {
   const raw = lensValueAt(lens, t);
   const v = lens.format === "int" && Number.isFinite(raw) && raw >= 10 ? Math.round(raw) : raw;
-  const zero = Number.isFinite(v) && Math.abs(v) < 1e-9;
+  const zero = Number.isFinite(v) && Math.abs(v) < (lens.format === "pct" ? 0.0005 : 1e-9); // 0.05% and under would print as "0.0%"
   const s = zero ? (lens.format === "pct" ? "0%" : lens.format === "brl" ? "R$ 0" : "0") : formatLensNumber(lens, v);
   return k === 0 && !zero ? "≤ " + s : k === 4 ? "≥ " + s : s;
 }

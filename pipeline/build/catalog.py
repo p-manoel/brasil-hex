@@ -18,19 +18,24 @@ LICENSE_EN = {
     "Dados abertos do governo federal": "Federal government open data",
     "Dados abertos do IBGE (citar a fonte)": "IBGE open data (cite the source)",
     "Dados abertos do TSE (citar a fonte)": "TSE open data (cite the source)",
+    "Dados abertos da Receita Federal (citar a fonte)": "Receita Federal open data (cite the source)",
     "Dados abertos (citar o INPE)": "Open data (cite INPE)",
     "Uso livre com atribuição: © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido pelo COPERNICUS (União Europeia e ESA)":
         "Free use with attribution: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA",
     "Domínio público (governo dos EUA)": "Public domain (US government)",
     "Domínio público": "Public domain",
-    "ODbL": "ODbL", "CC BY": "CC BY", "CC BY 4.0": "CC BY 4.0",
+    "ODbL": "ODbL", "CC BY": "CC BY", "CC BY 4.0": "CC BY 4.0", "CC BY-SA 4.0": "CC BY-SA 4.0",
+    "Uso não comercial, sem redistribuição": "Non-commercial use, no redistribution",
 }
 # Vintages are written once, in either language, by the sources: (text, pt, en), applied in order.
 VINTAGE_WORDS = [("DNIT geoservices", "Geosserviços do DNIT", "DNIT geoservices"), ("IBGE localities API", "API de localidades do IBGE", "IBGE localities API"),
                  ("downloaded", "baixado em", "downloaded"), ("2021 and 2023", "2021 e 2023", "2021 and 2023"),
                  ("Eleições 2024 e 2026", "Eleições 2024 e 2026", "2024 and 2026 elections"),
-                 ("Censo da Educação Superior", "Censo da Educação Superior", "Higher Education Census"), ("Censo", "Censo", "Census"), ("PIB", "PIB", "GDP"),
+                 ("Censo da Educação Superior", "Censo da Educação Superior", "Higher Education Census"), ("Censo Escolar", "Censo Escolar", "School Census"),
+                 ("ano de referência", "ano de referência", "reference year"), ("Setembro de", "Setembro de", "September"), ("Censo", "Censo", "Census"), ("Indicador Criança Alfabetizada", "Indicador Criança Alfabetizada", "Literate Child Indicator"),
+                 ("Tesouro Nacional", "Tesouro Nacional", "National Treasury"), ("PIB", "PIB", "GDP"),
                  ("série revisada 2022", "série revisada em 2022", "series revised in 2022"), ("Malha v3, 5.570 municípios", "Malha v3, 5.570 municípios", "Boundaries v3, 5,570 municipalities"),
+                 ("Câmara, ", "Câmara, ", "Chamber of Deputies, "), ("Senado, ", "Senado, ", "Senate, "),
                  ("Localidades do Brasil", "Localidades do Brasil", "Localities of Brazil"), ("1:250.000", "1:250.000", "1:250,000")]
 
 
@@ -39,7 +44,7 @@ def vintage_text(text: str | None, lang: int) -> str | None:
     for word in VINTAGE_WORDS if text else ():
         if word[0] in text:
             text = text.replace(word[0], word[1 + lang])
-            if word[0] == "Censo da Educação Superior":
+            if word[0] in ("Censo da Educação Superior", "Censo Escolar"):
                 break
     return text
 

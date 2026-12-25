@@ -52,11 +52,11 @@ test("a download that failed is tried again", { skip, timeout: 60000 }, async (t
   assert.deepEqual([await load(), await load(), citizens.count()], ["loaded", "loaded", 2]);
 });
 
-test("a link to a municipality newer than the census opens its parent, as the search does", { skip, timeout: 30000 }, async (t) => {
+test("a link to a municipality newer than the census opens its own panel, with the towns it came from", { skip, timeout: 30000 }, async (t) => {
   const page = await (await start(t))("#muni=5101837");
   await ready(page);
   await page.waitForSelector("#city-panel:not([hidden]) .gap-note");
   await page.waitForTimeout(1500);
-  assert.match(await page.locator("#city-panel").innerText(), /Nova Ubiratã[\s\S]*Boa Esperança do Norte/i);
+  assert.match(await page.locator("#city-panel").innerText(), /^município\s+Boa Esperança do Norte[\s\S]*Municípios de origem\s+Nova Ubiratã\s+Sorriso/i);
   assert.match(await page.evaluate(() => location.hash), /muni=5101837/);
 });

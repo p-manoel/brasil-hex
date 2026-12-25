@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createData } from "../../web/js/ext/advisors/core/data.js";
 import { createScope, findingsFor, rateRule, plain } from "../../web/js/ext/advisors/rules/engine.js";
 import { share, few, times, words, placeWords } from "../../web/js/ext/advisors/core/grammar.js";
-import { pct as pc } from "../../web/js/format.js";
+import { int, pct as pc, fixed, dollars } from "../../web/js/format.js";
 import { tinyCountry } from "./explorer_fixture.mjs";
 
 const IDS = ["economia", "trabalho", "conhecimento", "campo", "territorio", "cotidiano"];
@@ -62,6 +62,17 @@ test("findings for Brazil and three states read as reviewed", { skip }, () => {
     assert.ok(text("cotidiano", s, "sewage").startsWith(pc(o.sewage_pct)));
     assert.ok(text("territorio", s, "growth").includes(`cresceu ${pc(o.growth)}`));
   }
+  for (const s of ["SP", "MT", "AM"]) {
+    const o = data.states[data.uf.indexOf(s)], h = o.health;
+    assert.ok(text("cotidiano", s, "infant").startsWith(`De 2023 a 2025, morreram ${fixed(h.infant_deaths / h.births * 1000, 1)} crianças`));
+    assert.ok(text("conhecimento", s, "child-literacy").includes(`${fixed(o.child_literacy.value, 1, 0)}% dos alunos do 2º ano`));
+    assert.ok(text("economia", s, "fpm").includes(`repassou ${dollars(o.transfers.fpm / o.population)} por habitante`.replace(/\u00a0/g, " ")));
+    const own = o.taxes.municipal;
+    assert.ok(text("economia", s, "own-taxes").includes(`arrecadaram ${dollars((own.iptu + own.iss + own.itbi) / own.population)} por habitante`.replace(/\u00a0/g, " ")));
+    assert.ok(text("trabalho", s, "jobs-balance").includes(`${o.jobs_balance.net < 0 ? "perdeu" : "ganhou"} ${int(Math.abs(o.jobs_balance.net))} vagas de nov. de 2025 a out. de 2026`));
+    assert.ok(text("territorio", s, "clearing").includes(`${share(o.clearing.km2 / o.area_km2)} do território`));
+  }
+  assert.match(text("trabalho", "RS", "jobs-balance"), /perdeu 247 vagas/); // the only state that lost jobs
   assert.match(text("trabalho", null, "informality"), /^No Brasil, 32,[78]% das pessoas ocupadas não contribuem para a previdência/);
   // Brazil and Mato Grosso include the municipality installed in 2025; no text may say it is missing.
   assert.match(text("campo", null, "crops"), /165 milhões de toneladas de soja em 2025\. Mato Grosso respondeu por 30,4%\./);
@@ -109,6 +120,12 @@ test("every sentence, for every state: a number, a year, a source, clean words",
       assert.ok(f.text.endsWith("."), at);
     }
   }
+});
+
+test("no sentence reads violent or traffic deaths as they are, and the states where they run too low are named", { skip }, () => {
+  for (const uf of [null, ...data.uf]) for (const id of IDS) for (const f of say(id, uf)) assert.ok(!/^(violent|undetermined|transport)_deaths$/.test(f.lens), `${uf} ${f.id}`);
+  const unclear = data.states.filter(({ safety: s }) => s.undetermined_deaths >= 10 && s.undetermined_deaths >= s.violent_deaths / 2).map((s) => s.name);
+  for (const name of unclear) assert.ok(data.metrics.get("transport_rate").desc.includes(name), name); // the list of the 27 states prints this text
 });
 
 test("activities still withheld in part are named, and never lead a sentence", { skip }, () => {

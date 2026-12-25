@@ -1,6 +1,7 @@
 // Trabalho: what residents do for a living, and the formal jobs located here. The two are counted differently (home
 // address against workplace) and never share a sentence or a ratio.
 import { T, b, int, share, times, words, counted, esc, rateRule, rangeRule } from "./engine.js";
+import { monthName, SECTORS } from "../../../ui/cash.js";
 
 // Activities written to follow "trabalham em" / "work in".
 export const ACTIVITY = {
@@ -90,6 +91,22 @@ function formalPlaces(c) {
   };
 }
 
+/** Formal jobs created minus lost in twelve months, and the sector that moved most. */
+function jobsBalance(c) {
+  const j = c.obj.jobs_balance;
+  if (j?.net == null || !j.by) return null;
+  const by = Object.entries(j.by).sort((x, y) => y[1] - x[1]), up = by[0], down = by.at(-1), abs = (v) => b(int(Math.abs(v)));
+  const span = T(`de ${monthName(j.months[0])} a ${monthName(j.months[1])}`, `from ${monthName(j.months[0])} to ${monthName(j.months[1])}`);
+  const parts = [up[1] > 0 && T(`O maior ganho foi em ${SECTORS[up[0]][0]} (${int(up[1])})`, `The largest gain was in ${SECTORS[up[0]][1]} (${int(up[1])})`), down[1] < 0 && T(`a maior perda, em ${SECTORS[down[0]][0]} (${int(-down[1])})`, `the largest loss, in ${SECTORS[down[0]][1]} (${int(-down[1])})`)].filter(Boolean);
+  return {
+    id: "jobs-balance", title: T("Empregos criados e perdidos", "Jobs created and lost"), src: ["caged"], year: "2025–2026", basis: "workplace", lens: "jobs_balance", explore: { level: "munis", x: "jobs_net_rate", y: "income_pc" },
+    html: `${j.net < 0 ? T(`${c.In}, o emprego com carteira perdeu ${abs(j.net)} vagas ${span}.`, `${c.In}, formal employment lost ${abs(j.net)} jobs ${span}.`)
+      : T(`${c.In}, o emprego com carteira ganhou ${abs(j.net)} vagas ${span}.`, `${c.In}, formal employment gained ${abs(j.net)} jobs ${span}.`)}${parts.length ? ` ${parts.join("; ").replace(/^./, (x) => x.toUpperCase())}.` : ""}`,
+    viz: { type: "strip", key: "jobs_net_rate" },
+    caveat: T("Admissões menos desligamentos, onde fica o empregador. Não inclui trabalho informal nem servidores estatutários.", "Hirings minus separations, where the employer is. Informal work and tenured civil servants are not included."),
+  };
+}
+
 export const rules = [
   rateRule({
     id: "informality", title: ["Trabalho sem previdência", "Work without social security"], key: "informality",
@@ -101,6 +118,7 @@ export const rules = [
   residentsWork,
   formalWork,
   formalPlaces,
+  jobsBalance,
   rateRule({
     id: "unemployment", title: ["Desocupação no Censo", "Unemployment in the census"], key: "unemployment",
     sentence: (c, v) => T(`${c.In}, ${v} da força de trabalho estava sem ocupação e procurava trabalho em 2022`, `${c.In}, ${v} of the labour force was out of work and looking for it in 2022`),

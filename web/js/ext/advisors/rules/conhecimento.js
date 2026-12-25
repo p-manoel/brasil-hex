@@ -1,5 +1,5 @@
-// Conhecimento: schooling, literacy, school scores and graduate programmes.
-import { T, b, int, share, fixed, esc, counted, few, rateRule, rangeRule } from "./engine.js";
+// Conhecimento: schooling, literacy, children who can read, school scores and graduate programmes.
+import { T, b, int, share, fixed, esc, counted, few, versus, rateRule, rangeRule } from "./engine.js";
 
 function literacy(c) {
   const p = c.pair("literacy"), a = c.total("pop15"), l = c.total("literate");
@@ -16,6 +16,26 @@ function literacy(c) {
         `About ${b(n)} aged 15 and over cannot read and write in Brazil: ${b(share(off))} of that age group. Literacy ranges from ${b(share(r.lo.v))} (${c.uf(r.lo.r)}) to ${b(share(r.hi.v))} (${c.uf(r.hi.r)}).`)
       : T(`Cerca de ${b(n)} de 15 anos ou mais não sabem ler e escrever ${esc(c.in)}: ${b(share(off))} dessa faixa de idade, ${esc(cmp)}.`,
         `About ${b(n)} aged 15 and over cannot read and write ${esc(c.in)}: ${b(share(off))} of that age group, ${esc(cmp)}.`),
+  };
+}
+
+/** INEP's own results for public schools, which Brazil and the states share; a municipality's cover its municipal schools only. */
+function childLiteracy(c) {
+  const p = c.pair("child_literacy"), g = c.pair("child_literacy_goal"), r = c.br ? c.states("child_literacy") : null;
+  if (!p || !g || (c.br && !r)) return null;
+  const f = (v) => `${fixed(v, 1, 0)}%`;
+  const goal = p.here > g.here ? T(` Já passou da meta de 2030, que é ${b(f(g.here))}.`, ` That is already above the goal for 2030, ${b(f(g.here))}.`)
+    : T(` A meta é passar de ${b(f(g.here))} até 2030.`, ` The goal is to be above ${b(f(g.here))} by 2030.`);
+  return {
+    id: "child-literacy", title: T("Crianças que já leem e escrevem", "Children who can read and write"), src: ["child_literacy"], year: "2025", basis: "territory", lens: "child_literacy",
+    viz: { type: "strip", key: "child_literacy" }, explore: { level: "munis", x: "income_pc", y: "child_literacy" },
+    html: (c.br
+      ? T(`Nas escolas públicas do Brasil, ${b(f(p.here))} dos alunos do 2º ano leem e escrevem no nível esperado (2025). Entre os estados, vai de ${b(f(r.lo.v))} (${c.uf(r.lo.r)}) a ${b(f(r.hi.v))} (${c.uf(r.hi.r)}).`,
+        `In Brazil's public schools, ${b(f(p.here))} of second-year pupils read and write at the expected level (2025). Among states, it ranges from ${b(f(r.lo.v))} (${c.uf(r.lo.r)}) to ${b(f(r.hi.v))} (${c.uf(r.hi.r)}).`)
+      : T(`Nas escolas públicas ${esc(c.of)}, ${b(f(p.here))} dos alunos do 2º ano leem e escrevem no nível esperado (2025), ${esc(versus(p, f))}.`,
+        `In public schools ${esc(c.in)}, ${b(f(p.here))} of second-year pupils read and write at the expected level (2025), ${esc(versus(p, f))}.`)) + goal,
+    caveat: T("Junta escolas estaduais e municipais. No mapa e no Explorador, o dado de cada município é só das escolas municipais, e não se compara direto com este.",
+      "It covers state-run and municipal schools. On the map and in the Explorer, each municipality's figure covers municipal schools only and is not directly comparable with this one."),
   };
 }
 
@@ -53,6 +73,7 @@ export const rules = [
     national: (c, v) => T(`As escolas públicas do Brasil têm nota ${v} no Ideb dos anos iniciais (1º ao 5º)`, `Public schools in Brazil score ${v} out of 10 on the Ideb for years 1 to 5`),
     src: ["ideb"], year: "2025", basis: "territory", lens: "ideb", explore: { level: "munis", x: "income_pc", y: "ideb_early" },
   }),
+  childLiteracy,
   facultyPlaces,
   literacy,
   rangeRule({
@@ -61,4 +82,4 @@ export const rules = [
     src: ["degree"], year: "2022", basis: "residence", lens: "degree", explore: { level: "munis", x: "degree_pct", y: "income_pc" },
   }),
 ];
-export const measures = ["degree_pct", "literacy", "ideb_early", "faculty_rate"];
+export const measures = ["degree_pct", "literacy", "child_literacy", "ideb_early", "faculty_rate"];

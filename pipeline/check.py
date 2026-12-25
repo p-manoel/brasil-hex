@@ -23,10 +23,11 @@ from pathlib import Path
 from .build.votes import DEPUTIES, PRODUCES, RACES
 from .core import brgrid
 from .core.paths import ROOT, WEB_DATA
+from .sources.capag import GRADES
 
 REQUIRED = ["world", "weights", "munis", "cities", "states", "nation", "lenses", "sources"]
 VOTES = [n.removesuffix(".json") for n in PRODUCES]  # one file per state
-OPTIONAL = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders"]
+OPTIONAL = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit"]
 ICONS_DOC = ROOT / "docs" / "ICONS.md"
 
 N_MUNIS, N_STATES, N_CITIES, SHARE = 5570, 27, 467, 65535
@@ -43,19 +44,22 @@ INDUSTRY_KEYS = ("agriculture mining manufacturing electricity water constructio
 SECTOR_KEYS = ["agro", "industry", "services", "public"]
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth", *YIELD_KEYS]
 ECON_KEYS = ("population pop2010 growth growth_years yields workers jobs formal_jobs formal_total income_pc unemployment "
-             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety ideb election").split()
+             "informality tenure_rented gdp gdp_year gdp_by_sector gdp_sector_year gap area_km2 degree_pct sewage_pct internet_pct safety health ideb child_literacy transfers taxes credit jobs_balance amendments clearing climate election services").split()
 RATES = ["unemployment", "informality", "tenure_rented", "degree_pct", "sewage_pct", "internet_pct"]
 TIERS = ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"]
 MUNI_KEYS = ("cell state cbsa region tier population area_km2 pop2010 median_age income_pc gdp gdp_pc gap gap_reason workers "
              "uninsured_workers bolsa_familias households adults25 degree pop15 literate internet sewage commuters commute_long "
-             "beds violent_deaths attempted_killings undetermined_deaths ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
+             "beds violent_deaths attempted_killings undetermined_deaths transport_deaths births infant_deaths doctors dengue_2024 dengue_2025 fpm fundeb iptu iss itbi federal_tax icms_pc prison_crowding gov_votes judge_pay town_payroll town_staff credit_grade town_debt town_revenue spend_share cash_share jobs_net amendments "
+             "water_in water_lost water_used sewage_treated enrol_public full_time_public net_4g net_5g child_literacy child_literacy_goal cleared temp warm cold rain ideb_early ideb_late ideb_high voters turnout pres_13 pres_22 fed_lead fed_share gov_lead gov_share race_white race_black race_mixed race_asian race_indigenous rel_catholic rel_evangelical rel_spiritist rel_afro "
              "rel_other rel_none rel_total y_food y_production y_gold y_science y_culture y_faith").split()
 TEXT_COLS = {"cbsa", "region", "gap_reason", "tier"}  # may hold strings (unless a lens reads them)
+SIGNED = {"jobs_net", "cash_share"}  # jobs lost, and bills larger than the cash in hand
 PARTS = [("degree", "adults25"), ("literate", "pop15"), ("sewage", "households"), ("uninsured_workers", "workers"),
-         ("commute_long", "commuters"), ("turnout", "voters")]
-LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia degree literacy ideb internet sewage commute "
-            "beds violent_deaths undetermined_deaths president turnout governor deputies religion biome natural farmland loss fires").split()
-LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "category"}
+         ("commute_long", "commuters"), ("turnout", "voters"), ("infant_deaths", "births"), ("water_lost", "water_in"), ("full_time_public", "enrol_public"), ("net_5g", "net_4g"), ("net_4g", "population")]
+OVER_ONE = {"sewage_treated": 1.2}  # a share that can pass 100%: sewers also take in rain and well water
+LENS_IDS = ("density growth age race tier income gdp_pc gap informality bolsa_familia transfers icms own_taxes federal_taxes town_payroll town_staff credit jobs_balance amendments degree literacy ideb child_literacy full_time internet mobile_5g sewage sewage_treated water_loss commute "
+            "beds infant_mortality doctors dengue violent_deaths undetermined_deaths transport_deaths prison_crowding judge_pay president turnout governor deputies gov_votes religion biome temperature rain natural farmland loss clearing fires").split()
+LENS_FORMATS = {"int", "brl", "pct", "float", "minutes", "years", "celsius", "category"}
 CALC_KINDS = {"ratio", "mean", "density", "change", "largest", "muni", "cell"}
 PCT_KEYS = ["forest", "open", "pasture", "crop", "mosaic", "wetland", "developed", "bare", "plantation", "loss"]
 COVER_KEYS = "none rainforest woodland mosaic scrub grassland pasture cropland wetland urban bare savanna plantation".split()
@@ -75,7 +79,7 @@ NOT_ADDITIVE = {"oil", "gas"}  # summary value is null, as it is for a type whos
 FORBIDDEN = re.compile(r"\b(?:Civ|Civilization|Civilopedia|Eureka)\b|(?i:theater square|holy site|encampment|government plaza|commercial hub)")
 COLOR = re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$")
 
-# gzip budgets in KB (targets set before the build, docs/history; world, weights and munis are knowingly above them)
+# gzip budgets in KB (targets set before the build, docs/history; world, weights, munis and states + nation + lenses are knowingly above them)
 BUDGETS = {"world": 320, "weights": 230, "munis": 330, "cities": 200, "munis_more": 750}
 VOTES_BUDGET = 300
 GROUP_BUDGETS = {("states", "nation", "lenses"): 40, ("infrastructure", "resources", "wonders", "districts", "sources"): 450}
@@ -231,6 +235,11 @@ def check_world(r: Report, ctx: Ctx, w) -> None:
     ])
     if bag.need(w["pct"], PCT_KEYS, "pct"):
         ok = all([_cells(bag, f"pct.{k}", w["pct"][k], n, 0, 100) for k in PCT_KEYS]) and ok
+    if bag.need(w, ["climate"], "top level") and bag.need(w["climate"], ["temp", "rain"], "climate"):
+        for key, lo, hi in (("temp", 5, 32), ("rain", 200, 5000)):
+            col = w["climate"][key]
+            if len(col) != n or any((v is None) != (o < 0) or v is not None and not lo <= v <= hi for v, o in zip(col, w["owner"])):
+                bag.add(f"climate.{key}: a number in [{lo}, {hi}] on land, null elsewhere")
     if ok and any(o >= 0 and not 0 <= hi <= 3100 for o, hi in zip(w["owner"], w["elev_max"])):  # Pico da Neblina is 2,995 m
         bag.add("elev_max above Brazil's highest point on a land hex")
     if ok and len(codes) == N_MUNIS:
@@ -326,7 +335,7 @@ def check_munis(r: Report, ctx: Ctx, doc, name: str) -> None:
             continue
         if any(not num_or_none(x) for x in v):
             bag.add("column has a value that is neither a finite number nor null", k)
-        elif not k.startswith("va_") and any(x is not None and x < 0 for x in v):  # IBGE value added can be negative
+        elif not (k.startswith("va_") or k in SIGNED) and any(x is not None and x < 0 for x in v):  # IBGE value added can be negative
             bag.add("negative value", k)
     undescribed = sorted(set(cols) - described - {"cell", "state", "cbsa", "region", "tier", "gap_reason"})
     if undescribed:
@@ -370,6 +379,37 @@ def _check_muni_keys(r: Report, ctx: Ctx, bag: Bag, cols: dict) -> None:
 # ---------------------------------------------------------------- nation, states, cities
 
 
+def check_taxes(bag, who: str, t) -> None:
+    ok = isinstance(t, dict) and set(t) == {"year", "state", "municipal", "federal"} and set(t["municipal"]) == {"iptu", "iss", "itbi", "covers", "population"} \
+        and set(t["federal"]) == {"total", "parts"} and (t["state"] is None or set(t["state"]) == {"icms", "ipva", "itcmd"})
+    if not ok:
+        return bag.add("taxes must be {year, state{icms, ipva, itcmd}|null, municipal{iptu, iss, itbi, covers, population}, federal{total, parts}}", who)
+    n, of = t["municipal"]["covers"]
+    if not 0 <= n <= of:
+        bag.add("taxes.municipal.covers must be [with accounts, all]", who)
+    parts = t["federal"]["parts"]
+    if parts is not None and (sum(parts.values()) != t["federal"]["total"] or min(parts.values()) < 0):
+        bag.add("taxes.federal.parts must be positive and add up to total", who)
+
+
+def check_cash(bag, who: str, o) -> None:
+    """credit, jobs_balance, amendments and, for Brazil and the states, pulse."""
+    c, j, a, p = o["credit"], o["jobs_balance"], o["amendments"], o.get("pulse")
+    if not (isinstance(c, dict) and set(c) == {"year", "grade", "debt", "spend", "cash", "town_halls"} and c["grade"] in (None, *GRADES) and all(num_or_none(c[k]) for k in ("debt", "spend", "cash"))):
+        return bag.add(f"credit must be {{year, grade ({', '.join(GRADES)} or null), debt, spend, cash, town_halls}}", who)
+    if c["grade"] is None and (c["spend"] is not None or c["cash"] is not None):
+        bag.add("credit: spending and cash are published only with a grade", who)
+    t = c["town_halls"]
+    if not (t["covers"][0] <= t["covers"][1] and (t["debt"] is None) == (t["covers"][0] == 0) and sum(t.get("grades", [])) <= t["covers"][1]):
+        bag.add("credit.town_halls must be {debt, revenue, covers [known, all], grades?}", who)
+    if not (set(j) >= {"months", "net", "by"} and set(j["by"]) == {"farm", "industry", "construction", "trade", "services"} and abs(sum(j["by"].values()) - j["net"]) <= 100):
+        bag.add("jobs_balance must be {months, net, by sector}, the sectors adding up to net but for the few jobs without one", who)
+    if not (set(a) >= {"year", "town_halls", "population"} and num_or_none(a["town_halls"]) and (a["town_halls"] or 0) >= 0 and a["population"] <= o["population"]):
+        bag.add("amendments must be {year, town_halls, population, state?}", who)
+    if ("state" in a) != (p is not None) or p is not None and not (0 < p["unemployment"] < 30 and 1000 < p["building"] < 5000):
+        bag.add("pulse must give unemployment (%) and the cost of building (R$/m²) of Brazil and each state", who)
+
+
 def _econ(bag: Bag, o, who) -> bool:
     """The economic shape shared by the nation, the states and the cities."""
     if not bag.need(o, ECON_KEYS, "economy", who):
@@ -392,6 +432,26 @@ def _econ(bag: Bag, o, who) -> bool:
     i = o["ideb"]
     if not (isinstance(i, dict) and set(i) == {"year", "early", "late", "high"} and all(i[k] is None or is_num(i[k]) and 0 <= i[k] <= 10 for k in ("early", "late", "high"))):
         bag.add("ideb must be {year, early, late, high}, scores 0..10 or null", who)
+    h, c, t, d = o["health"], o["child_literacy"], o["transfers"], o["clearing"]
+    if not (isinstance(h, dict) and set(h) == {"years", "births", "infant_deaths", "doctors", "dengue"} and set(h["dengue"]) == {"2024", "2025"}
+            and all(num_or_none(x) for x in (h["births"], h["infant_deaths"], h["doctors"], *h["dengue"].values()))):
+        bag.add("health must be {years, births, infant_deaths, doctors, dengue{2024, 2025}}", who)
+    if not (isinstance(c, dict) and set(c) == {"year", "value", "goal_2030"} and all(c[k] is None or is_num(c[k]) and 0 <= c[k] <= 100 for k in ("value", "goal_2030"))):
+        bag.add("child_literacy must be {year, value, goal_2030}, percentages 0..100 or null", who)
+    if not (isinstance(t, dict) and set(t) == {"year", "fpm", "fundeb", "fundeb_population"} and all(num_or_none(t[k]) for k in ("fpm", "fundeb", "fundeb_population"))):
+        bag.add("transfers must be {year, fpm, fundeb, fundeb_population}", who)
+    check_taxes(bag, who, o["taxes"])
+    check_cash(bag, who, o)
+    if not (isinstance(d, dict) and set(d) == {"years", "km2", "by_year"} and num_or_none(d["km2"]) and abs(sum(d["by_year"].values()) - (d["km2"] or 0)) < 1):
+        bag.add("clearing must be {years, km2, by_year}, the years adding up to km2", who)
+    k = o["climate"]
+    if not (isinstance(k, dict) and set(k) == {"years", "temp", "warm", "cold", "rain"} and all(num_or_none(k[x]) for x in ("temp", "warm", "cold", "rain"))
+            and (k["temp"] is None or k["cold"] < k["temp"] < k["warm"])):
+        bag.add("climate must be {years, temp, warm, cold, rain}, cold < temp < warm", who)
+    s = o["services"]
+    if not (isinstance(s, dict) and set(s) == {"water_lost", "sewage_treated", "full_time", "net_4g", "net_5g"}
+            and all(x is None or is_num(x) and 0 <= x <= OVER_ONE.get(i, 1) for i, x in s.items())):
+        bag.add("services must be {water_lost, sewage_treated, full_time, net_4g, net_5g}, shares or null", who)
     e = o["election"]
     if not (isinstance(e, dict) and set(e) == {"year", "voters", "turnout", "votes"} and set(e["votes"]) == {"13", "22"}):
         bag.add("election must be {year, voters, turnout, votes{13, 22}}", who)
@@ -590,7 +650,7 @@ def check_lenses(r: Report, ctx: Ctx, doc) -> None:
             bag.add("unknown calc kind", who)
         elif calc["kind"] == "cell":
             paths = calc["path"] if isinstance(calc["path"], list) else [calc["path"]]
-            if all(p == "biome" or (p.startswith("pct.") and p[4:] in PCT_KEYS) or p in ctx.world for p in paths):
+            if all(p == "biome" or (p.startswith("pct.") and p[4:] in PCT_KEYS) or p in ("climate.temp", "climate.rain") or p in ctx.world for p in paths):
                 good.append(lens)
             else:
                 bag.add("calc: unknown world.json column", f"{who}: {paths}")
@@ -627,7 +687,7 @@ def _lens_values(r: Report, ctx: Ctx, lenses: list) -> None:
             bag.add("values must cover every cell and be null outside land", who)
         if lens["format"] == "category" and any(v != int(v) or not 0 <= v < len(lens.get("categories", [])) for v in known):
             bag.add("value outside the categories", who)
-        if lens["format"] == "pct" and lens["calc"]["kind"] != "change" and any(not -1e-6 <= v <= 1.0101 for v in known):
+        if lens["format"] == "pct" and lens["calc"]["kind"] != "change" and any(not -1e-6 <= v <= OVER_ONE.get(who, 1.0101) for v in known):
             bag.add("pct values outside 0..1", who)
         share = sum(1 for i in land if vals[i] is None) / len(land)
         if share > LENS_NULL_WARN:
@@ -913,11 +973,254 @@ def check_sources(r: Report, ctx: Ctx, doc) -> None:
     bag.report(r, "sources.json", f"{len(doc)} sources, {sum(len(s.get('files', [])) for s in doc)} files")
 
 
+# The event layers: totals are tied together by the check() of each builder; here, shapes and references.
+def _event_top(bag: Bag, ctx: Ctx, doc, keys) -> bool:
+    ok = bag.need(doc, ["version", "sources", "note", "note_en", *keys], "top level")
+    for s in (doc.get("sources") or []) if isinstance(doc, dict) else []:
+        if ctx.source_ids is not None and s not in ctx.source_ids:
+            bag.add("source not in sources.json", s)
+    return ok
+
+
+def _on_map(ctx: Ctx, x, y, cell) -> bool:
+    return is_num(x) and is_num(y) and 0 <= x <= brgrid.WIDTH and 0 <= y <= brgrid.HEIGHT and ctx.land(cell)
+
+
+def check_flights(r: Report, ctx: Ctx, doc) -> None:
+    bag = Bag()
+    if not _event_top(bag, ctx, doc, ["year", "total", "left_out", "nodes", "airports", "routes"]):
+        return bag.report(r, "flights.json", "")
+    for n in doc["nodes"]:
+        if not (bag.need(n, ["id", "name", "state", "x", "y", "cell", "cbsa", "county"], "node", n.get("name")) and _on_map(ctx, n["x"], n["y"], n["cell"])):
+            bag.add("node needs a place on land", n.get("name"))
+        _place_refs(bag, ctx, n, "node")
+    for t in doc["routes"]:
+        if not (len(t) == 5 and all(is_int(v) for v in t[:4]) and t[4] and all(len(leg) == 3 and is_int(leg[2]) for leg in t[4])):
+            bag.add("route must be [node, node, passengers, flights, airport pairs]", t[:2])
+    if [t[2] for t in doc["routes"]] != sorted((t[2] for t in doc["routes"]), reverse=True):
+        bag.add("routes must come busiest first")
+    bag.report(r, "flights.json", f"{len(doc['routes'])} routes between {len(doc['nodes'])} places")
+
+
+def check_reservoirs(r: Report, ctx: Ctx, doc) -> None:
+    bag = Bag()
+    if not _event_top(bag, ctx, doc, ["date", "date_before", "stored_energy", "unplaced", "reservoirs"]):
+        return bag.report(r, "reservoirs.json", "")
+    for v in doc["reservoirs"]:
+        if not (bag.need(v, ["id", "name", "river", "storage", "pct", "pct_before", "level_m", "useful_hm3", "x", "y", "cell", "county", "state", "cbsa"], "reservoir", v.get("name"))
+                and _on_map(ctx, v["x"], v["y"], v["cell"]) and isinstance(v["storage"], bool)
+                and all(num_or_none(v[k]) for k in ("pct", "pct_before", "level_m", "useful_hm3"))):
+            bag.add("reservoir needs a place on land and numbers or null", v.get("name"))
+        _place_refs(bag, ctx, v, "reservoir")
+    bag.report(r, "reservoirs.json", f"{len(doc['reservoirs'])} reservoirs, {sum(v['pct'] is not None for v in doc['reservoirs'])} with a percentage")
+
+
+def check_disasters(r: Report, ctx: Ctx, doc) -> None:
+    bag = Bag()
+    if not _event_top(bag, ctx, doc, ["years", "min_deaths", "min_displaced", "drought_note", "drought_note_en", "groups", "types", "by_year", "without_record", "events", "munis"]):
+        return bag.report(r, "disasters.json", "")
+    groups = {g.get("id") for g in doc["groups"]}
+    for g in doc["groups"]:
+        if not (bag.need(g, ["id", "name", "name_en", "color", "records", "deaths", "displaced"], "group", g.get("id")) and COLOR.match(str(g["color"]))):
+            bag.add("group needs a color", g.get("id"))
+    for t in doc["types"]:
+        if not (bag.need(t, ["name", "name_en", "group"], "type", t.get("name")) and t["group"] in groups):
+            bag.add("type of unknown group", t.get("name"))
+    bag.need(doc["munis"], ["records", "deaths", "displaced", "floods", "drought_years"], "munis")
+    for e in doc["events"]:
+        if not (len(e) == 6 and ctx.land(e[1]) and re.fullmatch(r"\d{4}-\d\d-\d\d", str(e[2])) and 0 <= e[3] < len(doc["types"])):
+            bag.add("event must be [municipality, land cell, date, type, deaths, displaced]", e[:3])
+    bag.report(r, "disasters.json", f"{len(doc['events'])} large events, {doc['without_record']} municipalities without a record")
+
+
+def check_works(r: Report, ctx: Ctx, doc) -> None:
+    bag = Bag()
+    if not _event_top(bag, ctx, doc, ["date", "situations", "kinds", "agencies", "states", "munis", "fields", "items"]):
+        return bag.report(r, "works.json", "")
+    for t in doc["situations"] + doc["kinds"]:
+        bag.need(t, ["id", "name", "name_en"], "situation or kind", t.get("id"))
+    if ctx.abbrs and set(doc["states"]) != set(ctx.abbrs):
+        bag.add("states must be the 27 federal units")
+    n_munis = len(ctx.codes or [])
+    for t in doc["items"]:
+        w = dict(zip(doc["fields"], t))
+        if len(t) != len(doc["fields"]) or not (_on_map(ctx, w["x"], w["y"], w["cell"]) and 0 <= w["muni"] < n_munis and 0 <= w["situation"] < len(doc["situations"])
+                                                and 0 <= w["kind"] < len(doc["kinds"]) and 0 <= w["agency"] < len(doc["agencies"]) and num_or_none(w["value"])
+                                                and (w["done"] is None or 0 <= w["done"] <= 100)):
+            bag.add("work with a bad place, reference or number", w.get("name") or w.get("contract"))
+    bag.report(r, "works.json", f"{len(doc['items'])} stalled or unfinished works on the map")
+
+
+def check_prisons(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/prisons.py checks that the numbers add up."""
+    bag = Bag()
+    if not _event_top(bag, ctx, doc, ["date", "total", "unplaced", "unit_fields", "munis"]):
+        return bag.report(r, "prisons.json", "")
+    for m in doc["munis"]:
+        if not (bag.need(m, ["muni", "held", "places", "x", "y", "cell", "units"], "municipality", m.get("muni")) and _on_map(ctx, m["x"], m["y"], m["cell"])
+                and 0 <= m["muni"] < len(ctx.codes or []) and m["units"]):
+            bag.add("municipality needs a place on land and at least one prison", m.get("muni"))
+        elif any(len(u) != len(doc["unit_fields"]) or not (u[0] and is_int(u[1]) and is_int(u[2]) and u[1] >= 0 < u[2] and u[3] in ("m", "f", "mf")) for u in m["units"]):
+            bag.add("prison must be [name, held, places > 0, m|f|mf, federal]", m["muni"])
+    if [m["held"] for m in doc["munis"]] != sorted((m["held"] for m in doc["munis"]), reverse=True):
+        bag.add("municipalities must come most prisoners first")
+    bag.report(r, "prisons.json", f"{doc['total']['units']} prisons in {len(doc['munis'])} municipalities")
+
+
+def check_state_gov(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/state_gov.py checks that the numbers add up."""
+    bag = Bag()
+    if not bag.need(doc, ["version", "sources", "years", "tools", "places"], "top level"):
+        return bag.report(r, "state_gov.json", "")
+    if ctx.source_ids is not None and (bad := [s for s in doc["sources"] if s not in ctx.source_ids]):
+        bag.add("source not in sources.json", ", ".join(bad))
+    if ctx.abbrs and set(doc["places"]) != {"1", *ctx.abbrs}:
+        bag.add("places must be Brazil and the 27 federal units")
+    for t in doc["tools"]:
+        bag.need(t, ["key", "year", "label", "label_en"], "tool", t.get("key"))
+    for pid, p in doc["places"].items():
+        if not bag.need(p, ["staff", "tools", "police", "prisons", "court"], "place", pid):
+            continue
+        if len(p["tools"]) != len(doc["tools"]) or (pid != "1" and set(p["tools"]) - set("01p?")):
+            bag.add("tools: one of 1, 0, p, ? for each", pid)
+        if not 1 <= p["court"]["ruling_months"] <= 60 or not p["prisons"]["pretrial"][0] <= p["prisons"]["pretrial"][1] <= p["prisons"]["held"]:
+            bag.add("court or prison figure out of range", pid)
+    bag.report(r, "state_gov.json", f"{len(doc['places'])} places, {len(doc['tools'])} rules and services")
+
+
+def check_congress(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/power.py checks that the numbers add up."""
+    bag = Bag()
+    if not bag.need(doc, ["version", "sources", "years", "checked", "listed", "majorities", "seats", "states", "votes", "assemblies", "councils"], "top level"):
+        return bag.report(r, "congress.json", "")
+    if ctx.source_ids is not None and (bad := [s for s in doc["sources"] if s not in ctx.source_ids]):
+        bag.add("source not in sources.json", ", ".join(bad))
+    if ctx.abbrs and any(set(x) != set(ctx.abbrs) for x in (doc["states"], doc["assemblies"], doc["votes"]["camara"]["uf"], doc["votes"]["senado"]["uf"])):
+        bag.add("states, assemblies and votes by state must be the 27 federal units")
+    for uf, s in doc["states"].items():
+        if len(s["senado"]) != 3 or any(len(x) != 4 or x[2] not in (2031, 2035) or x[3] not in (0, 1) for x in s["senado"]):
+            bag.add("three senators of [name, party, last year, under dispute]", uf)
+    bag.report(r, "congress.json", f"{len(doc['states'])} states, {len(doc['votes']['camara']['party'])} parties with votes")
+
+
+def check_bills(r: Report, ctx: Ctx, doc) -> None:
+    bag = Bag()
+    if not bag.need(doc, ["version", "sources", "day", "majorities", "groups", "bills"], "top level"):
+        return bag.report(r, "bills.json", "")
+    if ctx.source_ids is not None and (bad := [s for s in doc["sources"] if s not in ctx.source_ids]):
+        bag.add("source not in sources.json", ", ".join(bad))
+    for b in doc["bills"]:
+        who = f"{b.get('kind')} {b.get('number')}/{b.get('year')}"
+        if bag.need(b, ["house", "kind", "number", "year", "last", "group", "passed", "majority", "name", "name_en", "url"], "bill", who):
+            if b["house"] not in ("camara", "senado") or b["passed"] not in (None, "camara", "senado", "both") or b["majority"] not in ("simple", *doc["majorities"]):
+                bag.add("bill: unknown house or majority", who)
+    if len({(b["house"], b["kind"], b["number"], b["year"]) for b in doc["bills"]}) != len(doc["bills"]):
+        bag.add("a bill is listed twice")
+    bag.report(r, "bills.json", f"{len(doc['bills'])} bills in {len(doc['groups'])} themes")
+
+
+def check_outlook(r: Report, ctx: Ctx, doc) -> None:
+    bag = Bag()
+    if not bag.need(doc, ["version", "sources", "note", "note_en", "years", "forecast_date", "indicators", "budget"], "top level"):
+        return bag.report(r, "outlook.json", "")
+    for i in doc["indicators"]:
+        bag.need(i, ["key", "name", "name_en", "format", "higher_is_good", "description", "description_en", "source", "when", "when_en", "value", "points", "forecast"], "indicator", i.get("key"))
+        if ctx.source_ids is not None and i.get("source") not in ctx.source_ids:
+            bag.add("indicator: source not in sources.json", i.get("key"))
+    if doc["years"] != [2027, 2028, 2029, 2030]:
+        bag.add("years must be 2027 to 2030")
+    bag.report(r, "outlook.json", f"{len(doc['indicators'])} national indicators")
+
+
+def check_services(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/services.py checks that the numbers add up."""
+    bag = Bag()
+    if not bag.need(doc, ("version", "sources", "years", "sold_limit", "rules", "munis", "extra", "places"), "services"):
+        return bag.report(r, "services.json", "")
+    if ctx.source_ids is not None and (bad := [s for s in doc["sources"] if s not in ctx.source_ids]):
+        bag.add("source not in sources.json", ", ".join(bad))
+    keys = set(doc["munis"])
+    if len(doc["rules"]) != 12 or any(set(x) != {"key", "label", "label_en"} for x in doc["rules"]):
+        bag.add("rules must be 12 of {key, label, label_en}")
+    for code, row in doc["extra"].items():
+        if set(row) != keys:
+            bag.add("an extra municipality must have the keys of munis", code)
+    for pid, p in doc["places"].items():
+        state = isinstance(p.get("rules"), list)
+        if set(p) - {"covers"} != keys - ({"network", "sold"} if state else set()):
+            bag.add("a place must have the keys of munis (Brazil and states: without network and sold)", pid)
+        elif state and any(not 0 <= yes <= known <= 5570 for yes, known in p["rules"]):
+            bag.add("rules of Brazil and the states: 0 <= yes <= answered", pid)
+    bag.report(r, "services.json", f"{len(keys)} columns, {len(doc['rules'])} rules, {len(doc['places'])} places")
+
+
+def check_spending(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/spending.py checks that the numbers add up."""
+    bag = Bag()
+    if not bag.need(doc, ("version", "sources", "year", "areas", "audit_court", "munis", "extra", "places", "states", "union"), "spending"):
+        return bag.report(r, "spending.json", "")
+    if ctx.source_ids is not None and (bad := [s for s in doc["sources"] if s not in ctx.source_ids]):
+        bag.add("source not in sources.json", ", ".join(bad))
+    if ctx.abbrs and set(doc["states"]) != set(ctx.abbrs):
+        bag.add("states must be the 27 federal units")
+    for pid, p in doc["places"].items():
+        if p and not (0 < p["covers"][0] <= p["covers"][1] and p["council"]["covers"] <= p["covers"][0]):
+            bag.add("covers must be [known, all]", pid)
+    bag.report(r, "spending.json", f"{len(doc['places'])} places, {len(doc['areas'])} areas")
+
+
+def check_payroll(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/payroll.py checks that the numbers add up."""
+    bag = Bag()
+    if not bag.need(doc, ("version", "sources", "years", "monthly", "types", "munis", "extra", "places", "states", "nation"), "payroll"):
+        return bag.report(r, "payroll.json", "")
+    if ctx.source_ids is not None and (bad := [s for s in doc["sources"] if s not in ctx.source_ids]):
+        bag.add("source not in sources.json", ", ".join(bad))
+    if ctx.abbrs and set(doc["states"]) != set(ctx.abbrs):
+        bag.add("states must be the 27 federal units")
+    for uf, s in doc["states"].items():
+        if bag.need(s, ("accounts", "court", "prosecutors", "congress", "federal"), "state", uf):
+            for who in ("court", "prosecutors"):
+                for year, x in s[who]["years"].items():
+                    if x and (set(x["types"]) != set(doc["types"]) or not 20_000 <= x["base"] / x["member_months"] <= 60_000 or x["extras"] / x["member_months"] > 250_000):
+                        bag.add(f"{who}: types or average pay out of range", f"{uf} {year}")
+    for pid, p in doc["places"].items():
+        for part in ("accounts", "staff", "council"):
+            if p[part] and not 0 < p[part]["covers"][0] <= p[part]["covers"][1]:
+                bag.add("covers must be [known, all]", pid)
+    text = json.dumps(doc, ensure_ascii=False).lower()
+    if any(k in text for k in ('"nome"', '"cpf"', '"pessoa"')):
+        bag.add("a key of the raw files that names a person")
+    bag.report(r, "payroll.json", f"{len(doc['places'])} places, {len(doc['states'])} states, {len(doc['types'])} types of extras")
+
+
+def check_audit(r: Report, ctx: Ctx, doc) -> None:
+    """The shape only: pipeline/build/audit.py checks each case against the rules of wording."""
+    bag = Bag()
+    if not bag.need(doc, ("version", "sources", "date", "note", "note_en", "statuses", "rules", "cases", "unsettled"), "audit"):
+        return bag.report(r, "audit.json", "")
+    keys = ("id", "geoid", "uf", "place", "slot", "subject", "period", "published", "rule", "status", "refused", "why", "checked", "links", "official", "money", "date", "cell")
+    codes = {c["geoid"] for c in (ctx.docs.get("world") or {}).get("counties", [])} | {NOT_A_MUNI}
+    for c in doc["cases"]:
+        bag.need(c, keys, "case", c.get("id"))
+        if c.get("geoid") and codes - {NOT_A_MUNI} and c["geoid"] not in codes:
+            bag.add("unknown municipality", c["id"])
+        if (c.get("geoid") or c.get("uf")) and c.get("cell") is None:
+            bag.add("a case with a place has no hex", c["id"])
+    if any(r_["not_investigated"] > r_["found"] for r_ in doc["rules"]):
+        bag.add("a rule has more figures left than found")
+    for g, row in doc["unsettled"]["munis"].items():
+        if not set(row) <= {"mayor", "deputy", "councillor"} or any(len(v) not in (3, 4) or v[0] > v[1] or v[2] < 1 or v[3:] not in ([], ["two"], ["page"]) for v in row.values()):
+            bag.add("unsettled pay must be {office: [lowest, highest, months, two | page]}", g)
+    bag.report(r, "audit.json", f"{len(doc['cases'])} cases, {len(doc['unsettled']['munis'])} municipalities with pay that has no normal month")
+
+
 CHECKS = {
     "world": check_world, "weights": check_weights, "cities": check_cities, "states": check_states, "nation": check_nation,
     "lenses": check_lenses, "sources": check_sources, "citizens": check_citizens, "districts": check_districts,
     "infrastructure": check_infrastructure, "protected": check_protected, "resources": check_resources,
-    "wonders": check_wonders,
+    "wonders": check_wonders, "flights": check_flights, "reservoirs": check_reservoirs, "disasters": check_disasters,
+    "works": check_works, "prisons": check_prisons, "outlook": check_outlook, "services": check_services, "spending": check_spending, "payroll": check_payroll, "state_gov": check_state_gov, "congress": check_congress, "bills": check_bills, "audit": check_audit,
 }
 
 
@@ -1062,6 +1365,12 @@ def _check_sums(r: Report, ctx: Ctx) -> None:
             tol = 0 if col in ("population", "pop2010") else max(2, (2e-4 if col == "area_km2" else 1e-9) * abs(want or 0))
             if (got is None) != (want is None) or (want is not None and not (is_num(got) and abs(got - want) <= tol)):
                 bad.add(f"{col} differs from the sum of municipalities", who)
+    # Jobs of Novo Caged: the states add the municipality that has no column, and Brazil also the jobs without a municipality.
+    if nat and states and cols.get("jobs_net"):
+        by_state, loose = sum(s["jobs_balance"]["net"] for s in states), nat["jobs_balance"].get("unplaced", 0)
+        extra = sum((e.get("values") or {}).get("jobs_net") or 0 for e in (ctx.docs.get("munis") or {}).get("extra", []))
+        if nat["jobs_balance"]["net"] != by_state + loose or by_state != sum(cols["jobs_net"]) + extra:
+            bad.add("jobs_balance: Brazil = states + unplaced, states = municipalities + extra", f"{nat['jobs_balance']['net']} / {by_state} + {loose}")
     if absent:
         (r.warn if ctx.docs.get("munis_more") else r.note)(
             f"sums not verified, columns absent from munis files: {', '.join(absent[:10])}{' …' if len(absent) > 10 else ''}")
@@ -1084,7 +1393,7 @@ def check_budgets(r: Report, web_dir: Path) -> None:
     if any(sizes[n] for n in VOTES):
         big = max(VOTES, key=sizes.get)
         (r.ok if sizes[big] <= VOTES_BUDGET else r.warn)(f"votes-<uf>.json: {big}.json is the largest, {sizes[big]:.0f} kB gzip (budget {VOTES_BUDGET} each, one is loaded at a time)")
-    free = [n for n in ("citizens", "protected") if sizes[n]]
+    free = [n for n in ("citizens", "protected", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit") if sizes[n]]
     if free:
         r.note("no stated budget: " + ", ".join(f"{n}.json {sizes[n]:.0f} kB gzip" for n in free))
     r.note(f"web/data total: {sum(sizes.values()):.0f} kB gzip")

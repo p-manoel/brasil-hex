@@ -86,6 +86,7 @@ export async function install(app) {
     w: app.w, munis: app.munis, onMuni: (i) => app.selectMuni?.(i), nation: app.data.nation, states: app.data.states, cities: app.data.cities,
     onClose: () => app.clearSelection(),
     onPedia: () => app.pedia?.open?.("yields"),
+    onCases: (ids) => app.pedia?.open?.("audit", ids),
     onState: (idx) => app.selectState(idx, { fly: true }),
     onCity: (c) => app.selectCity(c, { fly: true }),
   });
@@ -128,6 +129,7 @@ export async function install(app) {
         onSite: (s) => flyToSite(s),
         onSiteHover: (s) => layer.focus(s ? s.item.cell ?? -1 : cv.pinned),
         onPedia: () => app.pedia?.open?.("yields"),
+        onCases: (ids) => app.pedia?.open?.("audit", ids),
         loadData: (name) => (files[name] ? Promise.resolve(files[name]) : app.loadData(name)),
         onDistricts: (list) => {
           if (cv.model !== m) return;

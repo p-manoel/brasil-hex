@@ -5,7 +5,7 @@ import json
 import pytest
 
 from pipeline.core.paths import INTERIM, WEB_DATA
-from pipeline.sources import sim, sinesp
+from pipeline.sources import _tabnet, sim, sinesp
 
 HEAD = ("uf", "municipio", "evento", "data_referencia", "total_vitima", "total", "abrangencia")
 
@@ -39,11 +39,11 @@ TABLE = '''<PRE>
 
 
 def test_health_table():
-    rows, unknown, total = sim.parse(TABLE)
-    assert rows == {"110001": {"assault": 2, "undetermined": 0}}
-    assert unknown == {"assault": 1, "undetermined": 4} and total == {"assault": 3, "undetermined": 4}
+    rows, unknown, total = _tabnet.parse(TABLE, sim.GROUPS)
+    assert rows == {"110001": {"assault": 2, "undetermined": 0, "transport": 1}}
+    assert unknown == {"assault": 1, "undetermined": 4, "transport": 0} and total == {"assault": 3, "undetermined": 4, "transport": 1}
     with pytest.raises(ValueError):
-        sim.parse(TABLE.replace('"Total";1;3', '"Total";1;4'))
+        _tabnet.parse(TABLE.replace('"Total";1;3', '"Total";1;4'), sim.GROUPS)
 
 
 @pytest.fixture(scope="module")

@@ -46,24 +46,48 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-gap` — two unequal bars with a gap
 - `l-informality` — person with dashed outline
 - `l-bolsa_familia` — family under a roof
+- `l-transfers` — arrow down onto a stack of coins
+- `l-icms` — shopping basket under a coin
+- `l-own_taxes` — house with a coin at its door
+- `l-federal_taxes` — building with columns on a coin stack
+- `l-town_payroll` — pay slip with a coin
+- `l-town_staff` — two people behind a counter
+- `l-judge_pay` — scales with a coin in one pan
+- `l-credit` — rosette with two ribbons
+- `l-jobs_balance` — briefcase between an up and a down arrow
+- `l-amendments` — envelope with a coin coming out
 - `l-degree` — mortarboard
 - `l-literacy` — open book
 - `l-ideb` — school with a flag
+- `l-child_literacy` — pencil and the line it writes
+- `l-full_time` — school bag with a clock
 - `l-internet` — wifi arcs
+- `l-mobile_5g` — mast sending waves
 - `l-sewage` — pipe and drop
+- `l-sewage_treated` — drop with a tick over the water of a tank
+- `l-water_loss` — cracked pipe, dripping
 - `l-commute` — bus
 - `l-beds` — hospital bed
+- `l-infant_mortality` — empty pram
+- `l-doctors` — stethoscope
+- `l-dengue` — mosquito
 - `l-violent_deaths` — lit candle
 - `l-undetermined_deaths` — question mark
+- `l-transport_deaths` — car and the lines of a crash
+- `l-prison_crowding` — padlock
 - `l-president` — rosette with a star
 - `l-turnout` — voter and a tick
 - `l-governor` — palace under a flag
 - `l-deputies` — half circle of seats
+- `l-gov_votes` — two speech bubbles, one with a tick
 - `l-religion` — flame (neutral)
 - `l-biome` — leaf and hill
+- `l-temperature` — thermometer
+- `l-rain` — cloud and drops
 - `l-natural` — tree
 - `l-farmland` — furrows
 - `l-loss` — tree stump
+- `l-clearing` — axe before a tree
 - `l-fires` — fire over ground
 
 ## Lens groups
@@ -72,6 +96,7 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `g-people` — group
 - `g-prosperity` — bars
 - `g-knowledge` — bulb
+- `g-health` — heart with pulse line (same drawing as `d-health`)
 - `g-life` — clock
 - `g-land` — mountains
 - `g-politics` — ballot and box
@@ -122,6 +147,7 @@ Same ids as the resource type ids in resources.json.
 
 - `pop` — residents
 - `unemployment` — briefcase down
+- `outlook` — line chart that goes on past today (panel “Brasil em 2027”)
 - `pedia` — open book
 - `search` — magnifier
 - `share` — share
@@ -140,6 +166,14 @@ Same ids as the resource type ids in resources.json.
 - `t-airport` — airport
 - `t-waterway` — river barge
 - `t-power` — power pylon
+- `t-flight` — two cities and the arc between them (air routes)
+- `t-reservoir` — a tank with its water
+- `t-disaster` — warning triangle
+- `t-drought` — sun over cracked ground
+- `t-works` — road-works barrier (stalled works)
+- `t-prison` — window with bars
+- `t-audit` — magnifying glass with an exclamation mark (points of attention)
+- `e-flood` — waves; `e-landslide` — slope and rocks; `e-storm` — cloud and bolt (marks of the Disasters layer)
 - `w-natural` — natural wonder
 - `w-world` — world wonder
 - `w-landmark` — landmark

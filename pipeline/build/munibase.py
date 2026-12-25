@@ -17,11 +17,14 @@ import numpy as np
 
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim
-from .yields import ATTEMPTS, CANDIDATES, CROPS, FORMAL_CODES, GAP_FLAG, HERDS, IDEB_STAGES, JOB_CODES, SECTORS, VIOLENT_DEATHS, leaders
+from .yields import ATTEMPTS, CANDIDATES, CLIMATE, CROPS, DENGUE_YEARS, FEDERAL_DISTRICT, FORMAL_CODES, GAP_FLAG, HERDS, IDEB_STAGES, JOB_CODES, OWN_TAXES, SECTORS, VIOLENT_DEATHS, leaders
 
 # Interims read here. The optional ones may be missing: their columns are then all null and a NOTE is printed.
-INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "regic", "capes", "inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes"]
-OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes"}
+INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "regic", "capes", "inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes",
+            "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
+            "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr"]
+OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes", "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
+            "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr"}
 
 CITY_TIERS = {"1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"}
 CITY_MIN_POP = 100_000
@@ -209,13 +212,14 @@ class Base:
     def _other_sources(self):
         c, n = self.cols, len(self.codes)
 
-        def take(name, key, missing):
+        def take(name, key, missing):  # key: of the municipality's row, or a function of the row
             if name not in self.others:
                 self.others[name] = optional(name) if name in OPTIONAL else load_interim(name)
             data = self.others[name]
             if data is None:
                 return np.full(n, math.nan)
-            return np.array([_num(data["muni"][g].get(key)) if g in data["muni"] else missing for g in self.codes], float)
+            get = key if callable(key) else lambda row: row.get(key)
+            return np.array([_num(get(data["muni"][g])) if g in data["muni"] else missing for g in self.codes], float)
 
         self.others: dict = {}
         # The CAPES, INEP and CNES registers list every programme, course and bed: a municipality not in them has none.
@@ -227,9 +231,37 @@ class Base:
         # Three-year sums. The police file has a row, zero included, for every municipality; the health table lists only those with a death.
         c["violent_deaths"] = sum(take("sinesp", k, math.nan) for k in VIOLENT_DEATHS)
         c["attempted_killings"] = sum(take("sinesp", k, math.nan) for k in ATTEMPTS)
-        c["undetermined_deaths"] = take("sim", "undetermined", 0.0)
+        c["undetermined_deaths"], c["transport_deaths"] = take("sim", "undetermined", 0.0), take("sim", "transport", 0.0)
+        c["births"], c["infant_deaths"] = take("infant", "births", math.nan), take("infant", "deaths", math.nan)
+        c["doctors"] = take("doctors", "doctors", math.nan)
+        for y in DENGUE_YEARS:  # the table lists only municipalities with a case
+            c[f"dengue_{y}"] = take("dengue", str(y), 0.0)
+        c["fpm"], c["fundeb"] = take("transfers", "fpm", math.nan), take("transfers", "fundeb", math.nan)
+        for k in OWN_TAXES:  # no usable accounts is unknown; a tax missing from usable accounts is 0
+            c[k] = take("siconfi", lambda row, k=k: (row or {}).get(k), math.nan)
+        c["federal_tax"], c["federal_prev"] = take("receita", "total", math.nan), take("receita", "prev", math.nan)
+        c["icms_pc"] = self._state_icms()
+        c["prison_crowding"] = self._state_prisons()
+        c["gov_votes"] = self._state_deputies()
         for k in IDEB_STAGES:  # no published score is unknown
             c[f"ideb_{k}"] = take("ideb", k, math.nan)
+        c["child_literacy"], c["child_literacy_goal"] = take("child_literacy", "2025", math.nan), take("child_literacy", lambda r: r["goals"]["2030"], math.nan)
+        c["cleared"] = take("prodes", lambda r: sum(r.values()), math.nan)
+        for k in CLIMATE:  # at the municipality's seat
+            c[k] = take("worldclim", k, math.nan)
+        self._credit(take)
+        c["jobs_net"] = take("caged", "net", math.nan)
+        c["amendments"] = take("amendments", lambda x: x, math.nan)  # a row that is null: no town hall
+        self.others["ibge_econ"] = optional("ibge_econ")
+        for k in ("water_in", "water_lost", "water_used", "sewage_treated"):  # thousands of m3 a year; unusable answers are already None
+            c[k] = take("sinisa", k, math.nan)
+        c["enrol_public"], c["full_time_public"] = take("school_census", "enrol_public", math.nan), take("school_census", "full_time_public", math.nan)
+        c["net_4g"], c["net_5g"] = take("anatel", "4g", math.nan), take("anatel", "5g", math.nan)  # residents of 2022 with signal
+        c["town_payroll"] = take("siconfi_payroll", lambda r: r and r["payroll"] - r["retired"] - r["survivors"], math.nan)  # without pensions; no usable accounts: unknown
+        c["town_staff"] = take("munic", lambda r: r and r["total"], math.nan)
+        c["judge_pay"] = self._state_judges()
+        for name in ("census_city", "city_rules", "elected_pay"):  # only services.json and payroll.json use these
+            self.others[name] = optional(name)
         c["voters"], c["turnout"] = take("tse", "voters", math.nan), take("tse", "turnout", math.nan)
         for x in CANDIDATES:
             c[f"pres_{x['number']}"] = take("tse", x["number"], math.nan)
@@ -237,6 +269,56 @@ class Base:
         lead = leaders(self.others["tse_votes"])
         for k in ("fed_lead", "fed_share", "gov_lead", "gov_share"):
             c[k] = np.array([lead.get(g, {}).get(k, math.nan) for g in self.codes], float)
+
+    def _credit(self, take):
+        """The Treasury's grade of each town hall and what is behind it. Brasília has no town hall: it gets the Federal District's grade and
+        indicators, but no debt in reais, which would be a state government's. Without a grade the two shares are left out: they are why."""
+        c, data = self.cols, self.others.setdefault("capag", optional("capag"))
+        grades = data["grades"] if data else []
+        c["credit_grade"] = take("capag", lambda r: grades.index(r["grade"]) if r["grade"] else None, math.nan)  # 0 = A+ ... 5 = D
+        for key, k in (("spend_share", "spend"), ("cash_share", "cash")):
+            c[key] = take("capag", lambda r, k=k: r[k] * 100 if r["grade"] and r[k] is not None else None, math.nan)
+        for key, k in (("town_debt", "debt_brl"), ("town_revenue", "revenue_brl")):  # accounts that were not sent come as zero revenue
+            c[key] = take("capag", lambda r, k=k: r[k] if r["revenue_brl"] else None, math.nan)
+        if data:
+            i, df = self.index[FEDERAL_DISTRICT], data["state"]["DF"]
+            c["credit_grade"][i], c["spend_share"][i], c["cash_share"][i] = grades.index(df["grade"]), df["spend"] * 100, df["cash"] * 100
+
+    def _state_icms(self) -> np.ndarray:
+        """The ICMS each state collected per resident of the state, repeated for its municipalities: it is a state tax and has no municipal figure."""
+        out = np.full(len(self.codes), math.nan)
+        for uf, taxes in (self.others["siconfi"] or {"state": {}})["state"].items():
+            mine = np.array(self.uf) == uf
+            out[mine] = round(taxes["icms"] / self.cols["population"][mine].sum(), 2)
+        return out
+
+    def _state_prisons(self) -> np.ndarray:
+        """Prisoners per 100 places in the whole state, repeated for its municipalities: prisoners come from all over the state."""
+        self.others["sisdepen"] = optional("sisdepen")
+        out, uf = np.full(len(self.codes), math.nan), np.array(self.uf)
+        for abbr in sorted({p["uf"] for p in (self.others["sisdepen"] or {"prisons": []})["prisons"]}):
+            mine = [p for p in self.others["sisdepen"]["prisons"] if p["uf"] == abbr]
+            out[uf == abbr] = round(100 * sum(p["held"] for p in mine) / sum(p["places"] for p in mine))
+        return out
+
+    def _state_deputies(self) -> np.ndarray:
+        """Share of the contested votes of a state's federal deputies cast as the government asked, repeated for its municipalities (see sources/_votes.py)."""
+        years = (optional("camara_votes") or {"years": {}})["years"].values()
+        out, uf = np.full(len(self.codes), math.nan), np.array(self.uf)
+        for abbr in sorted({u for y in years for u in y["contested"]["uf"]}):
+            mine = [y["contested"]["uf"].get(abbr, [0, 0]) for y in years]
+            out[uf == abbr] = round(sum(a for a, _ in mine) / sum(n for _, n in mine), 3)
+        return out
+
+    def _state_judges(self) -> np.ndarray:
+        """Average monthly pay, base and extras, of the judges of the state's court in 2025, repeated for its municipalities. Unknown where the year cannot be compared."""
+        self.others["dadosjusbr"] = optional("dadosjusbr")
+        out, uf = np.full(len(self.codes), math.nan), np.array(self.uf)
+        for x in (self.others["dadosjusbr"] or {"bodies": {}})["bodies"].values():
+            year = x["years"]["2025"]
+            if x["branch"] == "Estadual" and year and year["comparable"]:
+                out[uf == x["uf"]] = round((year["base"] + year["extras"]) / year["member_months"])
+        return out
 
     # ------------------------------------------------------------------ cities
 
@@ -276,12 +358,17 @@ class Base:
         d = b[ok].sum()
         return round(float(a[ok].sum() / d), digits) if d > 0 else None
 
-    def mean(self, key: str, by: str, idx=None, digits=1) -> float | None:
-        """Mean weighted by `by`. For medians this is an approximation, and is labelled so."""
+    def known(self, key: str, by: str, idx=None) -> int:
+        """Sum of `by` over the members whose `key` is known."""
+        a, b = (self.cols[k] if idx is None else self.cols[k][idx] for k in (key, by))
+        return int(b[~np.isnan(a)].sum())
+
+    def mean(self, key: str, by: str, idx=None, digits=1, least=0.0) -> float | None:
+        """Mean weighted by `by`. For medians this is an approximation, and is labelled so. None if the known members weigh less than `least` of all."""
         a, b = (self.cols[k] if idx is None else self.cols[k][idx] for k in (key, by))
         ok = ~(np.isnan(a) | np.isnan(b))
         d = b[ok].sum()
-        return round(float((a[ok] * b[ok]).sum() / d), digits) if d > 0 else None
+        return round(float((a[ok] * b[ok]).sum() / d), digits) if d > 0 and d >= least * np.nansum(b) else None
 
     def gap_reason(self, idx) -> str:
         """What the place produces most (2021 value added): farm, industry (with oil and mining) or offices."""

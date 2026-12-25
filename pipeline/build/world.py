@@ -18,7 +18,7 @@ from ..core.geo import albers_to_map_geoms, hex_polygons, multipolygon, only_pol
 from ..core.store import load_interim, save_interim, write_web
 
 REQUIRES = ["ibge_malhas", "ibge_localidades", "ibge_popgrid", "ibge_landcover", "ibge_biomas", "etopo", "copernicus_dem", "natural_earth",
-            "dnit_waterways"]
+            "dnit_waterways", "worldclim"]
 PRODUCES = ["_world", "world.json", "weights.json"]
 
 WATER, FOREIGN = -1, -2  # cell owner codes besides state index >= 0
@@ -520,6 +520,11 @@ def build() -> None:
     print(f"    loss >= 25 points in {(pct['loss'] >= 25).sum():,} hexes; {len(rivers)} river lines; "
           f"states with hexes {len(set(owner[is_land].tolist()))}")
 
+    wc = load_interim("worldclim")["cells"]
+    climate = {k: [None if v is None or not land else step(v) for v, land in zip(wc[k], is_land.tolist())]
+               for k, step in (("temp", float), ("rain", lambda v: 10 * round(v / 10)))}  # an estimate: the last digit of the rain says nothing
+    print(f"    climate missing on {sum(v is None for v in climate['temp']) - int((~is_land).sum())} land hexes")
+
     as_ints = lambda a: np.asarray(a).astype(int).tolist()
     counties = [{"geoid": c, "name": names[c]["name"]} for c in codes]
     pct = {k: as_ints(v) for k, v in pct.items()}
@@ -532,7 +537,7 @@ def build() -> None:
         "owner": as_ints(owner), "county": as_ints(county),
         "elev": as_ints(elev), "elev_max": as_ints(elev_max), "elev_range": as_ints(elev_range),
         "water": as_ints(water), "relief": as_ints(relief), "biome": as_ints(biome), "cover": as_ints(cover),
-        "features": as_ints(features), "pct": pct,
+        "features": as_ints(features), "pct": pct, "climate": climate,
         "tables": {"water": WATER_TABLE, "relief": RELIEF_TABLE, "cover": COVER_TABLE, "biome": BIOMES, "features": FEATURE_TABLE},
         "states": [dict(zip(("fips", "abbr", "name", "region"), s)) for s in STATES],
         "counties": counties,

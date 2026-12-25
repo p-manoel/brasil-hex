@@ -20,7 +20,8 @@ import numpy as np
 from ..core.paths import WEB_DATA
 from ..core.store import write_web
 from .munibase import base
-from .yields import PARTIES
+from .yields import DENGUE_YEARS, OWN_TAXES, PARTIES
+from ..sources.capag import GRADES
 
 REQUIRES = ["_world", "world.json", "weights.json", "munis.json"]
 PRODUCES = ["lenses.json"]
@@ -33,7 +34,8 @@ GROUPS = [
     {"id": "prosperity", "name": "Prosperidade", "name_en": "Prosperity"},
     {"id": "knowledge", "name": "Conhecimento", "name_en": "Knowledge"},
     {"id": "life", "name": "Cotidiano", "name_en": "Daily life"},
-    {"id": "politics", "name": "Eleições", "name_en": "Elections"},
+    {"id": "health", "name": "Saúde", "name_en": "Health"},
+    {"id": "politics", "name": "Política", "name_en": "Politics"},
     {"id": "faith", "name": "Religião", "name_en": "Religion"},
     {"id": "land", "name": "Território", "name_en": "Land"},
 ]
@@ -157,6 +159,8 @@ PURPLE = ["#2b1b47", "#51327d", "#7a55ab", "#a584cc", "#cfb8e6", "#f6effc"]
 RED = ["#33141f", "#6b2036", "#a63a3f", "#d9694a", "#f2a878", "#fdebd8"]
 TEAL = ["#10333c", "#195863", "#2f828a", "#63adad", "#a8d5ce", "#eefaf6"]
 AGE = ["#1d2a4d", "#3f4a6b", "#6a6d78", "#978f77", "#c9b768", "#fbe75a"]
+HEAT = ["#1c2a5e", "#4c3183", "#8c3a7c", "#c9545f", "#f0904e", "#fbdc7a"]
+WET = ["#432610", "#76521f", "#80894a", "#52a596", "#83c9e0", "#e2f5fc"]  # dry ground to water
 DIVERGING = ["#2166ac", "#67a9cf", "#d1e5f0", "#f7f7f7", "#fddbc7", "#ef8a62", "#b2431f"]
 
 RACES = [  # (id, column, pt, en, colour)
@@ -182,6 +186,7 @@ TIERS = [
     ("local", None, "Centro local", "Local centre", "#383a66"),
 ]
 
+CREDIT_CATS = [(g.lower().replace("+", "_plus"), None, g, g, color) for g, color in zip(GRADES, ["#f2fbe4", "#a9dcc0", "#54b3a6", "#3b7fa6", "#8c3a7c", "#4d1328"])]
 PARTY_CATS = [(p.lower(), None, p if p != "OUTROS" else "Outros partidos", p if p != "OUTROS" else "Other parties", color) for p, color in PARTIES]
 
 
@@ -253,6 +258,56 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
               ("Famílias que recebem o Bolsa Família (novembro de 2026) a cada 100 domicílios contados no Censo 2022.",
                "Families receiving Bolsa Família (November 2026) per 100 households counted in the 2022 census."),
               ("As datas são diferentes e uma casa pode ter mais de uma família.", "The dates differ, and one home can hold more than one family.")),
+        _lens("transfers", "prosperity", ("Repasse federal (FPM)", "Federal transfer (FPM)"), "🏦", _ratio("fpm", "population"), "brl",
+              ("reais por habitante em 2025", "reais per resident in 2025"), TEAL, "neutral", "transfers", 2025,
+              ("Fundo de Participação dos Municípios repassado em 2025, dividido pelos habitantes de 2022.", "Municipal Participation Fund paid in 2025, divided by 2022 residents."),
+              ("A regra do fundo garante um mínimo a cada município, por isso os menores recebem mais por habitante. Não mostra quanto a prefeitura arrecada sozinha.",
+               "The fund's rule guarantees each municipality a minimum, so the smallest receive more per resident. It does not show how much the town hall collects itself."), scale="log"),
+        _lens("icms", "prosperity", ("ICMS do estado", "State sales tax (ICMS)"), "🛒", {"kind": "muni", "col": "icms_pc"}, "brl",
+              ("reais por habitante do estado em 2025", "reais per resident of the state in 2025"), PURPLE, "neutral", "siconfi", 2025,
+              ("ICMS que o governo de cada estado arrecadou em 2025, dividido pelos habitantes de 2022. O imposto é estadual: a cor é a mesma no estado inteiro.",
+               "ICMS (sales tax) each state government collected in 2025, divided by 2022 residents. It is a state tax: the whole state has one colour."),
+              ("Já sem restituições e sem o imposto dispensado por incentivos, mas antes de repassar a parte dos municípios e do Fundeb. Não existe arrecadação de ICMS por município.",
+               "Net of refunds and of tax waived by incentives, but before passing on the shares of the municipalities and of Fundeb. There is no municipal figure for ICMS.")),
+        _lens("own_taxes", "prosperity", ("Impostos municipais", "Municipal taxes"), "🏠", _ratio(list(OWN_TAXES), "population"), "brl",
+              ("reais por habitante em 2025", "reais per resident in 2025"), GOLD, "neutral", "siconfi", 2025,
+              ("IPTU, ISS e ITBI que a prefeitura arrecadou em 2025, divididos pelos habitantes de 2022.", "IPTU (property), ISS (services) and ITBI (property sales) taxes the town hall collected in 2025, divided by 2022 residents."),
+              ("Já sem restituições e descontos. Município sem contas utilizáveis no Tesouro (não entregues ou com erro) fica sem valor, e não com zero. Cidades de praia arrecadam muito de quem tem casa ali e mora em outro lugar.",
+               "Net of refunds and discounts. A municipality without usable accounts at the National Treasury (not sent, or wrong) has no value, not zero. Beach towns collect much from people who own a house there and live elsewhere."), scale="log"),
+        _lens("federal_taxes", "prosperity", ("Tributos federais", "Federal taxes"), "🏛️", _ratio("federal_tax", "population"), "brl",
+              ("reais por habitante em 2025", "reais per resident in 2025"), BLUE, "neutral", "receita", 2025,
+              ("Impostos e contribuições federais pagos em 2025, inclusive a previdência, divididos pelos habitantes de 2022.", "Federal taxes and contributions paid in 2025, social security included, divided by 2022 residents."),
+              ("Conta onde o tributo foi pago, em geral a sede da empresa, e não onde ela produz ou vende. Por isso Brasília, São Paulo e Osasco, com sedes de bancos e estatais, ficam muito acima do resto.",
+               "It counts where the tax was paid, usually the company's head office, not where it produces or sells. That is why Brasília, São Paulo and Osasco, home to banks and state companies, stand far above the rest."), scale="log"),
+        _lens("town_payroll", "prosperity", ("Folha da prefeitura", "Town hall payroll"), "🧾", _ratio("town_payroll", "population"), "brl",
+              ("reais por habitante em 2025", "reais per resident in 2025"), BLUE, "neutral", "siconfi_payroll", 2025,
+              ("Gasto do município com quem está na ativa em 2025, dividido pelos habitantes de 2022. Aposentadorias e pensões ficam fora.", "The municipality's spending on people at work in 2025, divided by 2022 residents. Retirement and survivors' pensions are left out."),
+              ("Município muito pequeno gasta mais por habitante, porque toda prefeitura precisa de um mínimo de gente. Não inclui empresas contratadas. Sem contas utilizáveis no Tesouro, fica sem valor. Brasília não tem prefeitura.",
+               "Very small municipalities spend more per resident, because every town hall needs a minimum of people. Contracted companies are not included. Without usable accounts at the National Treasury there is no value. Brasília has no town hall."), scale="log"),
+        _lens("town_staff", "prosperity", ("Servidores da prefeitura", "Town hall staff"), "🧑‍💼", _ratio("town_staff", "population", 1000), "float",
+              ("servidores por mil habitantes em 2025", "staff per thousand residents in 2025"), GREEN, "neutral", "munic", 2025,
+              ("Pessoas que trabalham para a prefeitura, suas autarquias e fundações, com qualquer vínculo, para cada mil habitantes de 2022.", "People working for the town hall, its agencies and foundations, under any tie, per thousand residents of 2022."),
+              ("É a resposta da própria prefeitura ao IBGE e inclui estagiários. Uma prefeitura que contrata empresas ou organizações para tocar escolas e hospitais aparece com menos gente. A Câmara Municipal fica fora.",
+               "It is the town hall's own answer to IBGE and includes interns. A town hall that hires companies or organisations to run schools and hospitals shows fewer people. The council is left out.")),
+        _lens("credit", "prosperity", ("Nota de crédito", "Credit grade"), "🏅", {"kind": "muni", "col": "credit_grade", "peopled": True}, "category",
+              ("nota do Tesouro para a prefeitura", "Treasury's grade for the town hall"), None, "neutral", "capag", 2025,
+              ("Capacidade de pagamento (Capag) do município principal do hexágono, calculada pelo Tesouro Nacional sobre as contas de 2025: dívida, sobra de receita e dinheiro em caixa. Com A ou B, a União pode ser fiadora de um empréstimo; com C ou D, não.",
+               "Ability to pay (Capag) of the hex's main municipality, worked out by the National Treasury from the 2025 accounts: debt, revenue left over and cash. With A or B, the federal government may back a loan; with C or D, it may not."),
+              ("Prévia de setembro de 2026, que não obriga o Tesouro. Sem cor: sem nota, por contas incompletas, erradas ou não entregues, o que não quer dizer nota ruim. Brasília aparece com a nota do Distrito Federal.",
+               "Preview of September 2026, which does not bind the Treasury. No colour: no grade, because the accounts are incomplete, wrong or were not sent, which does not mean a bad one. Brasília shows the Federal District's grade."),
+              categories=_cats(CREDIT_CATS)),
+        _lens("jobs_balance", "prosperity", ("Empregos criados e perdidos", "Jobs created and lost"), "💼", _ratio("jobs_net", "population", 1000), "float",
+              ("vagas com carteira por mil habitantes em 12 meses", "formal jobs per 1,000 residents in 12 months"), DIVERGING, "neutral", "caged", 2026,
+              ("Admissões menos desligamentos com carteira assinada de novembro de 2025 a outubro de 2026, por mil habitantes de 2022. Azul: perdeu empregos. Laranja: criou.",
+               "Hirings minus separations under a formal contract from November 2025 to October 2026, per 1,000 residents of 2022. Blue: lost jobs. Orange: created them."),
+              ("O emprego conta no município do empregador. Em cidades pequenas, uma só empresa que abre ou fecha muda a cor. Não inclui trabalho sem carteira nem servidores estatutários.",
+               "A job counts in the employer's municipality. In small towns, a single company opening or closing changes the colour. Informal work and tenured civil servants are not included."), center=0),
+        _lens("amendments", "prosperity", ("Emendas parlamentares", "Budget amendments"), "✉️", _ratio("amendments", "population"), "brl",
+              ("reais por habitante em 2025", "reais per resident in 2025"), PURPLE, "neutral", "amendments", 2025,
+              ("Dinheiro que deputados e senadores destinaram no orçamento federal e que foi pago à prefeitura ou a fundos municipais em 2025, dividido pelos habitantes de 2022.",
+               "Money that members of Congress steered in the federal budget and that was paid to the town hall or to municipal funds in 2025, divided by 2022 residents."),
+              ("O valor muda com a política e com o ano eleitoral. Cidades pequenas recebem muito por habitante; as grandes, pouco. Não inclui o que foi pago ao governo do estado, a entidades e a empresas.",
+               "The amount changes with politics and with election years. Small towns receive much per resident; big cities, little. What was paid to the state government, non-profits and companies is not included."), scale="log"),
         _lens("degree", "knowledge", ("Ensino superior", "Degrees"), "🎓", _ratio("degree", "adults25"), "pct",
               ("dos adultos de 25 anos ou mais", "of adults aged 25 and over"), BLUE, "good", "sidra", 2022,
               ("Adultos de 25 anos ou mais com ensino superior completo (Censo 2022).", "Adults aged 25 and over with a completed degree (2022 census).")),
@@ -265,21 +320,66 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
                "Score of public schools in the first five years of primary education. It combines the pass rate with the Saeb Portuguese and mathematics tests."),
               ("Quando o hexágono reúne vários municípios, mostra a média das notas ponderada pela população: uma aproximação. Município sem nota publicada fica de fora.",
                "Where a hex holds several municipalities, it shows the population-weighted mean of their scores: an approximation. Municipalities without a published score are left out.")),
+        _lens("child_literacy", "knowledge", ("Crianças alfabetizadas", "Children who can read"), "✏️", {"kind": "mean", "col": "child_literacy", "by": "population"}, "float",
+              ("% dos alunos do 2º ano", "% of second-year pupils"), GREEN, "good", "child_literacy", 2025,
+              ("Alunos do 2º ano do ensino fundamental que leem e escrevem no nível esperado, nas escolas municipais (INEP, Indicador Criança Alfabetizada).",
+               "Second-year pupils who read and write at the expected level, in municipal schools (INEP, Literate Child Indicator)."),
+              ("Quando o hexágono reúne vários municípios, mostra a média ponderada pela população: uma aproximação. Município sem resultado publicado fica de fora.",
+               "Where a hex holds several municipalities, it shows the population-weighted mean: an approximation. Municipalities without a published result are left out.")),
+        _lens("full_time", "knowledge", ("Alunos em tempo integral", "Full-time pupils"), "🕓", _ratio("full_time_public", "enrol_public"), "pct",
+              ("dos alunos de escolas públicas", "of public school pupils"), GREEN, "good", "school_census", 2025,
+              ("Matrículas com 7 horas por dia ou mais nas escolas públicas de educação básica, da creche ao ensino médio (INEP, Censo Escolar).",
+               "Enrolments with 7 hours a day or more in public basic-education schools, from nursery to secondary (INEP, School Census)."),
+              ("Conta onde fica a escola, não onde o aluno mora. Mede o tempo de aula e atividades, não a qualidade.", "Counted where the school is, not where the pupil lives. It measures hours of lessons and activities, not quality.")),
         _lens("internet", "knowledge", ("Internet em casa", "Home internet"), "📡", _ratio("internet", "net_homes"), "pct",
               ("dos domicílios", "of homes"), PURPLE, "good", "sidra", 2022,
               ("Domicílios com acesso à internet (Censo 2022).", "Homes with internet access (2022 census).")),
+        _lens("mobile_5g", "knowledge", ("Cobertura 5G", "5G coverage"), "📶", _ratio("net_5g", "population"), "pct",
+              ("dos moradores", "of residents"), BLUE, "good", "anatel", 2026,
+              ("Moradores que vivem onde pelo menos uma operadora oferece 5G, em setembro de 2026 (Anatel, sobre a população de 2022).",
+               "Residents who live where at least one operator offers 5G, in September 2026 (Anatel, on the 2022 population)."),
+              ("É a previsão de um modelo de propagação, não uma medição do sinal nem da velocidade. Zero é um valor real: o 5G ainda não chegou a quase metade dos municípios.",
+               "It is the prediction of a propagation model, not a measurement of signal or speed. Zero is a real value: 5G has not reached almost half of the municipalities.")),
         _lens("sewage", "life", ("Rede de esgoto", "Sewerage"), "🚰", _ratio("sewage", "households"), "pct",
               ("dos domicílios", "of homes"), TEAL, "good", "sidra", 2022,
               ("Domicílios ligados à rede de esgoto ou de água da chuva, direto ou por fossa (Censo 2022).",
                "Homes connected to the sewer or storm-water network, directly or through a septic tank (2022 census)."),
-              ("Mostra a coleta, não o tratamento do esgoto.", "It shows collection, not treatment.")),
+              ("Mostra a coleta, segundo os moradores. O tratamento está na lente Esgoto tratado.", "It shows collection, as residents answered. Treatment is in the Sewage treated lens.")),
+        _lens("sewage_treated", "life", ("Esgoto tratado", "Sewage treated"), "🧪", _ratio("sewage_treated", "water_used"), "pct",
+              ("do esgoto gerado", "of the sewage produced"), TEAL, "good", "sinisa", 2025,
+              ("Volume de esgoto tratado sobre a água consumida, que o Ministério das Cidades toma como o esgoto gerado (Sinisa 2026, ano de 2025).",
+               "Volume of sewage treated over the water consumed, which the Ministry of Cities takes as the sewage produced (Sinisa 2026, year 2025)."),
+              ("Declarado pelas empresas e prefeituras. Pode passar de 100%, porque a rede também recebe chuva e água de poço: a escala para em 100%. Acima de 120% o número foi descartado. Zero: a prefeitura declarou não ter rede pública. Sem cor: sem resposta ou sem número utilizável.",
+               "Declared by the companies and city halls. It can pass 100%, because sewers also take in rain and well water: the scale stops at 100%. Above 120% the figure was dropped. Zero: the city hall declared it has no public network. No colour: no answer or no usable figure."), cap=1),
+        _lens("water_loss", "life", ("Água perdida", "Water lost"), "💧", _ratio("water_lost", "water_in"), "pct",
+              ("da água produzida ou comprada", "of the water produced or bought"), RED, "bad", "sinisa", 2025,
+              ("Água que entrou no sistema e não foi consumida nem usada em serviços públicos: vazamentos, ligações clandestinas e erros de medição. Cálculo do Ministério das Cidades (Sinisa 2026, ano de 2025).",
+               "Water that entered the system and was neither consumed nor used in public services: leaks, illegal connections and metering errors. The Ministry of Cities' calculation (Sinisa 2026, year 2025)."),
+              ("Declarado pelas empresas e prefeituras. Sem cor: sem resposta, com número impossível, ou onde mais de 20% da água é vendida a outros municípios, o que faz a perda parecer quase nula.",
+               "Declared by the companies and city halls. No colour: no answer, an impossible figure, or a place that sells over 20% of its water to other municipalities, which makes the loss look close to nothing.")),
         _lens("commute", "life", ("Mais de 1 hora até o trabalho", "Over 1 hour to work"), "🚌", _ratio("commute_long", "commuters"), "pct",
               ("de quem trabalha fora de casa", "of people who work outside the home"), RED, "bad", "sidra", 2022,
               ("Moradores que costumam levar mais de uma hora de casa até o trabalho principal (Censo 2022).", "Residents who usually take over an hour from home to their main job (2022 census).")),
-        _lens("beds", "life", ("Leitos hospitalares", "Hospital beds"), "🛏️", _ratio("beds", "population", 1000), "float",
+        _lens("beds", "health", ("Leitos hospitalares", "Hospital beds"), "🛏️", _ratio("beds", "population", 1000), "float",
               ("por mil habitantes", "per 1,000 residents"), GREEN, "good", "cnes", None,
               ("Leitos de internação registrados no CNES (novembro de 2026) a cada mil habitantes.", "Inpatient beds registered in CNES (November 2026) per 1,000 residents."),
               ("Muitos municípios usam os hospitais da cidade vizinha.", "Many municipalities rely on hospitals in a neighbouring city.")),
+        _lens("infant_mortality", "health", ("Mortalidade infantil", "Infant mortality"), "👶", _ratio("infant_deaths", "births", 1000), "float",
+              ("mortes antes de 1 ano por mil nascidos vivos", "deaths under one year per 1,000 live births"), RED, "bad", "infant", "2023–2025",
+              ("Mortes de crianças com menos de 1 ano a cada mil nascidos vivos, pelo município em que moravam, de 2023 a 2025.",
+               "Deaths of children under one per 1,000 live births, by the municipality where they lived, 2023 to 2025."),
+              ("Em municípios pequenos, um só caso muda muito a taxa. Mortes e nascimentos que não foram registrados ficam de fora.",
+               "In small municipalities a single case changes the rate a lot. Deaths and births that were not registered are missing.")),
+        _lens("doctors", "health", ("Médicos", "Doctors"), "🩺", _ratio("doctors", "population", 1000), "float",
+              ("por mil habitantes", "per 1,000 residents"), BLUE, "good", "doctors", 2026,
+              ("Médicos registrados no CNES em novembro de 2026 a cada mil habitantes de 2022.", "Doctors registered in CNES in November 2026 per 1,000 residents of 2022."),
+              ("Cada médico conta em um só município, mesmo que trabalhe em vários: cidades pequenas atendidas por médicos de fora aparecem com menos do que têm. Inclui rede pública e privada.",
+               "Each doctor counts in one municipality only, even when working in several: small towns served by doctors from elsewhere show fewer than they have. Public and private care are included.")),
+        _lens("dengue", "health", ("Dengue", "Dengue"), "🦟", _ratio([f"dengue_{y}" for y in DENGUE_YEARS], "population", 1e5 / len(DENGUE_YEARS)), "int",
+              ("casos prováveis por 100 mil habitantes por ano", "probable cases per 100,000 residents per year"), GOLD, "bad", "dengue", "2024–2025",
+              ("Casos prováveis de dengue notificados, pelo município em que a pessoa morava, média anual de 2024 e 2025.", "Probable dengue cases reported, by the municipality where the person lived, yearly average of 2024 and 2025."),
+              ("2024 teve a maior epidemia já registrada no país, o que eleva a média. Lugares que testam e notificam mais também mostram mais casos.",
+               "2024 had the largest epidemic ever recorded in the country, which raises the average. Places that test and report more also show more cases."), scale="log"),
         _lens("violent_deaths", "life", ("Mortes violentas", "Violent deaths"), "🕯️", _ratio("violent_deaths", "population", PER_YEAR), "float",
               ("por 100 mil habitantes por ano", "per 100,000 residents per year"), RED, "bad", "sinesp", "2023–2025",
               ("Vítimas de homicídio, feminicídio, latrocínio e lesão corporal seguida de morte registradas pelas polícias, média anual de 2023 a 2025.",
@@ -292,6 +392,23 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
                "Deaths from external causes where it was not established whether they were an accident, suicide or assault, by the municipality where the person lived, yearly average of 2023 to 2025."),
               ("Uma taxa alta indica investigação ou registro incompletos. Parte dessas mortes pode ser homicídio: nesses lugares, leia a lente de mortes violentas com cautela.",
                "A high rate points to incomplete investigation or recording. Some of these deaths may be homicides: in such places, read the violent deaths lens with care.")),
+        _lens("transport_deaths", "life", ("Mortes no trânsito", "Traffic deaths"), "🚧", _ratio("transport_deaths", "population", PER_YEAR), "float",
+              ("por 100 mil habitantes por ano", "per 100,000 residents per year"), RED, "bad", "sim", "2023–2025",
+              ("Mortes em acidentes de transporte, pelo município em que a pessoa morava, média anual de 2023 a 2025.", "Deaths in transport accidents, by the municipality where the person lived, yearly average of 2023 to 2025."),
+              ("Mostra onde as vítimas moravam, e não os trechos perigosos. Onde há muitas mortes de intenção indeterminada, como em São Paulo, a taxa pode sair baixa demais. Em municípios pequenos, um só caso muda muito a taxa.",
+               "It shows where the victims lived, not the dangerous stretches of road. Where many deaths are of undetermined intent, as in São Paulo, the rate may be too low. In small municipalities a single case changes the rate a lot.")),
+        _lens("prison_crowding", "life", ("Lotação dos presídios", "Prison crowding"), "🔒", {"kind": "muni", "col": "prison_crowding"}, "int",
+              ("presos para cada 100 vagas no estado, fim de 2025", "prisoners per 100 places in the state, end of 2025"), RED, "bad", "sisdepen", 2025,
+              ("Presos divididos pelas vagas de todos os presídios do estado. Acima de 100, há mais presos do que vagas. A cor é a mesma no estado inteiro, porque quem administra os presídios é o governo estadual.",
+               "Prisoners divided by the places in all prisons of the state. Above 100 there are more prisoners than places. The whole state has one colour, because the state government runs the prisons."),
+              ("Vagas e presos são declarados por cada unidade. Inclui as cinco penitenciárias federais e deixa fora a prisão domiciliar. Para ver cada município, ligue a camada Presídios.",
+               "Places and prisoners are declared by each prison. The five federal prisons are included and house arrest is left out. To see each municipality, turn on the Prisons layer.")),
+        _lens("judge_pay", "politics", ("Salário dos juízes", "Judges' pay"), "⚖️", {"kind": "muni", "col": "judge_pay"}, "brl",
+              ("reais por mês, média de 2025, com o que é pago além do salário", "reais a month, average of 2025, with what is paid on top of the salary"), PURPLE, "neutral", "dadosjusbr", 2025,
+              ("Média mensal por juiz do Tribunal de Justiça do estado: salário-base mais tudo o que é pago além dele. A cor é a mesma no estado inteiro, porque o tribunal é do estado.",
+               "Monthly average per judge of the state's court: base pay plus everything paid on top of it. The whole state has one colour, because the court belongs to the state."),
+              ("O salário-base muda pouco entre os estados: a diferença está no que vem além dele. Nem tudo ali é penduricalho: entram o 13º, as férias e os atrasados. O painel do estado separa os tipos. São valores brutos. Roraima e Piauí ficam sem cor, porque a fonte tem meses com erro.",
+               "Base pay changes little between states: the difference is in what comes on top. Not all of that is a perk: it includes the 13th salary, holidays and back pay. The state panel shows the types. Amounts are before deductions. Roraima and Piauí have no colour, because the source has wrong months.")),
         _lens("president", "politics", ("Presidente, 2º turno", "President, runoff"), "🗳️", _ratio("pres_13", ["pres_13", "pres_22"]), "pct",
               ("dos votos válidos em Lula; o restante em Flávio Bolsonaro", "of valid votes for Lula; the rest for Flávio Bolsonaro"), DIVERGING, "neutral", "tse", 2026,
               ("Votos válidos no 2º turno para presidente em 2026. Laranja: mais votos para Lula (PT). Azul: mais votos para Flávio Bolsonaro (PL). Quanto mais forte a cor, maior a diferença.",
@@ -318,6 +435,12 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
               ("Com 28 partidos na disputa, o primeiro costuma ter pouco mais de um terço dos votos: liderar aqui raramente é ter maioria. As cores só separam os partidos: não são as oficiais.",
                "With 28 parties running, the first usually has little more than a third of the votes: leading here is rarely a majority. The colours only tell the parties apart: they are not official."),
               categories=_cats(PARTY_CATS), strength="fed_share"),
+        _lens("gov_votes", "politics", ("Votos com o governo", "Votes with the government"), "🤝", {"kind": "muni", "col": "gov_votes"}, "pct",
+              ("dos votos dos deputados do estado, de 2023 a 2026", "of votes by the state's deputies, 2023 to 2026"), PURPLE, "neutral", "camara_votes", "2023–2026",
+              ("Parcela dos votos dos deputados federais de cada estado iguais ao que o governo pediu no plenário da Câmara. Conta só votações disputadas: aquelas em que o lado perdedor teve ao menos 10% dos votos. A cor é a mesma no estado inteiro.",
+               "Share of votes by each state's federal deputies that matched what the government asked for on the Chamber's floor. It counts only contested roll calls: those in which the losing side had at least 10% of the votes. The whole state has one colour."),
+              ("É a relação dos deputados de 2023 a 2026 com o governo daquele período. Não prevê como o Congresso eleito em 2026 vai votar com o próximo governo. Faltas não contam.",
+               "It is how the deputies of 2023 to 2026 related to the government of that time. It does not predict how the Congress elected in 2026 will vote with the next government. Absences are not counted.")),
         _lens("religion", "faith", ("Religião", "Religion"), "🕯️", {"kind": "largest", "cols": [r[1] for r in RELIGIONS]}, "category",
               ("grupo mais numeroso", "largest group"), None, "neutral", "sidra", 2022,
               ("Grupo religioso mais numeroso entre os moradores de 10 anos ou mais, segundo a declaração feita ao Censo 2022.",
@@ -328,6 +451,18 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
               ("bioma predominante", "main biome"), None, "neutral", "ibge_biomas", 2019,
               ("Bioma que ocupa a maior parte do hexágono (IBGE, 2019).", "Biome that covers most of the hex (IBGE, 2019)."),
               categories=[{"id": t["key"], "name": t["name"], "name_en": t["name_en"], "color": t["color"]} for t in biomes]),
+        _lens("temperature", "land", ("Temperatura", "Temperature"), "🌡️", {"kind": "cell", "path": "climate.temp"}, "celsius",
+              ("média do ano", "yearly mean"), HEAT, "neutral", "worldclim", "1970–2000",
+              ("Temperatura média do ano no hexágono, de 1970 a 2000 (WorldClim). Junta dia e noite, verão e inverno.",
+               "Mean temperature of the year in the hex, 1970 to 2000 (WorldClim). Day and night, summer and winter together."),
+              ("É uma estimativa a partir de estações meteorológicas, menos segura onde elas são poucas, como na Amazônia. O período termina em 2000: hoje faz mais calor. O painel de um município usa a sede, que pode diferir da média do hexágono.",
+               "An estimate from weather stations, less certain where they are few, as in the Amazon. The period ends in 2000: today is warmer. A municipality's panel uses its seat, which can differ from the hex average.")),
+        _lens("rain", "land", ("Chuva", "Rain"), "🌧️", {"kind": "cell", "path": "climate.rain"}, "int",
+              ("mm por ano", "mm per year"), WET, "neutral", "worldclim", "1970–2000",
+              ("Chuva média por ano no hexágono, de 1970 a 2000 (WorldClim). Mil milímetros são mil litros por metro quadrado.",
+               "Average rain per year in the hex, 1970 to 2000 (WorldClim). A thousand millimetres is a thousand litres per square metre."),
+              ("É uma estimativa a partir de estações meteorológicas, menos segura onde elas são poucas, como na Amazônia. O total do ano não mostra a duração da seca.",
+               "An estimate from weather stations, less certain where they are few, as in the Amazon. The yearly total does not show how long the dry season lasts.")),
         _lens("natural", "land", ("Vegetação natural", "Natural vegetation"), "🌳", {"kind": "cell", "path": ["pct.forest", "pct.open", "pct.wetland"], "k": 0.01},
               "pct", ("da terra do hexágono", "of the hex's land"), GREEN, "neutral", "ibge_landcover", 2020,
               ("Florestas, campos, savanas e áreas úmidas em 2020 (IBGE, grade de 1 km).", "Forest, grassland, savanna and wetland in 2020 (IBGE, 1 km grid)."),
@@ -342,6 +477,12 @@ def definitions(biomes: list[dict], gap_national: float) -> list[dict]:
               ("da terra do hexágono", "of the hex's land"), RED, "bad", "ibge_landcover", 2020,
               ("Vegetação natural que existia em 2000 e já não existia em 2020 (IBGE, grade de 1 km).",
                "Natural vegetation that stood in 2000 and no longer did in 2020 (IBGE, 1 km grid).")),
+        _lens("clearing", "land", ("Desmatamento recente", "Recent clearing"), "🌲", _ratio("cleared", "area_km2", w="area"), "pct",
+              ("da área do município, 2021 a 2025", "of the municipality's area, 2021 to 2025"), RED, "bad", "prodes", "2021–2025",
+              ("Vegetação natural desmatada de 2021 a 2025, em todos os biomas, em relação à área do município (INPE, PRODES).",
+               "Natural vegetation cleared from 2021 to 2025, in all biomes, relative to the municipality's area (INPE, PRODES)."),
+              ("É a média dos municípios do hexágono, ponderada pela área. Lugares que já tinham perdido quase tudo antes de 2021 aparecem com pouco: veja também a lente Vegetação perdida.",
+               "It is the area-weighted average of the hex's municipalities. Places that had already lost nearly everything before 2021 show little: see the Vegetation lost lens too.")),
         _lens("fires", "land", ("Focos de fogo", "Fire detections"), "🔥", _ratio("fires", "area_km2", 100, w="area"), "float",
               ("focos por 100 km²", "detections per 100 km²"), RED, "bad", "inpe_fires", 2025,
               ("Focos de fogo vistos pelo satélite de referência do INPE em 2025, por 100 km² do município.",
@@ -363,6 +504,9 @@ def finish(lens: dict, values: list) -> dict | None:
     domain = percentile_domain(values, log)
     if domain is None:
         return None
+    if "cap" in lens:  # shares that can pass 100% do not stretch the scale
+        cap = lens.pop("cap")
+        domain = [domain[0], min(domain[1], cap)]
     if "center" in lens:
         return {**lens, "domain": centred_domain(domain, lens["center"], log)}
     return {**lens, "domain": domain, "description": lens["description"] + DOMAIN_NOTE, "description_en": lens["description_en"] + DOMAIN_NOTE_EN}
@@ -391,8 +535,8 @@ def build() -> None:
         print(f"    NOTE lenses left out until their source is processed: {', '.join(skipped)}")
     write_web("lenses.json", {
         "version": 1, "vintage": "Censo 2022", "vintage_en": "2022 census", "hex_km2": HEX_KM2, "groups": GROUPS, "lenses": out,
-        "note": "As lentes municipais são médias ponderadas pelos moradores de cada município no hexágono, e hexágonos sem moradores ficam sem valor. A lente de fogo é ponderada pela área.",
-        "note_en": "Municipal lenses are averages weighted by each municipality's residents in the hex, and hexes without residents have no value. The fire lens is weighted by area.",
+        "note": "As lentes municipais são médias ponderadas pelos moradores de cada município no hexágono, e hexágonos sem moradores ficam sem valor. As lentes de fogo e de desmatamento recente são ponderadas pela área e cobrem também esses hexágonos.",
+        "note_en": "Municipal lenses are averages weighted by each municipality's residents in the hex, and hexes without residents have no value. The fire and recent clearing lenses are weighted by area and cover those hexes too.",
     })
 
 

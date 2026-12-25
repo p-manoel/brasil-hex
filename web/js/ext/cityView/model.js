@@ -154,7 +154,7 @@ export function buildModel(app, city, { munis, weights } = {}) {
   });
 
   return {
-    city, nation, stateIdx, stateRGB, states, footprint, mask, tiles,
+    city, nation, counties: w.raw.counties, stateIdx, stateRGB, states, footprint, mask, tiles,
     residentsSum: tiles.reduce((a, t) => a + (t.residents || 0), 0),
     sites, siteCells, free, districts: [], placed: [], inCity: [], peers,
     bbox: Number.isFinite(x0) ? { x0, y0, x1, y1 } : null,

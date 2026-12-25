@@ -55,6 +55,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.close_connection = True
                 return
             return self._send(200, BODY)
+        if path in ("/cuts", "/cuts-then-changes", "/cuts-no-range", "/no-size"):  # 150 bytes at a time, then hangs up
+            asked, body = self.headers.get("Range"), BODY
+            if path == "/cuts-then-changes" and n > 2:
+                body, asked = BODY.upper(), asked if self.headers.get("If-Range") == '"new"' else None
+            start = int(asked.removeprefix("bytes=").rstrip("-")) if asked and path != "/cuts-no-range" else 0
+            self.send_response(206 if start else 200)
+            if path != "/no-size":
+                self.send_header("Content-Length", str(len(body) - start))
+            if start:
+                self.send_header("Content-Range", f"bytes {start}-{len(body) - 1}/{len(body)}")
+            self.send_header("ETag", '"old"' if body is BODY else '"new"')
+            self.end_headers()
+            self.wfile.write(body[start:start + 150])
+            self.close_connection = True
+            return
         if path == "/table":  # sorted, pipe-delimited like an ACS table
             body = b"GEO_ID|X\n0400000US01|1\n0500000US01001|2\n0500000US01003|3\n0600000US0100|4\n" + b"9" * 10000
             return self._send(200, body, "text/plain")
@@ -174,6 +189,24 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(self._dl("/short-once", "f.bin").read_bytes(), BODY)
         self.assertEqual(Handler.hits["/short-once"], 2)
         self.assertEqual(fetch.read_manifest("src")["f.bin"]["bytes"], len(BODY))
+
+    def test_a_cut_transfer_goes_on_where_it_stopped(self):
+        self.assertEqual(self._dl("/cuts", resume=True).read_bytes(), BODY)
+        self.assertEqual(Handler.hits["/cuts"], -(-len(BODY) // 150))
+        self.assertEqual(fetch.read_manifest("src")["f.csv"]["sha256"], hashlib.sha256(BODY).hexdigest())
+        self.assertEqual(self._leftovers(), [])
+
+    def test_a_file_that_changes_midway_starts_again(self):
+        self.assertEqual(self._dl("/cuts-then-changes", resume=True).read_bytes(), BODY.upper())
+
+    def test_a_cut_file_is_never_kept(self):
+        for path, error in (("/cuts-no-range", ConnectionError), ("/no-size", fetch.UnexpectedContentError)):
+            with self.assertRaises(error):
+                self._dl(path, resume=True)
+            self.assertFalse((self.raw / "src" / "f.csv").exists())
+            self.assertEqual(self._leftovers(), [])
+        with self.assertRaises(urllib.error.HTTPError):
+            self._dl("/missing", resume=True)
 
     def test_html_guard(self):
         with self.assertRaises(fetch.UnexpectedContentError):

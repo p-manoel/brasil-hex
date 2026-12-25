@@ -24,8 +24,8 @@ TYPES = {".html", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".svg", ".ico"
 AT_ROOT = {"index.html", "og-image.png", "favicon.ico", "favicon.svg", "robots.txt"}
 VOTES = [n.removesuffix(".json") for n in PRODUCES]  # one file per state
 DATA = ["world", "weights", "munis", "cities", "states", "nation", "lenses", "sources"]  # required
-MORE_DATA = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders"]
-PERSONAL = [b"NM_DOCENTE", b"NR_DOCUMENTO_DOCENTE", b"TP_DOCUMENTO_DOCENTE", b"AN_NASCIMENTO_DOCENTE"]
+MORE_DATA = [*VOTES, "munis_more", "citizens", "districts", "infrastructure", "protected", "resources", "wonders", "flights", "reservoirs", "disasters", "works", "prisons", "outlook", "services", "spending", "payroll", "state_gov", "congress", "bills", "audit"]
+PERSONAL = [b"NM_DOCENTE", b"NR_DOCUMENTO_DOCENTE", b"TP_DOCUMENTO_DOCENTE", b"AN_NASCIMENTO_DOCENTE", b"Id_SERVIDOR_PORTAL", b"txNomeParlamentar"]
 
 # The only addresses that depend on where the page is: (file, text to find, what it becomes). Everything else is
 # relative to the module that asks for it and moves with it.

@@ -25,7 +25,10 @@ const MACRO_EN = { Norte: "North", Nordeste: "Northeast", "Centro-Oeste": "Centr
 export const macroName = (m) => T(m, MACRO_EN[m] || m);
 
 // Rates these files give for a place. The panels print the same fields, so both screens always agree.
-const RATES = ["income_pc", "unemployment", "informality", "degree_pct", "sewage_pct", "internet_pct", "growth", "ideb_early", "ideb_late", "ideb_high"];
+const RATES = ["income_pc", "unemployment", "informality", "degree_pct", "sewage_pct", "internet_pct", "growth", "ideb_early", "ideb_late", "ideb_high", "child_literacy", "child_literacy_goal"];
+const CLIMATE = ["temp", "warm", "cold", "rain"];
+// measure → field of the `services` block; null there (no usable answer) is blank here.
+const SERVICES = { water_loss_pct: "water_lost", sewage_treated_pct: "sewage_treated", full_time_pct: "full_time", mobile_4g_pct: "net_4g", mobile_5g_pct: "net_5g" };
 /** The publishers' own totals for a state or Brazil: they include the lagoons, withheld cells, the municipality installed in 2025 and votes cast abroad. */
 function publishedTotals(o) {
   const out = {}, low = new Set(o.formal_lower || []);
@@ -34,6 +37,7 @@ function publishedTotals(o) {
   put("formal_total", o.formal_total);
   for (const [k, v] of Object.entries(o.formal_jobs || {})) put(`f_${k}`, v, low.has(k));
   for (const [k, v] of Object.entries(o.survey || {})) put(k, v);
+  put("jobs_net", o.jobs_balance?.net);
   for (const k of ["voters", "turnout"]) put(k, o.election?.[k]);
   for (const [k, v] of Object.entries(o.election?.votes || {})) put(`pres_${k}`, v);
   return out;
@@ -68,7 +72,7 @@ export function createData(files) {
     /** The value of a measure for a set of municipalities: {v, mark}. */
     value(key, idx) {
       const m = data.metrics.get(key), given = data.given.get(idx)?.[key];
-      if (m && typeof given === "number") return { v: given, mark: "" };
+      if (m && (typeof given === "number" || given === null)) return { v: given, mark: "" }; // null: the panels say "no data" too
       return m ? evalCalc(table, m.calc, idx, data) : { v: null, mark: "" };
     },
     addFile(f) {
@@ -122,13 +126,24 @@ export function createData(files) {
       return { key: world.counties[i].geoid, code: world.counties[i].geoid, name, sub: s.abbr, uf: [s.abbr], macro: s.region, tier: c.tier[i] ?? null, reason: c.gap_reason?.[i] ?? null, idx: [i], ref: i };
     })),
   };
-  const give = (idx, o) => data.given.set(idx, Object.fromEntries(RATES.map((k) => [k, o[k]])));
+  // What the files leave blank for a place (Brasília's city has no municipal Fundeb and no result of municipal schools) is blank here too.
+  const blank = (o) => ({
+    ...Object.fromEntries(["fpm", "fundeb"].filter((k) => o.transfers && o.transfers[k] == null).flatMap((k) => [[k, null], [`${k}_pc`, null]])),
+    ...(o.taxes?.municipal && o.taxes.municipal.iptu == null ? Object.fromEntries(["iptu", "iss", "itbi", "own_taxes_pc"].map((k) => [k, null])) : {}), // no usable accounts of the main municipality
+    ...(o.amendments && o.amendments.town_halls == null ? { amendments: null, amendments_pc: null } : {}),
+    ...Object.fromEntries([["child_literacy", "value"], ["child_literacy_goal", "goal_2030"]].filter(([, f]) => o.child_literacy && o.child_literacy[f] == null).map(([k]) => [k, null])),
+  });
+  const give = (idx, o, file = o) => data.given.set(idx, { ...Object.fromEntries(RATES.map((k) => [k, o[k]])), ...Object.fromEntries(CLIMATE.map((k) => [k, file.climate?.[k]])),
+    ...Object.fromEntries(Object.entries(SERVICES).map(([k, f]) => [k, file.services?.[f]])), ...blank(file) });
   // INEP's own scores; a city's are a mean of its municipalities, which the table computes and marks "≈".
-  const scores = (o) => Object.fromEntries(["early", "late", "high"].map((k) => [`ideb_${k}`, o.ideb?.[k]]));
-  const publish = (idx, o) => { if (o) { table.publish(idx, publishedTotals(o)); give(idx, { ...o, ...scores(o) }); } };
+  const scores = (o) => ({ ...Object.fromEntries(["early", "late", "high"].map((k) => [`ideb_${k}`, o.ideb?.[k]])), child_literacy: o.child_literacy?.value, child_literacy_goal: o.child_literacy?.goal_2030 });
+  const publish = (idx, o) => { if (o) { table.publish(idx, publishedTotals(o)); give(idx, { ...o, ...scores(o) }, o); } };
   publish(all, nation.nation);
   for (const r of data.levels.states.rows) publish(r.idx, states[r.ref]);
-  for (const r of data.levels.cities.rows) give(r.idx, r.ref);
+  // A city whose main municipality is unknown has no value: its suburbs' would pass for its own.
+  const rowAt = new Map(world.counties.map((x, i) => [x.geoid, i]));
+  const headless = (id) => Object.fromEntries([["town_payroll", "town_payroll_pc"], ["town_staff", "town_staff_rate"]].filter(([k]) => c[k] && c[k][rowAt.get(String(id))] == null).flatMap((p) => p.map((k) => [k, null])));
+  for (const r of data.levels.cities.rows) { give(r.idx, r.ref); Object.assign(data.given.get(r.idx), headless(r.ref.id)); }
   // What newer sources already count apart from the 5,570 columns (Boa Esperança do Norte, MT).
   data.extra = munis.extra || [];
   return data;

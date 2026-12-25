@@ -56,6 +56,13 @@ export const rules = [
     caveat: ["Conta leitos onde fica o hospital, não onde moram os pacientes.", "Counts beds where the hospital is, not where patients live."],
   }),
   rateRule({
+    id: "infant", title: ["Mortalidade infantil", "Infant mortality"], key: "infant_rate", f: (v) => fixed(v, 1),
+    sentence: (c, v) => T(`De 2023 a 2025, morreram ${v} crianças antes de completar 1 ano a cada mil nascidas vivas ${esc(c.in)}`, `From 2023 to 2025, ${v} children died before turning one for every 1,000 born alive ${esc(c.in)}`),
+    national: (c, v) => T(`De 2023 a 2025, morreram ${v} crianças antes de completar 1 ano a cada mil nascidas vivas no Brasil`, `From 2023 to 2025, ${v} children died before turning one for every 1,000 born alive in Brazil`),
+    src: ["infant"], year: "2023–2025", basis: "residence", lens: "infant_mortality", explore: { level: "cities", x: "income_pc", y: "infant_rate" },
+    caveat: ["Mortes e nascimentos que não foram registrados ficam de fora.", "Deaths and births that were not registered are missing."],
+  }),
+  rateRule({
     id: "internet", title: ["Internet em casa", "Internet at home"], key: "internet_pct",
     sentence: (c, v) => T(`${v} dos domicílios ${esc(c.of)} têm conexão à internet`, `${v} of households ${esc(c.of)} have an internet connection`),
     national: (c, v) => T(`No Brasil, ${v} dos domicílios têm conexão à internet`, `In Brazil, ${v} of households have an internet connection`),
@@ -71,4 +78,4 @@ export const rules = [
   race,
   religion,
 ];
-export const measures = ["sewage_pct", "commute_pct", "beds_rate", "internet_pct", "bolsa_pct"];
+export const measures = ["sewage_pct", "commute_pct", "beds_rate", "doctors_rate", "infant_rate", "dengue_rate", "transport_rate", "internet_pct", "bolsa_pct"];

@@ -2,12 +2,23 @@ import { css } from "../color.js";
 import { esc, int, popShort } from "../format.js";
 import { T, tx } from "../i18n.js";
 import { capitalMark } from "./cityPanel.js";
-import { yieldSection, amenities, industries, gdpRow, popLine, growthSpan, cityFull, showPanel } from "./infoPanel.js";
+import { yieldSection, amenities, industries, gdpRow, transferRows, clearingRow, climateSection, popLine, growthSpan, cityFull, showPanel } from "./infoPanel.js";
 import { safetySection } from "./safety.js";
 import { electionSection, governorLine, mountVotes } from "./election.js";
 import { schoolSection } from "./schools.js";
+import { taxSection } from "./taxes.js";
+import { jobsSection, publicMoneySection } from "./cash.js";
+import { healthSection } from "./health.js";
+import { auditSlot, beside, mountAudit } from "./audit.js";
+import { recordsSection, mountRecords } from "./records.js";
+import { mountServices, servicesSection } from "./services.js";
+import { mountStateGov, stateGovSection } from "./stateGov.js";
+import { mountPower, powerSection } from "./power.js";
+import { mountPayroll, payrollSection, payrollSlot } from "./payroll.js";
+import { mountSpending, spendingSection } from "./spending.js";
 
 const REGIONS = { Norte: "North", Nordeste: "Northeast", Sudeste: "Southeast", Sul: "South", "Centro-Oeste": "Central-West" };
+const withSlot = (section, id) => ({ ...section, html: section.html + payrollSlot(id) }); // a part of payroll.json below the section's own figures
 export const regionName = (r) => T(r, REGIONS[r]);
 
 /**
@@ -48,10 +59,34 @@ export function openStatePanel(idx, ctx) {
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       st.yields && { title: T("Rendimentos e posição", "Yields and rank"), html: yieldSection(nation, st, { ranks: st.ranks, rankOf: count }) },
-      hasEcon && { title: T("Condições de vida", "Living conditions"), html: amenities(st, n) + gdpRow(st) },
-      schoolSection(st.ideb, n, "state"),
+      hasEcon && { title: T("Condições de vida", "Living conditions"), html: amenities(st, n) + gdpRow(st) + transferRows(st.transfers, st.population, n, true) + clearingRow(st.clearing, st.area_km2, n) },
+      beside("taxes", taxSection(st.taxes, st.population, n, "state")),
+      beside("cash", publicMoneySection(st, n, "state")),
+      beside("areas", spendingSection("government")),
+      beside("government", withSlot(stateGovSection("staff", abbr), "government")),
+      payrollSection("federal"),
+      abbr !== "DF" && spendingSection("towns"),
+      abbr !== "DF" && payrollSection("towns"),
+      stateGovSection("tools", abbr),
+      jobsSection(st.jobs_balance, st.population, n, st.pulse),
+      servicesSection("water"),
+      servicesSection("homes"),
+      climateSection(st.climate, n, "land"),
+      schoolSection(st.ideb, n, "state", st.child_literacy),
+      servicesSection("schools"),
+      healthSection(st.health, st.population, n),
       safetySection(st.safety, st.population, n, st.crime),
+      stateGovSection("police", abbr),
+      stateGovSection("prisons", abbr),
+      beside("courts", withSlot(stateGovSection("court", abbr), "judges")),
+      recordsSection(true),
+      servicesSection("rules"),
       electionSection(st.election, nation, governorLine(st.governor)),
+      st.governor && powerSection("assembly", abbr),
+      powerSection("delegation"),
+      powerSection("alignment"),
+      payrollSection("mandates"),
+      { title: T("Pontos de atenção", "Points of attention"), html: auditSlot("place") },
       st.jobs && { title: T("No que as pessoas trabalham", "What people work in"), html: industries(st, nation, 8) },
       { title: T("Maiores cidades", "Biggest cities"), html: cityRows },
     ],
@@ -61,6 +96,13 @@ export function openStatePanel(idx, ctx) {
     onPedia: ctx.onPedia,
     wire(panel) {
       mountVotes(panel, abbr, { kind: "state" }, nation, ctx.loadData);
+      mountPower(panel, { uf: abbr, governor: st.governor?.party }, ctx.loadData);
+      mountRecords(panel, { abbr, fips: String(geo.fips) }, w.raw.counties, ctx.loadData);
+      mountPayroll(panel, { kind: "state", key: abbr, people: st.population }, n, ctx.loadData);
+      mountSpending(panel, { kind: "state", key: abbr, people: st.population }, n, ctx.loadData);
+      mountStateGov(panel, { abbr, people: st.population }, n, ctx.loadData);
+      mountAudit(panel, { uf: abbr }, ctx.loadData, ctx.onCases);
+      mountServices(panel, { kind: "state", key: abbr, own: st.services, people: st.population }, n, ctx.loadData);
       panel.querySelectorAll("[data-city]").forEach((b) => {
         b.onclick = () => {
           const c = ctx.cities.find((x) => x.id === b.dataset.city);

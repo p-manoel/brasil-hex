@@ -7,8 +7,11 @@ import { deepLink } from "../../web/js/ext/cityView/deepLink.js";
 import { badgeOf, cityDistricts, districtsHtml, mapDistricts } from "../../web/js/ext/cityView/districts.js";
 import { jobSections, memberRows, placeDistricts } from "../../web/js/ext/cityView/model.js";
 import { hasMayor, mayorLine, placeOf, votesHtml } from "../../web/js/ui/election.js";
-import { compareTable, election, gapNote, membersTable, safety, schools } from "../../web/js/ext/cityView/screen.js";
-import { cityFull } from "../../web/js/ui/infoPanel.js";
+import { compareTable, election, gapNote, health, membersTable, safety, schools } from "../../web/js/ext/cityView/screen.js";
+import { cityFull, clearingRow, climateSection, transferRows } from "../../web/js/ui/infoPanel.js";
+import { taxSection } from "../../web/js/ui/taxes.js";
+import { jobsSection, publicMoneySection } from "../../web/js/ui/cash.js";
+import { valueText, chartPoints } from "../../web/js/ext/outlook/panel.js";
 import { tierWords, val } from "../../web/js/ext/cityView/text.js";
 
 const nation = {
@@ -110,6 +113,7 @@ test("safety: rates per year, few cases marked and not compared, unknown is not 
   assert.match(html, /<b>30,0<\/b><span class="cmp bad">▲ Brasil 20,0/);
   assert.match(html, /<b>1,3<\/b><\/span><\/div><p class="stat-note">4 em três anos · <b>poucos casos/);
   assert.match(html, /Leia com cautela/);
+  assert.match(html, /Mortes no trânsito<\/span><span><b>sem dados/);
   assert.doesNotMatch(html, /Só existem por estado/);
   assert.match(of(undefined), /sem dados/);
   noZero(html);
@@ -128,6 +132,145 @@ test("schools: compared with Brazil, unknown is not zero, a mean of several muni
   assert.match(of({ early: null, late: null, high: null }, ["1"]), /sem dados/);
   assert.match(of(undefined, ["1"]), /sem dados/);
   noZero(html);
+});
+
+test("schools: children who can read, municipal schools against Brazil's public ones", () => {
+  const n = { nation: { ideb: { year: 2025, early: 6.1, late: 5, high: 4.3 }, child_literacy: { year: 2025, value: 66, goal_2030: 80 } } };
+  const of = (value, goal_2030) => schools({ city: { ...city, ideb: undefined, child_literacy: { year: 2025, value, goal_2030 } }, nation: n });
+  assert.match(of(53, 80), /<b>53%<\/b><span class="cmp ">▼ Brasil 66%/); // other schools: no better or worse
+  assert.match(of(53, 80), /Só escolas municipais\. O número do Brasil inclui as estaduais\. Meta para 2030: 80%/);
+  assert.match(of(91.4, 80), /<b>91,4%<\/b>.*ficar em 80% ou mais/s);
+  assert.doesNotMatch(of(70, null), /Meta/);
+  assert.match(of(null, 80), /<b>sem dados<\/b>.*não publicou resultado.*Meta para 2030: 80%/s);
+  noZero(of(null, 80));
+});
+
+test("services: no usable figure is not zero, no network is a real zero, water sellers get a reason", async () => {
+  const { waterHtml, schoolsHtml, homesHtml, rulesHtml } = await import("../../web/js/ui/services.js");
+  const br = { water: 0.85, sewer: 0.6, dumped: 0.2, public_schools: 100, no_water: 1, no_power: 1, no_sewage: 1, no_internet: 5, nursery_home: 0.34, favela: 10, rules: [[50, 100], [20, 80]] }, brOwn = { water_lost: 0.4, sewage_treated: 0.5, full_time: 0.24, net_4g: 0.94, net_5g: 0.74 };
+  const water = (p, own, more = {}) => waterHtml({ p: { water: 0.9, sewer: 0.5, dumped: 0, network: 1, sold: 0, ...p }, br, own: { water_lost: 0.3, sewage_treated: 0.4, ...own }, brOwn, kind: "muni", core: "", limit: 20, ...more });
+  assert.match(water(), /<b>30,0%<\/b><span class="cmp good">▼ Brasil 40,0%/);
+  const none = water({ water: null, sewer: null, dumped: null }, { water_lost: null, sewage_treated: null });
+  assert.equal(none.match(/<b>sem número utilizável<\/b>/g).length, 5);
+  assert.doesNotMatch(none, /vende|<b>0/);
+  assert.match(water({ sold: 94.9 }, { water_lost: null }), /Este município vende 95% da água a outros municípios/);
+  assert.doesNotMatch(water({ sold: 15.5 }, { water_lost: null }), /vende/);
+  assert.match(water({ network: 0, sewer: 0 }, { sewage_treated: 0 }), /<b>0,0%<\/b>[^]*declarou que não há rede pública/);
+  assert.match(water({ network: 0 }, { sewage_treated: null }), /Esgoto tratado<\/span><span><b>0,0%/);
+  assert.match(water({}, { sewage_treated: 1.1265 }), /<b>112,7%<\/b>[^]*chuva e água de poço/);
+  const city = { covers: { water_lost: [18, 23], sewage_treated: [22, 23] } };
+  assert.match(water(city, { water_lost: null }, { kind: "city", core: "X" }), /Municípios na conta: 22 de 23 no esgoto tratado\./);
+  assert.match(water(city, {}, { kind: "city", core: "X" }), /18 de 23 na água perdida e 22 de 23 no esgoto tratado/);
+
+  const p = { schools: 12, public_schools: 10, no_water: 0, no_power: 0, no_sewage: 1, no_internet: 2, enrol: 900, nursery: 40, nursery_full_time: 10, nursery_home: null };
+  const s = schoolsHtml({ p, br, own: { full_time: 0 }, brOwn });
+  assert.match(s, /Públicas sem água<\/span><span><b>nenhuma<\/b><\/span>/);
+  assert.match(s, /Públicas sem internet<\/span><span><b>2<\/b><span class="cmp">20,0% · Brasil 5,0%/);
+  assert.match(s, /tempo integral, públicas<\/span><span><b>0,0%/);
+  assert.match(s, /na creche \(2022\)<\/span><span><b>sem dados/);
+  assert.match(s, /<b>40<\/b><span class="cmp">25% em tempo integral/);
+  assert.match(homesHtml({ p: { favela: 0 }, br, own: { net_4g: 1, net_5g: 0 }, brOwn, people: 100, brPeople: 1000 }), /<b>0,0%<\/b>[^]*não mapeou nenhuma favela[^]*sinal 5G<\/span><span><b>0,0%/);
+  assert.match(homesHtml({ p: { favela: null }, br, own: {}, brOwn, people: 100, brPeople: 1000 }), /<b>sem dados<\/b>/);
+
+  const list = [{ label: "Plano", label_en: "Plan" }, { label: "Lixo", label_en: "Rubbish" }], rules = (r, core = "") => rulesHtml({ p: { rules: r }, br, core, list });
+  assert.match(rules("1?"), />Sim<\/b><span class="cmp">Brasil 50%[^]*>Sem resposta<\/b><span class="cmp">Brasil 25%/);
+  assert.match(rules("01", "Santos"), />Não<\/b>[^]*Respostas de Santos/);
+  assert.match(rules([[3, 4], [0, 0]]), /<b>75%<\/b>/);
+  assert.match(rules(null), /sem dados/);
+});
+
+test("health: few deaths are not compared, an unknown year leaves no average, zero stays zero", () => {
+  const n = { nation: { population: 1e6, health: { years: [2023, 2025], births: 40000, infant_deaths: 480, doctors: 3000, dengue: { 2024: 30000, 2025: 10000 } } } };
+  const of = (h) => health({ city: { ...city, population: 100000, health: { births: 4000, infant_deaths: 60, doctors: 150, dengue: { 2024: 900, 2025: 100 }, ...h } }, nation: n });
+  const html = of({});
+  assert.match(html, /<b>15,0<\/b><span class="cmp bad">▲ Brasil 12,0/);
+  assert.match(html, /<b>1,5<\/b><span class="cmp bad">▼ Brasil 3,0/);
+  assert.match(html, /<b>500<\/b><span class="cmp good">▼ Brasil 2\.000/);
+  assert.match(html, /900 em 2024 · 100 em 2025/);
+  assert.match(of({ infant_deaths: 3 }), /<b>0,8<\/b><\/span><\/div>\s*<p class="stat-note">3 em três anos · <b>poucos casos/);
+  assert.match(of({ dengue: { 2024: null, 2025: 100 } }), /Dengue[^]*?<b>sem dados<\/b>[^]*?100 em 2025/);
+  assert.match(of({ doctors: 0 }), /<b>0,0<\/b>/);
+  assert.match(health({ city, nation: n }), /sem dados/);
+  noZero(of({ infant_deaths: null, births: null, doctors: null }));
+});
+
+test("money received and land cleared: neutral money, a trace is not zero, unknown is not zero", () => {
+  const n = { population: 1e6, area_km2: 1000, transfers: { year: 2025, fpm: 9e8, fundeb: 1e9 }, clearing: { years: [2021, 2025], km2: 10 } };
+  const money = transferRows({ fpm: 5e6, fundeb: null }, 1000, n);
+  assert.match(money, /<b>R\$\s5\.000<\/b><span class="cmp ">▲ Brasil R\$\s900/);
+  assert.match(money, /<b>sem dados<\/b>/);
+  noZero(money);
+  assert.match(money, /Fundeb do Distrito Federal é pago como o de um estado/);
+  assert.match(clearingRow({ km2: 0.05 }, 1000, n), /<b>&lt;0,1%<\/b>|<b><0,1%<\/b>/);
+  assert.match(clearingRow({ km2: 0 }, 1000, n), /<b>0,0%<\/b>.*0 km²/s);
+  assert.match(clearingRow({ km2: 30, by_year: { 2025: 4 } }, 1000, n), /<b>3,0%<\/b><span class="cmp bad">.*30 km².*4,0 km² em 2025/s);
+  assert.equal(clearingRow({ km2: null }, 1000, n), "");
+});
+
+test("taxes: who collects them, neutral, unknown is not zero", () => {
+  const nation = { population: 1e6, taxes: { year: 2025, state: { icms: 4e9, ipva: 5e8, itcmd: 1e8 }, municipal: { iptu: 3e8, iss: 5e8, itbi: 1e8, covers: [900, 1000], population: 9e5 }, federal: { total: 1e10, parts: null } } };
+  const t = (o = {}, f = {}) => ({ year: 2025, state: null, municipal: { iptu: 1e6, iss: 2e6, itbi: 5e5, covers: [1, 1], population: 1000, ...o }, federal: { total: 2e7, parts: null, ...f } });
+  const muni = taxSection(t(), 1000, nation, "muni").html;
+  assert.match(muni, /Impostos municipais por habitante[^]*?<b>R\$\s3\.500<\/b><span class="cmp ">▲ Brasil R\$\s1\.000/); // divided by the residents of the 900
+  assert.match(muni, /Tributos federais por habitante[^]*?<b>R\$\s20\.000<\/b><span class="cmp ">▲ Brasil R\$\s10\.000/);
+  assert.match(muni, /onde foi pago[^]*ICMS é do governo do estado/);
+  assert.doesNotMatch(muni, /ICMS por habitante/);
+  const none = { iptu: null, iss: null, itbi: null, population: 0 };
+  assert.match(taxSection(t({ ...none, covers: [0, 1] }), 1000, nation, "muni").html, /<b>sem dados<\/b>[^]*não tem contas de 2025 utilizáveis desta prefeitura/);
+  assert.match(taxSection(t({ ...none, covers: [1, 3] }), 1000, nation, "city").html, /contas de 2025 utilizáveis do município principal/);
+  assert.match(taxSection(t({ covers: [2, 3] }), 1000, nation, "city").html, /Conta 2 de 3 municípios/);
+  const state = taxSection({ ...t(), state: { icms: 6e6, ipva: 1e6, itcmd: 0 } }, 1000, nation, "state").html;
+  assert.match(state, /ICMS por habitante[^]*?<b>R\$\s6\.000<\/b>/);
+  assert.doesNotMatch(state, /ICMS é do governo do estado/);
+  noZero(muni);
+  assert.equal(taxSection(t({ ...none }, { total: null }), 1000, nation, "muni"), null);
+  assert.equal(taxSection(undefined, 1000, nation, "city"), null);
+});
+
+test("credit: a grade belongs to one government, no grade is not a bad grade", () => {
+  const halls = (debt, revenue, covers) => ({ debt, revenue, covers }), n = { credit: { town_halls: halls(20, 100, [9, 10]) }, amendments: { year: 2025, town_halls: 1000, population: 10 } };
+  const place = (credit, amendments) => ({ credit: { year: 2025, grade: null, debt: null, spend: null, cash: null, ...credit }, amendments });
+  const city = publicMoneySection(place({ grade: "C", debt: 0.5, spend: 0.97, cash: -0.02, town_halls: halls(30, 100, [3, 4]) }, { year: 2025, town_halls: 0, population: 5 }), n, "city", { core: "Alfa" }).html;
+  assert.match(city, /Nota de crédito de Alfa[^]*?class="grade">C</);
+  assert.match(city, /faltam em caixa 2,0%\. Não pode tomar empréstimo/);
+  assert.match(city, /Dívida das prefeituras ÷ receita[^]*?30,0%[^]*?▲ Brasil 20,0%[^]*?conta 3 de 4 municípios/);
+  assert.match(city, /Nenhuma emenda paga à prefeitura em 2025/); // zero is a measurement
+  const none = publicMoneySection(place({ town_halls: halls(null, null, [0, 1]) }, { year: 2025, town_halls: null, population: 0 }), n, "muni").html;
+  assert.match(none, /sem nota[^]*?Não quer dizer nota ruim/);
+  assert.match(none, /Emendas por habitante[^]*?sem dados[^]*?Não há prefeitura/);
+  assert.doesNotMatch(none, /Dívida das prefeituras/); // one town hall: its own debt is in the grade's line
+  assert.match(publicMoneySection(place({ grade: "B", debt: 0.1, spend: 0.9, cash: 0.02, town_halls: halls(1, 10, [1, 2]) }), n, "city", { core: "Brasília", federal: true }).html, /Nota de crédito do Distrito Federal/);
+});
+
+test("jobs: lost jobs say so, and each unemployment figure carries its period", () => {
+  const j = (net) => ({ months: ["2025-11", "2026-10"], net, by: { farm: net, industry: 0, construction: 0, trade: 0, services: 0 } }), p = (u) => ({ quarter: "2026-03", unemployment: u, unemployment_before: 7, month: "2026-11", building: 2100, building_before: 2000 });
+  const n = { population: 1e6, jobs_balance: j(3500), pulse: p(5.2) };
+  const s = jobsSection(j(-247), 1e5, n, p(8.6)).html;
+  assert.match(s, /Empregos perdidos em 12 meses[^]*?<b>247</);
+  assert.match(s, /Saldo por mil habitantes[^]*?−2,5[^]*?Brasil \+3,5/);
+  assert.match(s, /Desemprego, 3º tri\. de 2026[^]*?8,6%[^]*?▲ Brasil 5,2%/);
+  assert.equal(jobsSection({ net: null }, 1e5, n), null);
+  assert.match(jobsSection(j(0), 1e5, n).html, /Empregos criados em 12 meses[^]*?<b>0</);
+});
+
+test("Brazil in 2027: deficit and surplus in words, forecasts apart from facts", () => {
+  const r = { format: "balance", points: [["2026-10", -0.4]], forecast: [-0.2, 0.0001, 0.2] };
+  assert.deepEqual([valueText(r, -0.4), valueText(r, 0.0001, true), valueText(r, 0.2, true)], ["déficit de 0,4% do PIB", "equilíbrio", "superávit 0,2%"]);
+  const pts = chartPoints(r, [2027, 2028, 2029]);
+  assert.deepEqual(pts.map((p) => !!p.ahead), [false, true, true, true]);
+  assert.ok(pts.every((p, i) => !i || p.t > pts[i - 1].t));
+});
+
+test("climate: seat or whole territory, no good or bad side, nothing without data", () => {
+  const n = { climate: { years: [1970, 2000], temp: 24.4, warm: 31.8, cold: 16.5, rain: 1755 } }, c = { temp: 27.7, warm: 36.3, cold: 20.5, rain: 1447 };
+  const { html } = climateSection(c, n);
+  assert.match(html, /<b>27,7\s°C<\/b><span class="cmp ">▲ Brasil 24,4\s°C/);
+  assert.match(html, /<b>1\.447 mm<\/b><span class="cmp ">▼ Brasil 1\.755 mm/);
+  assert.match(html, /mais quente ficam em torno de 36\s°C; as mínimas do mês mais frio, de 2[01]\s°C/);
+  assert.doesNotMatch(html, /território/);
+  assert.match(climateSection(c, n, "land").html, /1970 a 2000 em todo o território/);
+  assert.equal(climateSection({ temp: null, rain: null }, n), null);
+  assert.equal(climateSection(undefined, n), null);
 });
 
 test("elections: shares of valid votes, blank votes apart", () => {

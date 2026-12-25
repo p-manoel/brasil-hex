@@ -7,6 +7,8 @@ an exact file.
 
 Downloads are retried (RETRIES attempts, exponential backoff) on network errors,
 timeouts and HTTP 5xx; a failed attempt never leaves a partial file behind.
+download(resume=True) is for servers that cut long transfers: it goes on from where the last try
+stopped and keeps the file only when it has exactly the size the server declares.
 download_prefix() is the same for big sorted text files of which only one block
 of lines is needed; discard() forgets a cached file that turned out to be bad.
 
@@ -111,6 +113,51 @@ def _fetch_to(url: str, tmp: Path, timeout: int, headers: dict | None, expect_bi
     return digest.hexdigest(), size
 
 
+def _fetch_resuming(url: str, tmp: Path, timeout: int, headers: dict | None, expect_binary: bool) -> tuple[str, int]:
+    """Like _fetch_to(), for a server that cuts long transfers: each request asks for the rest of the same version of the file.
+
+    The file is whole when it has the size the server declares; a server that declares none is an error. Gives up after
+    RETRIES requests in a row that bring nothing new.
+    """
+    have = best = idle = 0
+    total = version = None
+    tmp.write_bytes(b"")
+    while total is None or have < total:
+        try:
+            rest = {"Range": f"bytes={have}-", **({"If-Range": version} if version else {})} if have else {}
+            with urllib.request.urlopen(_request(url, headers={**(headers or {}), **rest}), timeout=timeout) as resp:
+                ctype, length = (resp.headers.get("Content-Type") or "").lower(), (resp.headers.get("Content-Length") or "").strip()
+                if expect_binary and ctype.startswith("text/html"):
+                    raise UnexpectedContentError(f"{url} returned an HTML page (Content-Type {ctype!r}), not a data file")
+                if resp.status == 206:
+                    span, _, whole = (resp.headers.get("Content-Range") or "").removeprefix("bytes ").partition("/")
+                    if span.split("-")[0] != str(have) or whole != str(total):
+                        raise UnexpectedContentError(f"{url}: asked for bytes {have}- of {total}, got {span}/{whole}")
+                else:  # the first request, a new version of the file, or a server that ignores Range: from the start
+                    if not length.isdigit() or resp.headers.get("Content-Encoding"):
+                        raise UnexpectedContentError(f"{url} does not declare its size, so a cut file could not be told from a whole one")
+                    have, total, version = 0, int(length), resp.headers.get("ETag") or resp.headers.get("Last-Modified")
+                with open(tmp, "r+b") as out:
+                    out.seek(have)
+                    out.truncate()
+                    while chunk := resp.read(1 << 16):
+                        out.write(chunk)
+                        have += len(chunk)
+        except BaseException as exc:
+            if not _retryable(exc):
+                raise
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()
+        if total is None or have < total:
+            idle, best = (0, have) if have > best else (idle + 1, best)
+            if idle >= RETRIES:
+                raise ConnectionError(f"short read: stuck at {best} of {total} bytes from {url}")
+            time.sleep(BACKOFF * idle)
+    if have != total:
+        raise ConnectionError(f"got {have} bytes from {url}, which declares {total}")
+    return _digest(tmp)
+
+
 def _download_with(
     source_id: str, url: str, rel_path: str, attempt: Callable[[Path], tuple[str, int]], *,
     force: bool, note: str = "", extra: dict | None = None,
@@ -163,14 +210,17 @@ def download(
     timeout: int = 600,
     headers: dict | None = None,
     expect_binary: bool = False,
+    resume: bool = False,
 ) -> Path:
     """Download `url` to data/raw/<source_id>/<rel_path> unless already cached.
 
     `headers` are extra request headers. With `expect_binary=True` a text/html
     response is an error (some publishers answer missing files with a 200 page).
+    `resume=True` is for servers that cut long transfers (see _fetch_resuming).
     """
+    attempt = _fetch_resuming if resume else _fetch_to
     return _download_with(
-        source_id, url, rel_path, lambda tmp: _fetch_to(url, tmp, timeout, headers, expect_binary), force=force
+        source_id, url, rel_path, lambda tmp: attempt(url, tmp, timeout, headers, expect_binary), force=force
     )
 
 

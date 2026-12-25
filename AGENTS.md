@@ -29,6 +29,8 @@ Formulas live in code: columns in `pipeline/build/munibase.py`, yields and share
   Numbers are formatted only by `web/js/format.js`.
 - **A lens formula exists twice**, in `web/js/lensEngine.js` and `pipeline/build/lenses.py: hex_values`. Change both.
 - **`web/data` is generated and committed.** Change the builder and rebuild; the JSON itself is output.
+- **An odd public-money value is recorded and investigated, never just dropped.** A value an import refuses needs a case in `pipeline/data/audit_br.json`; the statuses and wording rules are in
+  `docs/DECISIONS.md`, "Points of attention". No accusing word without an official finding, and no names.
 - **`data/raw/capes` holds personal data** (names, document numbers). Only counts may leave `data/`, which stays out of git.
 - The product's text avoids the names of the game series and its trademarks; `check` enforces the list.
 

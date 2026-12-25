@@ -5,6 +5,8 @@ municípios, lentes (renda, escolaridade, saneamento, biomas, queimadas e outras
 protegidas e maravilhas. Tudo vem de dados públicos. É um site estático: HTML, JavaScript e arquivos JSON, sem servidor,
 sem rastreamento e sem dependências no navegador. Em português, com versão em inglês.
 
+**No ar:** <https://p-manoel.github.io/brasil-hex/>
+
 **Adaptação de [usaciv](https://karpathy.ai/usaciv/), de Andrej Karpathy** (© 2026, licença MIT; código original em
 <https://karpathy.ai/usaciv/usaciv-source.zip>). Este projeto não é afiliado ao original.
 
@@ -56,9 +58,11 @@ Se faltar algum arquivo, o comando diz qual fonte e para antes de processar. Pas
 ## Publicar
 
 `package` cria `dist/` com o site e a licença. CSS, JavaScript e dados ficam em `dist/a/<versão>/` e podem ter cache longo;
-sirva `index.html` com cache curto e ative a compressão gzip ou brotli. O comando **não envia nada**. Antes de publicar, leia
-as licenças em [docs/SOURCES.md](docs/SOURCES.md), em especial a ODbL das usinas da ANEEL, e complete `og:url` e `og:image`
-em `web/index.html` com o seu endereço.
+sirva `index.html` com cache curto e ative a compressão gzip ou brotli. O comando **não envia nada**.
+
+Quem publica é o GitHub Actions ([pages.yml](.github/workflows/pages.yml)): cada push na `main` põe o site no GitHub Pages.
+Para publicar uma cópia sua, leia antes as licenças em [docs/SOURCES.md](docs/SOURCES.md) e troque os endereços no começo
+de `web/index.html`.
 
 ## Testes
 
@@ -89,7 +93,14 @@ Para mudar o projeto, com ou sem um agente de IA, comece por [AGENTS.md](AGENTS.
 ## Licença e créditos
 
 Código: MIT (ver [LICENSE](LICENSE)), mantido o aviso de Andrej Karpathy. **A licença MIT não cobre os dados**, que seguem
-os termos de cada publicador ([docs/SOURCES.md](docs/SOURCES.md)).
+os termos de cada publicador ([docs/SOURCES.md](docs/SOURCES.md)). Em especial:
+
+- **ODbL** (atribuição e compartilhamento pela mesma licença): o que deriva da ANEEL (SIGA), do Tesouro Nacional e do Banco Central.
+- **CC BY-SA 4.0:** o que deriva do desmatamento do INPE (PRODES).
+- **WorldClim 2.1** (temperatura e chuva): só uso não comercial, e a redistribuição exige permissão do WorldClim. Não reutilize
+  esses valores a partir daqui; peça-os ao [WorldClim](https://www.worldclim.org/about.html).
+
+`docs/SOURCES.md` lista os campos de cada caso.
 
 ---
 
@@ -115,5 +126,7 @@ validates the data; `package` writes a static `dist/` and uploads nothing.
 [docs/DECISIONS.md](docs/DECISIONS.md).
 
 **Licences:** the code is MIT. The data is **not**: each publisher's terms apply, listed in
-[docs/SOURCES.md](docs/SOURCES.md). The power plant data (ANEEL SIGA) is under the ODbL, which requires attribution and
-share-alike for derived databases.
+[docs/SOURCES.md](docs/SOURCES.md). What derives from ANEEL (SIGA), the National Treasury and the Central
+Bank is under the ODbL, and INPE's deforestation (PRODES) under CC BY-SA 4.0: both require attribution and share-alike.
+WorldClim 2.1 (temperature and rain) is for non-commercial use only and may not be redistributed without its permission, so
+do not reuse those values from here.

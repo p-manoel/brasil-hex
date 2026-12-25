@@ -505,7 +505,9 @@ lines. **No server, framework or bundler**, so any static host works.
 **The browser computes lens values** from municipal columns and weights. That keeps one set of numbers for panels and map,
 and makes any column mappable.
 
-**The data's licences are mostly unverified.** `SOURCES.md` marks which were read. The site runs locally and
-the owner plans neither to publish nor to sell it for now (December 2026), so a licence is no reason to leave a source out. Settle it before publishing.
+**The data's licences are mostly unverified.** `SOURCES.md` marks which were read. On 25 December 2026
+the owner chose to publish the site, free, on GitHub Pages, with every source kept. That includes WorldClim, whose terms bar redistribution without
+permission and do not say whether derived values count; no permission has been asked. If WorldClim objects, remove the source, its four columns and the
+lenses `temperature` and `rain`. Settle every licence again before selling anything.
 
 **Not verified:** real phones, Firefox, Safari and screen readers.

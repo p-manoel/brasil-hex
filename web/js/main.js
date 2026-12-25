@@ -45,6 +45,7 @@ const MUNI_CLICK_RPX = 5; // hexes at least this big (css px): a click on land o
 const DOUBLE_MS = 260;
 const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
+const isSmall = () => matchMedia("(max-width: 700px), (max-height: 500px)").matches; // a phone, upright or sideways
 
 // index.html is written in Portuguese; data-en holds the English text and data-en-<attribute> English attributes.
 function translatePage() {
@@ -323,7 +324,9 @@ async function main() {
   function resize() {
     dpr = window.devicePixelRatio || 1;
     if (isMobile() || matchMedia("(pointer: coarse)").matches) dpr = Math.min(2, dpr); // 3x costs more than twice the pixels for little
-    const cw = Math.max(1, innerWidth), ch = Math.max(1, innerHeight);
+    // The canvas's own box, not innerWidth/innerHeight: on iOS those follow the browser's bars and a zoomed page, and a
+    // canvas of another shape than its box puts every tap beside its target.
+    const cw = Math.max(1, canvas.clientWidth), ch = Math.max(1, canvas.clientHeight);
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     cam.resize(cw, ch);
@@ -877,6 +880,23 @@ async function main() {
     };
   }
 
+  // Zoom and "whole country" buttons for touch screens (css shows them there).
+  for (const [id, svg, act] of [
+    ["zoom-in", "M10 4v12M4 10h12", () => zoomStep(1.8)],
+    ["zoom-out", "M4 10h12", () => zoomStep(1 / 1.8)],
+    ["zoom-home", "M10 2.8l6.2 3.6v7.2L10 17.2l-6.2-3.6V6.4zM10 8.2a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6z", () => app.home()],
+  ]) {
+    const b = document.getElementById(`btn-${id}`);
+    b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="${svg}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.onclick = act;
+  }
+  function zoomStep(f) {
+    const a = visibleArea();
+    cam.zoomBy((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, f);
+    moved();
+    requestDraw();
+  }
+
   // Map layer switches (app.ui.addMapToggle), in a menu next to the Resources toggle; kept in the hash (layers=).
   const mapToggles = createMapToggles({
     dock: document.getElementById("lens-dock"), after: resBtn,
@@ -948,13 +968,29 @@ async function main() {
     }
   }
   const pointers = new Map(); // pointerId -> {x, y}
-  let drag = null; // {moved}
+  // A finger never holds as still as a mouse: how far it may stray (px, from where it landed) and still be a tap.
+  const TAP_SLOP = { mouse: 4, touch: 12, pen: 8 };
+  const slop = (e) => TAP_SLOP[e.pointerType] ?? TAP_SLOP.mouse;
+  let drag = null; // {x0, y0, moved, trail: [{t, x, y}]}: moved = a pan or a pinch, so not a tap any more
   let pinch = null; // {dist, cx, cy}
   let lastTap = null; // {t, x, y}
   let pendingTap = 0;
 
   // A click on plain land: the municipality once hexes are big enough to aim at, the state on the far view.
   const opensMuni = () => w.grid.R * cam.scale >= MUNI_CLICK_RPX;
+
+  // The Brazilian hex a finger means: the one under it or, just off the coast or the border, the nearest within reach.
+  function landNear(mx, my) {
+    const at = cellAt(mx, my), own = w.raw.owner;
+    if (own[at] >= 0) return at;
+    for (const r of [5, 10, 15]) {
+      for (let k = 0; k < 12; k++) {
+        const c = cellAt(mx + r * Math.cos((k * Math.PI) / 6), my + r * Math.sin((k * Math.PI) / 6));
+        if (own[c] >= 0) return c;
+      }
+    }
+    return at;
+  }
 
   function hover(mx, my) {
     const city = hitCity(mx, my);
@@ -979,15 +1015,44 @@ async function main() {
     if (events.has("hover")) emitHover(cell, city || w.cityByCell.get(cell) || null, hitResource(mx, my), mx, my, lh);
   }
 
+  const twoFingers = () => {
+    if (pointers.size < 2) return null;
+    const [a, b] = [...pointers.values()];
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+  };
+  const pressCell = (cell) => {
+    if (cell === state.hoverCell) return;
+    state.hoverCell = cell;
+    requestDraw();
+  };
+  // Forget a pointer. The gesture goes on with the fingers that are left, measured afresh.
+  function release(id) {
+    if (!pointers.delete(id)) return false;
+    pinch = twoFingers();
+    if (gestureZoom && !pinch) { gestureZoom = false; requestDraw(); } // render the settled zoom
+    if (drag) drag.trail.length = 0;
+    if (!pointers.size) canvas.classList.remove("dragging");
+    return true;
+  }
+  function dropGesture() {
+    for (const id of [...pointers.keys()]) release(id);
+    drag = null;
+  }
+
   canvas.addEventListener("pointerdown", (e) => {
+    // The first finger of a gesture: any pointer still listed lost its "up" (iOS drops it when a system gesture, an
+    // alert or another app takes over). Left there, it would turn every tap and pan into half of a pinch.
+    if (e.isPrimary) dropGesture();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
     cam.stop();
-    if (pointers.size === 1) drag = { moved: 0 };
-    else if (pointers.size === 2) {
-      drag = { moved: 99 }; // a two-finger gesture is never a tap
-      const [a, b] = [...pointers.values()];
-      pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+    if (pointers.size === 1) {
+      drag = { x0: e.clientX, y0: e.clientY, moved: false, trail: [] };
+      if (e.pointerType !== "mouse") pressCell(cellAt(e.clientX, e.clientY)); // answer the finger at once: the tap itself waits for a double tap
+    } else {
+      if (drag) drag.moved = true; // a two-finger gesture is never a tap
+      pinch = twoFingers();
+      state.hoverCell = -1;
       hideTooltip();
     }
   });
@@ -1000,40 +1065,46 @@ async function main() {
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX;
     p.y = e.clientY;
-    if (pinch && pointers.size >= 2) {
+    if (pinch) {
       // Two pointers: zoom about their midpoint and pan with it.
-      const [a, b] = [...pointers.values()];
-      const dist = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-      if (pinch.dist > 0 && dist > 0) cam.zoomAt(cx, cy, dist / pinch.dist);
+      const now = twoFingers();
+      if (pinch.dist > 0 && now.dist > 0) cam.zoomAt(now.cx, now.cy, now.dist / pinch.dist);
       gestureZoom = true;
-      cam.panBy(cx - pinch.cx, cy - pinch.cy);
-      pinch = { dist, cx, cy };
+      cam.panBy(now.cx - pinch.cx, now.cy - pinch.cy);
+      pinch = now;
       moved();
       requestDraw();
       return;
     }
-    if (drag) {
-      drag.moved += Math.abs(dx) + Math.abs(dy);
-      if (drag.moved > 4) {
-        canvas.classList.add("dragging");
-        cam.panBy(dx, dy);
-        moved();
-        requestDraw();
-      }
+    if (!drag) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) <= slop(e)) return;
+      drag.moved = true;
+      if (e.pointerType !== "mouse") state.hoverCell = -1;
     }
+    canvas.classList.add("dragging");
+    cam.panBy(dx, dy);
+    drag.trail.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+    if (drag.trail.length > 12) drag.trail.shift();
+    moved();
+    requestDraw();
   });
   canvas.addEventListener("pointerup", (e) => {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (gestureZoom && pointers.size < 2) { gestureZoom = false; requestDraw(); } // render the settled zoom
-    if (pointers.size > 0) return;
-    canvas.classList.remove("dragging");
-    const wasTap = drag && drag.moved <= 4;
+    const trail = drag ? drag.trail.filter((q) => e.timeStamp - q.t < 90) : [];
+    if (!release(e.pointerId) || pointers.size > 0) return;
+    const tap = drag && !drag.moved ? drag : null;
     drag = null;
-    if (!wasTap) return;
-    const mx = e.clientX, my = e.clientY;
+    if (!tap) {
+      if (e.pointerType !== "mouse" && trail.length > 1) {
+        const a = trail[0], b = trail.at(-1), dt = Math.max(8, b.t - a.t) / 1000;
+        cam.fling((b.x - a.x) / dt, (b.y - a.y) / dt);
+        requestDraw();
+      }
+      return;
+    }
+    const mx = tap.x0, my = tap.y0; // where it landed: a finger rolls a little as it lifts
     const now = performance.now();
-    if (lastTap && now - lastTap.t < DOUBLE_MS && Math.hypot(mx - lastTap.x, my - lastTap.y) < 12) {
+    if (lastTap && now - lastTap.t < DOUBLE_MS && Math.hypot(mx - lastTap.x, my - lastTap.y) < 2 * slop(e) + 4) {
       // Double click / double tap: zoom in, never select.
       clearTimeout(pendingTap);
       lastTap = null;
@@ -1043,15 +1114,17 @@ async function main() {
       return;
     }
     lastTap = { t: now, x: mx, y: my };
-    // Resolve the target from the release position now; act once we know it was not a double click.
-    const cell = cellAt(mx, my);
+    // Resolve the target now; act once we know it was not a double click.
     const banner = hitCity(mx, my);
+    const cell = !banner && e.pointerType !== "mouse" ? landNear(mx, my) : cellAt(mx, my);
     const lh = banner ? null : hitLayer(mx, my); // a layer's site wins over the city tile under it, not its banner
-    const city = banner || w.cityByCell.get(cell);
+    // Far out a city's hex is two pixels wide and not drawn: a finger that lands on one means the state around it.
+    const city = banner || (e.pointerType === "mouse" || opensMuni() ? w.cityByCell.get(cell) : null);
     const owner = cell >= 0 ? w.raw.owner[cell] : -1;
     const resource = hitResource(mx, my);
     clearTimeout(pendingTap);
     pendingTap = setTimeout(() => {
+      if (e.pointerType !== "mouse") pressCell(-1);
       // Extensions (e.g. a mode) may take the click: a "mapclick" handler that returns true consumes it.
       const ev = {
         cell, city: city || null, resource, state: owner >= 0 ? owner : null, muni: owner >= 0 ? world.county[cell] : null, x: mx, y: my, pointerType: e.pointerType,
@@ -1073,22 +1146,21 @@ async function main() {
       if (modes.mode && layerClick()) return;
       if (city) selectCity(city);
       else if (owner >= 0 && opensMuni() && world.county[cell] >= 0) {
-        if (world.county[cell] !== state.selectedMuni) selectMuni(world.county[cell], { fly: isMobile() });
+        if (world.county[cell] !== state.selectedMuni) selectMuni(world.county[cell], { fly: isSmall() });
       } else if (owner >= 0) {
-        // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
-        if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
+        // On phones the panel would hide the state, so bring it into the visible part of the map.
+        if (owner !== state.selectedState) selectState(owner, { fly: isSmall() });
       } else if (hasSelection()) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.
     hideTooltip();
   });
-  canvas.addEventListener("pointercancel", (e) => {
-    pointers.delete(e.pointerId);
-    pinch = null;
-    if (gestureZoom) { gestureZoom = false; requestDraw(); }
-    drag = null;
-    canvas.classList.remove("dragging");
-  });
+  const lost = (e) => { if (release(e.pointerId) && !pointers.size) { drag = null; state.hoverCell = -1; requestDraw(); } };
+  canvas.addEventListener("pointercancel", lost);
+  canvas.addEventListener("lostpointercapture", lost); // after a normal "up" the pointer is already gone
+  window.addEventListener("blur", dropGesture);
+  // iOS Safari zooms the page itself when a finger of a pinch lands on a panel or a button; the map is what should zoom.
+  for (const t of ["gesturestart", "gesturechange"]) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   canvas.addEventListener("pointerleave", () => {
     if (pointers.size) return;
     state.hoverCell = -1;

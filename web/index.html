@@ -58,10 +58,15 @@
       <div id="lens-quick" class="lens-quick"></div>
       <button id="btn-lenses" class="lens-btn lens-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="lens-picker"></button>
     </div>
+    <div id="map-controls" class="map-controls" role="group" aria-label="Controles do mapa" data-en-aria-label="Map controls">
+      <button id="btn-zoom-in" class="mc-btn" type="button" aria-label="Aproximar" data-en-aria-label="Zoom in"></button>
+      <button id="btn-zoom-out" class="mc-btn" type="button" aria-label="Afastar" data-en-aria-label="Zoom out"></button>
+      <button id="btn-zoom-home" class="mc-btn" type="button" aria-label="Ver o Brasil inteiro" data-en-aria-label="Show all of Brazil"></button>
+      <button id="btn-minimap" class="mc-btn" type="button" aria-pressed="false" aria-controls="minimap-wrap" aria-label="Mostrar o minimapa" data-en-aria-label="Show the minimap"></button>
+    </div>
   </div>
 
   <div id="minimap-wrap" class="panel"><canvas id="minimap" aria-label="Minimapa: clique para ir direto" data-en-aria-label="Minimap: click to jump" role="img"></canvas></div>
-  <button id="btn-minimap" class="panel minimap-toggle" aria-pressed="false" aria-controls="minimap-wrap" aria-label="Mostrar o minimapa" data-en-aria-label="Show the minimap"></button>
 
   <div id="search-results" class="panel search-results" role="listbox" aria-label="Resultados da busca" data-en-aria-label="Search results" hidden></div>
   <div id="share-pop" class="panel share-pop" role="dialog" aria-label="Compartilhar" data-en-aria-label="Share" hidden></div>

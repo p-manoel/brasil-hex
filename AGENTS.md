@@ -11,6 +11,7 @@ JavaScript modules draw it on a canvas. Fork of `usaciv` (MIT), so some names ar
 | Question | Read |
 |---|---|
 | Why is it done this way? What are the limits of a number? | `docs/DECISIONS.md`: read it before changing geography, a statistic or its wording |
+| What data exists, where is it shown, and what is missing for the president game? | `docs/DATA_INDEX.md`: start here to find a dataset |
 | What is in a data file, field by field? Pipeline and browser conventions | `docs/DATA_CONTRACTS.md`, the only binding contract |
 | Where does the data come from, under which licence? | `docs/SOURCES.md` |
 | Which icon ids exist? | `docs/ICONS.md` |
@@ -77,7 +78,7 @@ Worked example: commits `7f2a25b` (violence data, map and panels) and `b18c441` 
 6. **Checks:** `MUNI_KEYS`, `ECON_KEYS` and `LENS_IDS` in `pipeline/check.py`, `IDS` in `tests/test_lenses_br.py`, and a test
    that ties a total to the published one. A lens with a new kind of formula also goes in `PICK`
    (`tests/make_lens_fixture.py`); then run `.venv/bin/python -m tests.make_lens_fixture`.
-7. **Documents:** the field in `docs/DATA_CONTRACTS.md`; the choice and its limits in `docs/DECISIONS.md`.
+7. **Documents:** the field in `docs/DATA_CONTRACTS.md`; the subject in `docs/DATA_INDEX.md`; the choice and its limits in `docs/DECISIONS.md`.
 
 Done when a known place's figure matches the publisher's own table, a city of several municipalities equals their sum,
 `check` reports 0 fail and both test suites pass. Commit the rebuilt `web/data` with the code.

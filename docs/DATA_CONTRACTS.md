@@ -39,6 +39,7 @@ only binding contract. Change a shape here first, then on both sides. The reason
 | `flights`, `reservoirs`, `disasters`, `works`, `prisons` | same names | when their switch goes on, or with the first place panel (`prisons`: city or municipality) |
 | `state_gov` | same name | with the first state panel, or its Almanac page |
 | `congress`, `bills` | power | `congress` with the first state panel, the "Brazil in 2027" panel or its Almanac page; `bills` with its Almanac page |
+| `powers`, `ministries`, `acts`, `positions`, `amendments` | government | with their Almanac pages (`powers` has two) |
 
 `check` requires world, weights, munis, cities, states, nation, lenses and sources; the others are optional (a missing
 file loads as null).
@@ -109,7 +110,7 @@ and so does its `people` column (largest remainder). `people` comes from the Cen
 boundaries), `median_age`, `income_pc`, `income_mass`, `gdp`, `gdp_pc`, `gap`, `gap_reason`, `workers`,
 `uninsured_workers`, `bolsa_familias`, `households`, `sewage`, `net_homes`, `internet`, `adults25`, `degree`, `pop15`,
 `literate`, `commuters`, `commute_long`, `beds`, `fires`, `violent_deaths`,
-`attempted_killings`, `undetermined_deaths`, `transport_deaths`, `births`, `infant_deaths` (three-year sums, 2023–2025), `doctors`, `dengue_{2024,2025}`, `water_in`, `water_lost`, `water_used`, `sewage_treated` (thousand m³, 2025; null = no usable answer), `enrol_public`, `full_time_public` (2025, by school), `net_4g`, `net_5g` (residents covered, 2026), `fpm`, `fundeb` (reais, 2025), `iptu`, `iss`, `itbi`, `federal_tax` (reais collected, 2025), `icms_pc` (reais per resident of the **state**, the same on all its municipalities), `prison_crowding` (prisoners per 100 places in all prisons of the **state**, 31/12/2025, the same way), `gov_votes` (0 to 1: share of the votes of the **state's** federal deputies cast as the government asked, contested roll calls of 2023 to 2026, the same way), `credit_grade` (0 A+, 1 A, 2 B+, 3 B, 4 C, 5 D; null = no grade, never a bad one), `town_debt`, `town_revenue` (reais to the thousand; consolidated debt and net current revenue), `spend_share`, `cash_share` (%, null without a grade; `cash_share` can be negative), `jobs_net` (formal jobs created minus lost in 12 months, can be negative), `amendments` (reais paid to town halls in 2025; null in Brasília and Fernando de Noronha), `child_literacy`, `child_literacy_goal` (0–100; 2025 result and 2030 goal; `mean`), `cleared` (km², 2021–2025), `temp`, `warm`, `cold` (°C) and `rain` (mm a year), 1970–2000 at the seat (`mean`), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `voters`, `turnout`, `fed_lead`, `gov_lead` (index of the leading party in the categories of the party lenses), `fed_share`, `gov_share` (its percentage of valid votes), `pres_13`, `pres_22` (2026 presidential runoff), `race_{white,black,mixed,asian,indigenous}`,
+`attempted_killings`, `undetermined_deaths`, `transport_deaths`, `births`, `infant_deaths` (three-year sums, 2023–2025), `doctors`, `dengue_{2024,2025}`, `water_in`, `water_lost`, `water_used`, `sewage_treated` (thousand m³, 2025; null = no usable answer), `enrol_public`, `full_time_public` (2025, by school), `net_4g`, `net_5g` (residents covered, 2026), `fpm`, `fundeb` (reais, 2025), `iptu`, `iss`, `itbi`, `federal_tax` (reais collected, 2025), `icms_pc` (reais per resident of the **state**, the same on all its municipalities), `prison_crowding` (prisoners per 100 places in all prisons of the **state**, 31/12/2025, the same way), `gov_votes` (0 to 1: share of the votes of the **state's** federal deputies cast as the government asked, contested roll calls of 2023 to 2026, the same way), `approval` (0 to 1: share of the **state's** voters who approve of the federal government in a poll of December 2026, the same way), `labour_force`, `unemployed` (residents, 2022), `favela` (residents, 2022; 0 = none mapped), `public_schools`, `schools_offline` (2025; the second is part of the first), `floods` (records from 1991 to 2025; 0 = none on file), `credit_grade` (0 A+, 1 A, 2 B+, 3 B, 4 C, 5 D; null = no grade, never a bad one), `town_debt`, `town_revenue` (reais to the thousand; consolidated debt and net current revenue), `spend_share`, `cash_share` (%, null without a grade; `cash_share` can be negative), `jobs_net` (formal jobs created minus lost in 12 months, can be negative), `amendments` (reais paid to town halls in 2025; null in Brasília and Fernando de Noronha), `child_literacy`, `child_literacy_goal` (0–100; 2025 result and 2030 goal; `mean`), `cleared` (km², 2021–2025), `temp`, `warm`, `cold` (°C) and `rain` (mm a year), 1970–2000 at the seat (`mean`), `ideb_{early,late,high}` (scores 0–10, 2025; `mean`), `voters`, `turnout`, `fed_lead`, `gov_lead` (index of the leading party in the categories of the party lenses), `fed_share`, `gov_share` (its percentage of valid votes), `pres_13`, `pres_22` (2026 presidential runoff), `race_{white,black,mixed,asian,indigenous}`,
 `royalties` (reais, 2025), `garimpo_ha`, `mined_ha` (hectares, 2025), `federal_town`, `inss_paid` (2024), `bolsa_paid`, `federal_money` (their sum; reais), `fiscal_return` (reais received per real of federal tax paid in the
 **state**, the same on all its municipalities), `exports` (US dollars, 2025; 0 = no company there exported), `poor`, `very_poor`, `income_base` (people, 2022), `units` (military units on a partial list: 0 = none on it), `defence` (category,
 `DEFENCE_CATS` in `lenses.py`: 0 none, 1 military unit, 2 border strip, 3 strip with a unit, 4 twin city), `future_{temp,warm,rain,dry,agree}` (change to 2041–2060 at the seat: °C, °C, %, %, share of the models),
@@ -123,8 +124,7 @@ pupils, 2025), `outage_hours`, `outage_times`, `outage_hours_all` (per customer,
 `industry`, `offices` or null.
 
 `munis_more.json`: `j_<section>` (residents working, by CNAE section), `f_<section>` (formal jobs),
-`formal_wages`, `va_{total,agro,industry,services,public}` (GDP 2021; value added may be negative), income median, labour
-force, unemployment, military, tenure, water network, education levels, `age_0` … `age_85` (without `age_15`), graduate programmes,
+`formal_wages`, `va_{total,agro,industry,services,public}` (GDP 2021; value added may be negative), income median, military, tenure, water network, education levels, `age_0` … `age_85` (without `age_15`), graduate programmes,
 undergraduate enrolment, `border`, `border_line`, `twin` (1 or 0), `crop_*` and `herd_*`. `app.loadCounties()` merges its columns into `app.munis`.
 
 ## votes-<uf>.json
@@ -168,8 +168,8 @@ and `domain` is `[0, n-1]`), `strength` (a column of percentages: the category's
 `w` is the `people` weight; `ratio`, `mean` and `density` may say `"w":"area"` (the fires and clearing lenses do, so empty land has
 values). Columns a calc reads must be numbers or null. Ids: density, growth, age, race, tier, income, gdp_pc, gap,
 informality, bolsa_familia, transfers, icms, own_taxes, federal_taxes, degree, literacy, ideb, child_literacy, full_time, internet, mobile_5g, sewage, sewage_treated, water_loss, commute, beds, infant_mortality, doctors,
-dengue, violent_deaths, undetermined_deaths, transport_deaths, prison_crowding, president, turnout, governor, deputies, gov_votes, religion, biome, temperature, rain, natural, farmland, loss,
-clearing, fires, royalties, garimpo, federal_money, fiscal_return, exports, poverty, future_heat, future_rain, defence, bolsa_jobs, bpc, pe_de_meia, mcmv, quilombola, foreigners, rural_credit, dropout, crashes, women_violence, outages. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
+dengue, violent_deaths, undetermined_deaths, transport_deaths, prison_crowding, president, turnout, governor, deputies, gov_votes, approval, religion, biome, temperature, rain, natural, farmland, loss,
+clearing, fires, royalties, garimpo, federal_money, fiscal_return, exports, poverty, future_heat, future_rain, defence, bolsa_jobs, bpc, pe_de_meia, mcmv, quilombola, foreigners, rural_credit, dropout, crashes, women_violence, outages, unemployment, mcmv_pending, schools_offline, favela, floods. `web/js/lensEngine.js` computes them; `pipeline/build/lenses.py: hex_values` is its Python twin, and a shared test
 compares the two. Domains are the 2nd–98th percentiles of hex values; `sewage_treated` can pass 1, so its domain stops at 1.
 
 ## Yields and the economic shape
@@ -431,8 +431,23 @@ Public-money figures that looked odd, with what the review found (`docs/DECISION
 - `assemblies{UF:[seats of the governor's party, seats]}`; `councils{councils, councillors, both, median, majority, none}`: the share of the mayor's party in the `both` places with a mayor and a council.
   The seats of each assembly and council are in `votes-<uf>.json`.
 
+`approval` in `congress.json` is the poll behind the column of the same name: `{poll, start, end, interviews, margin:[low, high], url, nation:[approve, disapprove], states:{uf: approve}}`, in whole percent. It is private, not official.
+
 `bills.json`: `{"version", "sources", "day", "majorities", "groups":[{id, name(_en)}], "bills":[{house, kind, number, year, last, group, passed, majority, name(_en), url|null}]}`. `kind` is PEC, PLP, PL or PDL; `passed` is the
 house that already approved it, `both` when it came back with changes, or null; `majority` is `simple` or a key of `majorities`. The texts are written by hand in `pipeline/data/bills_br.json`; the build stops when a selected bill has none.
+
+## powers.json, ministries.json, acts.json, positions.json and amendments.json
+
+What a president governs with, from `pipeline/build/government.py`. Each loads when its Almanac page opens (`web/js/ui/government.js`). All have `version` and `sources`. Money is in whole reais.
+
+- `powers.json` (hand-written, `pipeline/data/powers_br.json`): `groups:[{id, name(_en)}]`, `powers:[{id, group, art, needs, name(_en), how(_en), limit(_en)}]`, `laws:[{id, kind, number, year, url, ministries:[id], name(_en), says(_en), change(_en)}]`.
+  `art` is the article of the Constitution, or a law when it starts with LC. `needs` is `alone`, `senate`, `congress` or `never`; `kind` is `LC` (complementary law) or `Lei`.
+- `ministries.json`: `year`, `day`, `nation:{total, debt}`, `budgets:{code:{total, groups:{staff|debt|running|investment|lending|reserve: money}, of:[ministry id]}}`, `ministries:[{id, short, name(_en), does(_en), duties:[{name(_en)}], art, budget, bodies:[[short, name, kind]], actions:[{name(_en), fixed, money}]}]`.
+  `money` and `total` are `[approved, in force, committed, paid]`. A budget with more than one id in `of` is shared and must not be counted once per ministry. `art` is the article of Law 14.600 (null: the text is outside it); `kind` is `company`, `foundation` or `agency`.
+- `acts.json`: `day`, `measures:{rules, credits, open}`, `vetoes:{years, open}`, `authors:{years, bills:{PL|PLP|PEC:{deputies|senate|president|courts|others:[presented, already law]}}}`. `rules`, `credits` and `years` are `{year:{result: n}}`; a result that did not happen is absent.
+  Measures end as `law`, `lapsed`, `rejected`, `revoked` or `open`; vetoes as `kept`, `partly`, `overturned`, `moot` or `open`. `measures.open:[{number, year, date, until, credit, money|null, name(_en)}]`, `vetoes.open:[{number, year, date, total, name(_en)}]` (`total`: the whole bill was vetoed).
+- `positions.json`: `years`, `listed`, `subjects:[{id, name(_en), votes, nation:[with the government, counted], party:{name:[with, counted]}}]`. A party with fewer than `listed` votes in a subject is absent from it. A roll call can be in several subjects: never add them up.
+- `amendments.json`: `years`, `kinds:{year:{direct|individual|state|committee:[committed, paid]}}`, `subject_year`, `subjects:[{name(_en), money:[committed, paid], kinds:{kind: committed}}]`, `party_years:[first, last]`, `parties:[[name|null, committed, paid]]` (individual ones only).
 
 ## sources.json
 
@@ -482,6 +497,8 @@ sha256, bytes}]}]`
   "mayors", "councils"}`: every vote, before the builder cuts the lists
 - `camara_votes`, `senado_votes`: `{"years":{year:{roll_calls, guided, all, contested}}}`, where `all` and `contested` are `{votes, nation, party, uf}` with `[as asked, counted]` pairs (`pipeline/sources/_votes.py`); the Chamber adds
   `left_out:[roll call]`, the Senate `secret`, `senators:[{uf, name, party}]` (term to 2031) and `bills`. `camara_bills`: `{"day", "bills":[{house, id, kind, number, year, last, official}]}`
+- `camara_themes`: `{"subjects":{id:{votes, nation, party}}}`; `camara_authors`: `{"day", "years", "bills":{kind:{author:[presented, law]}}}`; `congress_acts`: `{"day", "measures":[{number, year, date, decided, result, changed, credit, money, official}], "vetoes":[{number, year, date, result, total, subject}]}`
+- `federal_budget`: `{"year", "day", "bodies":{code:{name, total, groups, bodies, actions, titles}}}`; `siorg`: `{"day", "bodies":{code:{name, short, bodies:[[short, name, kind]]}}}`; `amendment_kinds`: `{"years", "subject_year", "kinds", "subjects", "parties"}`, rows ending in committed and paid; `approval_poll`: the poll, with `states`
 - `_world` (made by `world`): `gridId, owner, county, water, cover, biome, pct, states, counties, pairs{cell, muni, area,
   people}` with fractional weights.
 

@@ -307,6 +307,23 @@ details.votes[open] { padding-bottom: 8px; }
 .pw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
 .pw-bill { padding: 6px 0; border-bottom: 1px solid rgba(201,164,92,.2); }
 .pw-bill p { margin: 0; }
+.gv-tag { display: inline-block; padding: 0 6px; border: 1px solid currentColor; border-radius: 8px; font: normal 10.5px/16px var(--sans); white-space: nowrap; color: var(--ink-dim); }
+.gv-tag.alone { color: #9fd0a0; }
+.gv-tag.senate, .gv-tag.congress { color: var(--gold-bright); }
+.gv-tag.never { color: #e2a08c; }
+.gv-list { border-top: 1px solid rgba(201,164,92,.2); }
+.gv-list .gv-min { border-bottom: 1px solid rgba(201,164,92,.2); }
+.gv-list .gv-min > summary { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13.5px; color: var(--ink); }
+.gv-list .gv-min > summary .num { white-space: nowrap; color: var(--gold-bright); }
+.gv-list .gv-min[open] { padding-bottom: 10px; }
+.gv-list ul { margin: 4px 0; padding-left: 18px; }
+.tbl-x { overflow-x: auto; }
+#pedia-body .gv-grid td, #pedia-body .gv-grid th { white-space: nowrap; }
+#pedia-body .gv-grid td:first-child, #pedia-body .gv-grid th:first-child { position: sticky; left: 0; background: #16212d; }
+.gv-grid .g0 { background: rgba(196,92,70,.55); }
+.gv-grid .g1 { background: rgba(196,92,70,.28); }
+.gv-grid .g3 { background: rgba(86,150,170,.28); }
+.gv-grid .g4 { background: rgba(86,150,170,.55); }
 .stat-note.vr-sub { margin: 6px 0 2px 12px; }
 .vote-bar { display: flex; gap: 2px; height: 8px; margin: 4px 0; border-radius: 3px; overflow: hidden; }
 .vote-row .stat-row .sl > :first-child { display: inline-block; flex: none; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--c); color: transparent; overflow: hidden; }

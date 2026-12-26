@@ -99,6 +99,12 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `l-bpc` — person with a walking stick, and a coin
 - `l-pe_de_meia` — sock with a coin
 - `l-mcmv` — two small houses
+- `l-mcmv_pending` — a house inside its scaffolding
+- `l-unemployment` — a briefcase with an empty circle over it
+- `l-schools_offline` — a schoolhouse under a struck-out signal
+- `l-favela` — small houses stacked up a hillside
+- `l-approval` — a thumb up
+- `l-floods` — a house standing in the water
 - `l-quilombola` — drum
 - `l-foreigners` — suitcase with a globe
 - `l-rural_credit` — sprout growing out of a coin

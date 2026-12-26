@@ -1,0 +1,11 @@
+{
+ "about": "Typed by hand from the press report in url, and compared with a second one (exame.com) for the eight states it gives. A private opinion poll, not an official figure: share of adults who approve of the federal government of December 2026. nation is [approve, disapprove].",
+ "poll": "Genial/Quaest",
+ "start": "2026-12-16",
+ "end": "2026-12-20",
+ "interviews": 25786,
+ "margin": [2, 3],
+ "url": "https://jovempan.com.br/politica/quaest-47-aprovam-governo-lula-e-45-desaprovam-veja-dados-por-estado/",
+ "nation": [47, 45],
+ "approve": {"AC": 37, "AL": 54, "AM": 54, "AP": 50, "BA": 61, "CE": 61, "DF": 44, "ES": 43, "GO": 40, "MA": 67, "MG": 44, "MS": 42, "MT": 41, "PA": 53, "PB": 63, "PE": 64, "PI": 73, "PR": 35, "RJ": 43, "RN": 62, "RO": 34, "RR": 27, "RS": 37, "SC": 27, "SE": 62, "SP": 40, "TO": 53}
+}

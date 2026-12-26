@@ -725,6 +725,36 @@ const RAW = {
     bg: '#8a5a1c',
     paths: [F('M1.600 12.600L7 7.400l5.400 5.200v8.600H1.600Z'), T('M12.800 9.200L17.600 4.800l4.800 4.400v12H13.800v-9.200Z'), D('M5.600 21v-4.600h2.800V21M17 21v-4.600h2.600V21', 1.3)],
   },
+  'l-mcmv_pending': {
+    // a house still inside its scaffolding
+    bg: '#7a4a6a',
+    paths: [F('M5.600 11.400L12 5.600l6.400 5.800v9.800H5.600Z'), D('M10 21v-5.600h4V21', 1.4), S('M2.600 3v18.800M21.400 3v18.800M2.600 8.600h5M16.400 8.600h5M2.600 15h2.600M18.800 15h2.600', 1.7)],
+  },
+  'l-unemployment': {
+    // a briefcase with an empty circle over it
+    bg: '#7a3434',
+    paths: [F('M2 8.400h15.600v11.400H2Z'), S('M6.800 8V5.400h6V8', 2), D('M2 13h15.600', 1.4), T(circle(18, 16.400, 4.600) + circle(18, 16.400, 2.200))],
+  },
+  'l-schools_offline': {
+    // a schoolhouse under a struck-out signal
+    bg: '#34507a',
+    paths: [F('M3 21.400v-7.800l9-4.600 9 4.600v7.800Z'), D('M10 21.400v-4.800h4v4.800', 1.4), S('M7.400 5.800a7 7 0 0 1 9.200 0', 1.9), S('M7 1.800l10 7', 1.9)],
+  },
+  'l-favela': {
+    // small houses stacked up a hillside
+    bg: '#8a4a2c',
+    paths: [F('M1.600 15.600h6.800v6H1.600ZM9 11.600h6.400v10H9Z'), T('M16 6.800h6.400v14.800H16ZM5.200 9.800h3.200v5.200H5.200Z'), D('M4 18h2M11 14.400h2.200M11 18h2.200M18 10h2.200M18 14h2.200M18 18h2.200', 1.4)],
+  },
+  'l-approval': {
+    // a thumb up
+    bg: '#2c5a72',
+    paths: [T('M2.600 10.800h4v10.400h-4Z'), F('M7.800 11l4.200-8.600c2 0 3 1.200 2.600 3.200l-.8 3.800h5.400c1.600 0 2.600 1.200 2.200 2.800l-1.800 7.200c-.4 1.200-1.200 1.800-2.400 1.800H7.800Z')],
+  },
+  'l-floods': {
+    // a house standing in the water
+    bg: '#1f5a78',
+    paths: [F('M5.400 9.200L12 3.200l6.600 6v5.400H5.400Z'), S(WAVES(17.4), 1.9), S(WAVES(21.2), 1.9)],
+  },
   'l-quilombola': {
     // a drum
     bg: '#7a3f1c',

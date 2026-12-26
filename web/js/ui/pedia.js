@@ -8,6 +8,7 @@ import { formatLensNumber } from "./lenses.js";
 import { creditHtml } from "../app/help.js";
 import { T, tx } from "../i18n.js";
 import { billsPage, congressPage } from "./power.js";
+import { actsPage, amendmentsPage, lawsPage, ministriesPage, positionsPage, powersPage } from "./government.js";
 import { payrollPage } from "./payroll.js";
 import { spendingPage } from "./spending.js";
 import { auditPage } from "./audit.js";
@@ -33,7 +34,7 @@ export function initPedia(data) {
   let outlook = null; // outlook.json, loaded when its page first opens
   let stateGov = null; // state_gov.json, loaded when its page first opens
   let asked = null; // the cases that a panel or a mark on the map opened the Points of attention page for
-  const power = {}; // congress.json, bills.json, spending.json, payroll.json and audit.json, each loaded when its page first opens
+  const power = {}; // the files of the pages in FILE, each loaded when its page first opens
   const events = {}; // the files of the event layers, loaded when their page first opens
   let restoreFocus = null;
 
@@ -42,13 +43,16 @@ export function initPedia(data) {
   const failed = new Set(); // the pages whose file did not arrive
   const loading = (name) => (failed.has(name) ? `<p role="alert">${T("Não foi possível carregar.", "Could not load.")} <button type="button" class="yr-more" data-page="${name}">${T("Tentar de novo", "Try again")}</button></p>`
     : `<p class="muted">${T("Carregando…", "Loading…")}</p>`);
+  const FILE = { congress: "congress", bills: "bills", spending: "spending", payroll: "payroll", audit: "audit", powers: "powers", laws: "powers", ministries: "ministries", acts: "acts", positions: "positions", amendments: "amendments" }; // page → file
   const loadPower = (name) => {
-    if (power[name] || !data.loadData) return;
+    const file = FILE[name];
+    if (power[file] || !data.loadData) return;
     const draw = () => { if (page === name) body.innerHTML = pages[name][1](pages[name][0]); };
     failed.delete(name);
     draw();
-    data.loadData(name).then((d) => { if (!d) throw new Error(name); power[name] = d; draw(); }).catch(() => { failed.add(name); draw(); });
+    data.loadData(file).then((d) => { if (!d) throw new Error(file); power[file] = d; draw(); }).catch(() => { failed.add(name); draw(); });
   };
+  const fromFile = (name, ic, fb, html) => (title) => `${h2(ic, fb, title)}${power[FILE[name]] ? html(power[FILE[name]]) : loading(name)}`;
 
   const pages = {
     about: [T("Sobre o mapa", "About this map"), (title) => `
@@ -79,6 +83,12 @@ export function initPedia(data) {
       / or ⌘K to search · L to cycle lenses · R to show or hide resources · ? for all shortcuts · Esc to close.</p>
       <p>The address bar always holds a link to what you're looking at. Use <i>Share</i> to copy it or to download a picture.</p>`)}
       <h4>${T("Crédito", "Credit")}</h4><p>${creditHtml()}</p>`],
+    powers: [T("Poderes do presidente", "The president's powers"), fromFile("powers", "l-president", "🖋️", powersPage)],
+    ministries: [T("Ministérios e orçamento", "Ministries and budget"), fromFile("ministries", "i-public_admin", "🏛️", ministriesPage)],
+    laws: [T("Leis que o governo segue", "Laws the government follows"), fromFile("laws", "l-governor", "⚖️", lawsPage)],
+    acts: [T("Medidas provisórias e vetos", "Provisional measures and vetoes"), fromFile("acts", "l-deputies", "📜", actsPage)],
+    positions: [T("Como cada partido vota", "How each party votes"), fromFile("positions", "l-gov_votes", "🤝", positionsPage)],
+    amendments: [T("Emendas parlamentares", "Budget amendments"), fromFile("amendments", "l-amendments", "💰", amendmentsPage)],
     yields: [T("Rendimentos", "Yields"), (title) => `
       ${h2("y-production", "⚙️", title)}
       <p>${T(`Seis medidas reais resumem cada lugar. Produção e Cultura contam <i>moradores</i> que trabalham em certas atividades, onde moram.
@@ -631,13 +641,14 @@ export function initPedia(data) {
     body.innerHTML = pages[page][1](pages[page][0]);
     body.scrollTop = 0;
     if (page === "events") loadEvents();
-    if (page === "congress" || page === "bills" || page === "payroll" || page === "spending" || page === "audit") loadPower(page);
+    if (FILE[page]) loadPower(page);
     if (page === "stategov" && !stateGov && data.loadData) data.loadData("state_gov").then((d) => { stateGov = d; if (d && page === "stategov") body.innerHTML = pages.stategov[1](pages.stategov[0]); }, () => {});
     if (page === "outlook" && !outlook && data.loadData) data.loadData("outlook").then((d) => { outlook = d; if (d && page === "outlook") body.innerHTML = pages.outlook[1](pages.outlook[0]); }, () => {});
     nav.querySelectorAll("button").forEach((b) => {
       const on = b.dataset.page === page;
       b.classList.toggle("active", on);
       b.setAttribute("aria-current", on ? "page" : "false");
+      if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
   };
   nav.innerHTML = `<div class="hd">${T("Almanaque", "Almanac")}</div>` + Object.entries(pages).map(([p, [title]]) => `<button data-page="${p}">${esc(title)}</button>`).join("");

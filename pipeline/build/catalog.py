@@ -25,6 +25,7 @@ LICENSE_EN = {
     "Domínio público (governo dos EUA)": "Public domain (US government)",
     "Domínio público": "Public domain",
     "ODbL": "ODbL", "CC BY": "CC BY", "CC BY 4.0": "CC BY 4.0", "CC BY-SA 4.0": "CC BY-SA 4.0",
+    "Pesquisa de opinião divulgada pela imprensa (citar o instituto)": "Opinion poll published in the press (cite the pollster)",
     "Uso não comercial, sem redistribuição": "Non-commercial use, no redistribution",
 }
 # Vintages are written once, in either language, by the sources: (text, pt, en), applied in order.

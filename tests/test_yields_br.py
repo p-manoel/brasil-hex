@@ -149,7 +149,8 @@ def test_new_municipality_travels_with_its_values(data):
     assert [v.pop(k) for k in ("temp", "warm", "cold", "rain")] == [23.7, 31.9, 12.9, 1817]  # its own seat
     assert [v.pop(k) for k in ("enrol_public", "full_time_public", "net_4g", "net_5g")] == [1735, 1, None, None]  # schools: in the national share; Anatel has no row for it
     assert [v.pop(k) for k in ("water_in", "water_lost", "water_used", "sewage_treated")] == [269.7, 27.73, 231.23, 0]  # the nation has the ministry's row
-    assert v.pop("prison_crowding") is None and v.pop("gov_votes") is None and v.pop("judge_pay") is None  # figures of the state
+    assert v.pop("prison_crowding") is None and v.pop("gov_votes") is None and v.pop("judge_pay") is None and v.pop("approval") is None  # figures of the state
+    assert [v.pop(k) for k in ("favela", "labour_force", "unemployed", "floods", "public_schools", "schools_offline")] == [None] * 4 + [7, 0]  # schools: in the national share
     assert v.pop("town_staff") == 115  # in payroll.json's totals
     assert [v.pop(k) for k in ("federal_town", "bolsa_paid", "future_temp", "future_warm", "future_rain", "future_dry", "future_agree")] == [13_365_973, 48_405, 2.32, 3.36, -1.4, None, 0.71]
     nothing = ("royalties", "garimpo_ha", "mined_ha", "inss_paid", "federal_money", "fiscal_return", "exports", "poor", "very_poor", "income_base", "border", "border_line", "twin", "units", "defence")

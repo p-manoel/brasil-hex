@@ -11,6 +11,7 @@ Two kinds of job count live side by side and are never mixed or subtracted:
 from __future__ import annotations
 
 import math
+from collections import Counter
 from functools import lru_cache
 
 import numpy as np
@@ -24,11 +25,11 @@ INTERIMS = ["_world", "sidra", "sidra_br", "ibge_localidades", "ibge_sedes", "re
             "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
             "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
             "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola",
-            "sicor", "inep_flow", "aneel_outages", "prf", "women_violence", "foreigners"]
+            "sicor", "inep_flow", "aneel_outages", "prf", "women_violence", "foreigners", "disasters", "approval_poll"]
 OPTIONAL = {"inep", "cnes", "bolsa", "inpe_fires", "sinesp", "sim", "ideb", "tse", "tse_votes", "infant", "doctors", "dengue", "transfers", "siconfi", "receita", "child_literacy", "prodes", "worldclim", "capag", "caged", "amendments", "ibge_econ",
             "sinisa", "school_census", "census_city", "anatel", "city_rules", "sisdepen", "camara_votes", "siconfi_payroll", "munic", "elected_pay", "dadosjusbr",
             "cfem", "mapbiomas_mined", "federal_transfers", "inss", "bolsa_paid", "comex_muni", "ibge_border", "military_units", "census_gini", "worldclim_future", "bpc", "pe_de_meia", "mcmv", "quilombola",
-            "sicor", "inep_flow", "aneel_outages", "prf", "women_violence", "foreigners"}
+            "sicor", "inep_flow", "aneel_outages", "prf", "women_violence", "foreigners", "disasters", "approval_poll"}
 
 CITY_TIERS = {"1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B"}
 CITY_MIN_POP = 100_000
@@ -264,6 +265,10 @@ class Base:
         c["icms_pc"] = self._state_icms()
         c["prison_crowding"] = self._state_prisons()
         c["gov_votes"] = self._state_deputies()
+        c["approval"] = self._state_approval()
+        c["favela"] = take("census_city", "favela", math.nan)
+        c["public_schools"], c["schools_offline"] = take("school_census", "public_schools", math.nan), take("school_census", "no_internet", math.nan)
+        c["floods"] = self._floods()
         for k in IDEB_STAGES:  # no published score is unknown
             c[f"ideb_{k}"] = take("ideb", k, math.nan)
         c["child_literacy"], c["child_literacy_goal"] = take("child_literacy", "2025", math.nan), take("child_literacy", lambda r: r["goals"]["2030"], math.nan)
@@ -376,6 +381,19 @@ class Base:
             mine = [y["contested"]["uf"].get(abbr, [0, 0]) for y in years]
             out[uf == abbr] = round(sum(a for a, _ in mine) / sum(n for _, n in mine), 3)
         return out
+
+    def _state_approval(self) -> np.ndarray:
+        """Share of a state's adults who approve of the federal government in a poll, repeated for its municipalities (see sources/approval_poll.py)."""
+        states = (optional("approval_poll") or {"states": {}})["states"]
+        return np.array([states[uf] / 100 if uf in states else math.nan for uf in self.uf])
+
+    def _floods(self) -> np.ndarray:
+        """Flood records sent to the civil defence since 1991. A municipality without one has none on file: 0."""
+        data = optional("disasters")
+        if data is None:
+            return np.full(len(self.codes), math.nan)
+        n = Counter(code for code, _, kind, *_ in data["records"] if data["group_of"][kind] == "flood")
+        return np.array([n[c] for c in self.codes], float)
 
     def _state_judges(self) -> np.ndarray:
         """Average monthly pay, base and extras, of the judges of the state's court in 2025, repeated for its municipalities. Unknown where the year cannot be compared."""

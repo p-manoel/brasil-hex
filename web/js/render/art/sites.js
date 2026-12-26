@@ -6,6 +6,7 @@
 //   drawPlaque(ctx, text, x, y, {kind, sub, scale})              screen-space name plate (css px)
 import { bucketPx, deviceScale, getSprite, drawSprite } from "./sprites.js";
 import { T } from "../../i18n.js";
+import { SERIF } from "../../fonts.js";
 
 const TAU = Math.PI * 2;
 
@@ -697,7 +698,7 @@ const MOTIF_PAINT = {
 
 // --- plaques --------------------------------------------------------------------------------------------------------
 
-const PLAQUE_FONT = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
+const PLAQUE_FONT = SERIF;
 
 /**
  * A name plate centred under (x, y) in screen css px (call with a screen transform): dark bronze plate, gold rim, the

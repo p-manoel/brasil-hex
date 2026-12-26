@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Brasil em Hexágonos: o país real como um mapa de estratégia</title>
   <meta name="description" content="O Brasil real desenhado como um mapa de estratégia: hexágonos de 25 km, cidades com rendimentos, lentes e recursos, tudo com dados públicos.">
-  <meta name="theme-color" content="#131e2a">
+  <meta name="theme-color" content="#0e111a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%231f6b45'/%3E%3Cpath fill='%23f2c84b' d='M32 16l13.9 8v16L32 48l-13.9-8V24z'/%3E%3C/svg%3E">
   <!-- Social cards. Crawlers need absolute URLs: change these four addresses if the site moves. -->
   <link rel="canonical" href="https://p-manoel.github.io/brasil-hex/">
@@ -21,6 +21,7 @@
   <meta property="og:title" content="Brasil em Hexágonos">
   <meta property="og:description" content="O país real como um mapa de estratégia: hexágonos, cidades, lentes e recursos, tudo com dados públicos.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -45,10 +46,13 @@
   <button id="btn-menu" class="menu-btn" type="button" aria-expanded="false" aria-controls="tb-menu" aria-label="Menu"></button>
   <div id="tb-menu" class="panel tb-menu" hidden></div>
 
+  <nav id="sys-dock" class="sys-dock" aria-label="Sistemas" data-en-aria-label="Systems"></nav>
+
   <canvas id="map" role="img" aria-label="Mapa do Brasil em hexágonos" data-en-aria-label="Hex map of Brazil"></canvas>
 
   <div id="tooltip" class="tooltip" hidden></div>
   <aside id="city-panel" class="panel" hidden role="region" aria-label="Detalhes" data-en-aria-label="Details"></aside>
+  <div class="panel-frame" aria-hidden="true"></div>
 
   <div id="lens-area">
     <div id="lens-picker" class="panel lens-picker" hidden role="dialog" aria-label="Escolha uma lente" data-en-aria-label="Choose a lens"></div>

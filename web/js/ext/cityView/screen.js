@@ -5,6 +5,7 @@
 import { T, tx } from "../../i18n.js";
 import { compact, dollars, esc, int, money, pct, popShort, signedPct, yieldValue } from "../../format.js";
 import { icon, glyph } from "../../ui/icon.js";
+import { yieldIcon } from "../../yieldIcons.js";
 import { css } from "../../color.js";
 import { isCapital } from "../../world.js";
 import { cityFull, transferRows, clearingRow, climateSection, futureSection } from "../../ui/infoPanel.js";
@@ -130,7 +131,7 @@ export function membersTable(m, rows) {
   if (!rows?.length) return `<p class="muted cv-note">${T("Sem dados dos municípios.", "No municipality data.")}</p>`;
   const max = Math.max(...rows.map((r) => r.population || 0), 1);
   const line = (r) => `<div class="cv-cr" role="row">
-      <span role="cell" class="cv-cn" title="${esc(r.name)}">${esc(r.name)} <small>${esc(r.state)}</small>${bar(r.population == null ? null : r.population / max, "var(--sc, #c9a45c)")}</span>
+      <span role="cell" class="cv-cn" title="${esc(r.name)}">${esc(r.name)} <small>${esc(r.state)}</small>${bar(r.population == null ? null : r.population / max, "var(--sc, #c7b28a)")}</span>
       <span role="cell">${val(r.population, compact)}</span><span role="cell">${val(r.density, int)}</span>
       <span role="cell">${val(r.income_pc, dollars)}</span></div>`;
   const head = `<div class="cv-cr cv-cr-h" role="row"><span role="columnheader">${T("Município", "Municipality")}</span><span role="columnheader">${T("Pessoas", "People")}</span><span role="columnheader">/km²</span><span role="columnheader" title="${T("Rendimento domiciliar por pessoa, por mês", "Household income per person, monthly")}">${T("Renda", "Income")}</span></div>`;
@@ -210,7 +211,7 @@ function economy(m) {
     const rk = r[y.key];
     const unit = tx(y, "unit");
     return `<div class="cv-yield" style="--yc:${esc(y.color)}" title="${esc(tx(y, "description") || "")} ${esc(tx(y, "note") || "")}">
-      <div class="ico">${glyph(y, 20)}</div><div class="val">${v == null ? noData() : yieldValue(y, v)}</div>
+      <div class="ico">${yieldIcon(y.key, 28) || glyph(y, 24)}</div><div class="val">${v == null ? noData() : yieldValue(y, v)}</div>
       <div class="lbl">${esc(tx(y, "label"))}${y.key === "gold" ? ` (${T("PIB", "GDP")})` : ""}${y.key === "gold" && c.gap?.flag ? " *" : ""}</div>
       <div class="meta">${unit && unit !== "brl" ? `${esc(unit)} · ` : ""}${y.year || ""}</div>
       ${rk != null ? `<div class="rk">${T(`${rk}º`, `#${rk}`)} <small>${T("de", "of")} ${countOf(m.cityList, y.key)}</small></div>` : ""}</div>`;
@@ -318,7 +319,7 @@ function jobList(rows) {
       <span class="cv-ind-ic" style="--bg:${d.color}">${icon(d.icon, "•", { size: 13 })}</span>
       <span class="cv-ind-n">${esc(d.label)}${d.lq != null && d.jobs > 0 ? ` <span class="cv-lq ${d.lq >= 1.25 ? "hi" : d.lq <= 0.75 ? "lo" : "mid"}">${times(d.lq)}</span>` : ""}</span>
       <span class="cv-ind-v">${d.jobs == null ? noData() : `${d.lower ? "≥ " : ""}${compact(d.jobs)} <small>${share(d.share, 0)}</small>`}</span>
-      ${bar(d.share == null ? null : d.share / max, d.lq >= 1.25 ? "#9fd76a" : "#c9a45c", d.natShare == null ? null : d.natShare / max)}
+      ${bar(d.share == null ? null : d.share / max, d.lq >= 1.25 ? "#9fd76a" : "#c7b28a", d.natShare == null ? null : d.natShare / max)}
     </div>`;
   return `<div class="cv-inds">${rows.slice(0, 7).map(line).join("")}</div>
     ${rows.length > 7 ? `<details class="cv-more"><summary>${T(`Todas as ${rows.length} atividades`, `All ${rows.length} industries`)}</summary><div class="cv-inds">${rows.slice(7).map(line).join("")}</div></details>` : ""}`;

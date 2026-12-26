@@ -12,6 +12,17 @@ Use these exact ids. Icons: `web/js/icons.js` (`svgIcon`, `drawIcon`, `hasIcon`)
 - `y-culture` — mask
 - `y-faith` — flame with radiating light (no religious symbol)
 
+The full-colour drawings of the top bar, tiles and reports are apart, in `web/js/yieldIcons.js` (`yieldIcon(key, size)`):
+
+- `c-food` — corn cob
+- `c-production` — hammer
+- `c-gold` — coin
+- `c-science` — flask
+- `c-culture` — mask
+- `c-faith` — candle
+- `c-people` — three figures
+- `c-approval`, `c-support` — for the game's screens in `design-system/`, not used in the site yet
+
 ## Districts `d-<id>`
 
 

@@ -10,10 +10,10 @@
 import { T } from "../../../i18n.js";
 import { int } from "../../../format.js";
 import { clamp, scale, ticks, logTicks, pad, extent, sizeCanvas, onWidth } from "./util.js";
+import { SANS } from "../../../fonts.js";
 
 const M = { l: 58, r: 12, t: 26, b: 42 };
 const BUCKET = 24;
-const SANS = "-apple-system, 'Segoe UI', system-ui, sans-serif";
 
 /** Add a mark of radius r to the current path. Areas are close to a circle's, so size reads the same in every shape. */
 export function tracePath(c, shape, x, y, r) {

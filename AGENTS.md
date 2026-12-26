@@ -15,6 +15,7 @@ JavaScript modules draw it on a canvas. Fork of `usaciv` (MIT), so some names ar
 | What is in a data file, field by field? Pipeline and browser conventions | `docs/DATA_CONTRACTS.md`, the only binding contract |
 | Where does the data come from, under which licence? | `docs/SOURCES.md` |
 | Which icon ids exist? | `docs/ICONS.md` |
+| How should the interface look? | `design-system/README.md`; open `design-system/index.html` for every component |
 | What may an extension call? | the header of `web/js/ext/index.js` |
 | What was researched and rejected before the build? | `docs/history/`: a record, out of date in places. The documents above win |
 
@@ -33,6 +34,8 @@ Formulas live in code: columns in `pipeline/build/munibase.py`, yields and share
 - **An odd public-money value is recorded and investigated, never just dropped.** A value an import refuses needs a case in `pipeline/data/audit_br.json`; the statuses and wording rules are in
   `docs/DECISIONS.md`, "Points of attention". No accusing word without an official finding, and no names.
 - **`data/raw/capes` holds personal data** (names, document numbers). Only counts may leave `data/`, which stays out of git.
+- **Colours, fonts and ornaments come from the design system.** `web/css/tokens.css` is output: change `design-system/src/` and run
+  `python3 design-system/src/build.py`. Every drawing is our own; never add an image, icon or font from a game.
 - The product's text avoids the names of the game series and its trademarks; `check` enforces the list.
 
 ## Commands

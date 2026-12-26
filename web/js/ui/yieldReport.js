@@ -5,6 +5,7 @@
 // lenses.json, no DOM, so it is easy to check from the console (`window.__app.reports`). The second half renders.
 import { compact, dollars, esc, fixed, int, money, pct, signedPct } from "../format.js";
 import { hasIcon } from "../icons.js";
+import { yieldIcon } from "../yieldIcons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON, SECTORS, industryName } from "./infoPanel.js";
 import { T, tx } from "../i18n.js";
@@ -268,7 +269,7 @@ function reportCount(rep, def, n, st, cs) {
 // ---------------------------------------------------------------------------------------------------------------
 // DOM
 
-const defIcon = (def, size) => (def.yield ? glyph(def.yield, size) : icon(def.iconId, def.emoji, { size }));
+const defIcon = (def, size) => yieldIcon(def.key, size) || (def.yield ? glyph(def.yield, size) : icon(def.iconId, def.emoji, { size }));
 
 function barsHtml(bd, expanded) {
   const all = bd.groups.flatMap((g) => g.rows);
@@ -363,7 +364,7 @@ export function initYieldReports(opts) {
     pop.style.setProperty("--yc", def.color || "var(--gold-bright)");
     pop.innerHTML = `
       <div class="yr-head">
-        <span class="yr-ic" style="color:${esc(def.color)}">${defIcon(def, 26)}</span>
+        <span class="yr-ic" style="color:${esc(def.color)}">${defIcon(def, 30)}</span>
         <div class="yr-titles"><div class="yr-kind">${T("Relatório nacional", "National report")}</div><h2 id="yr-title">${esc(def.name)}</h2></div>
         <button class="icon-btn yr-close" aria-label="${T("Fechar relatório (Esc)", "Close report (Esc)")}" title="${T("Fechar (Esc)", "Close (Esc)")}">${icon("close", "✕", { size: 12 })}</button>
       </div>

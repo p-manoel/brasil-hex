@@ -121,7 +121,7 @@ export async function install(app) {
     cv.pinned = -1;
     layer.focus(-1);
 
-    cv.dock = app.ui.dock("right", { width: dockWidth(), label: `${T("Cidade", "City")}: ${city.name}` });
+    cv.dock = app.ui.dock("left", { width: dockWidth(), label: `${T("Cidade", "City")}: ${city.name}` });
     if (!same) {
       render(cv.dock, m, {
         onClose: () => leave(true),
@@ -337,7 +337,7 @@ export async function install(app) {
           cv.dock.onscroll = null;
           cv.dock.style.transform = "";
         }
-        app.ui.undock("right");
+        app.ui.undock("left");
         cv.dock = null;
         cv.legend?.remove();
         cv.legend = null;
@@ -434,7 +434,7 @@ export async function install(app) {
   addEventListener("resize", () => {
     clearTimeout(rz);
     rz = setTimeout(() => {
-      if (app.mode === MODE && cv.dock && !app.isMobile()) app.ui.dock("right", { width: dockWidth(), label: `${T("Cidade", "City")}: ${cv.city?.name || ""}` });
+      if (app.mode === MODE && cv.dock && !app.isMobile()) app.ui.dock("left", { width: dockWidth(), label: `${T("Cidade", "City")}: ${cv.city?.name || ""}` });
     }, 150);
   });
 

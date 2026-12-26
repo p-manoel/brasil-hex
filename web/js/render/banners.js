@@ -1,15 +1,12 @@
 // City banners, drawn in screen space with greedy de-cluttering (selected city first, then biggest cities win).
 //
-//   ┌────────────┬────────────────────────────┬───┐
-//   │ 2,8 mi ▲  ›  ★ BRASÍLIA       +9,6%      │ ⚙ │   upper tier: bevelled bronze frame, state-coloured cap with
-//   └────────────┴────────────────────────────┴───┘   the population and a growth chevron (▲, ▲▲, ▼, ▼▼ or ◆ flat),
-//          └─ 🌾 12 mil · ⚙ 310 mil · 💰 … ──┘           name in small caps, the most specialised industry as a medallion
-//                        ▾                               lower tier (zoomed in, big cities only): the yield row
-//
-//        ╭──────────╮
-//        │TECH CITY │                                      city-type tab (only on banners that show the yield row,
-//                                                         when state.cityBadges has one: the City View extension
-//                                                         fills it from districts.json once the map is zoomed in)
+//            ╭───────────╮
+//            │ TECH CITY │                 city-type tab (only on banners that show the yield row, when state.cityBadges
+//        ╭───┴───────────┴───╮╭─────────╮  has one: the City View extension fills it from districts.json when zoomed in)
+//      (⚙)  ★ BRASÍLIA       ( 2,8 mi ▲ )  plate in the state's colour: the most specialised industry as a medallion, the
+//        ╰───┬───────────┬───╯╰─────────╯  name in capitals; a dark pill with the population and a growth mark (▲, ▲▲, ▼,
+//        [ 🌾 12 mil · ⚙ 310 mil · +9,6% ]  ▼▼ or ◆ flat). Below, zoomed in and for big cities only: the yields and the
+//                    ▾                     growth written out
 //
 // De-cluttering: the selected and hovered cities go first, then cities by weight() (population, capitals first), down to a floor
 // that falls with zoom and a count budget that scales with the screen area. Only the biggest few cities in view
@@ -23,24 +20,22 @@ import { drawIcon, hasIcon } from "../icons.js";
 import { compact, popShort, signedPct } from "../format.js";
 import { isCapital } from "../world.js";
 import { cityIsDot } from "./art/city.js";
-
-const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
-const SANS = "-apple-system, system-ui, sans-serif";
+import { SANS, SERIF } from "../fonts.js";
 
 // Two layouts: the full plate, and a compact one for the national view where plates crowd each other.
 const LAYOUTS = {
   full: {
-    name: "full", h: 22, bigPx: 12.5, big: `600 12.5px ${SERIF}`, small: `600 9.6px ${SERIF}`, pop: `700 10.5px ${SANS}`,
-    capMin: 32, spec: 18, star: 10, chev: 7, yieldH: 17, yieldIcon: 12, yieldFont: `600 10px ${SANS}`, yieldGap: 13,
+    name: "full", h: 28, plate: 22, font: `600 14px ${SERIF}`, track: 1, pop: `600 12.5px ${SERIF}`, spec: 22, star: 11, chev: 7,
+    yieldH: 19, yieldIcon: 12, yieldFont: `500 11px ${SANS}`, yieldGap: 13,
   },
   compact: {
-    name: "compact", h: 18, bigPx: 11, big: `600 11px ${SERIF}`, small: `600 8.4px ${SERIF}`, pop: `700 9.5px ${SANS}`,
-    capMin: 27, spec: 14, star: 8.5, chev: 6, yieldH: 15, yieldIcon: 11, yieldFont: `600 9px ${SANS}`, yieldGap: 11,
+    name: "compact", h: 23, plate: 18, font: `600 11.5px ${SERIF}`, track: 0.7, pop: `600 11px ${SERIF}`, spec: 17, star: 9, chev: 6,
+    yieldH: 17, yieldIcon: 11, yieldFont: `500 10px ${SANS}`, yieldGap: 11,
   },
 };
 const POINTER = 4; // height of the little pointer under the banner
 const TAB_H = 11; // the city-type tab above the plate (its foot tucks under the plate's top rim)
-const TAB_FONT = `700 7.6px ${SANS}`;
+const TAB_FONT = `700 8px ${SANS}`;
 const PAD = 6; // sprite margin for the shadow and the selection glow
 const GROWTH_FLAT = 0.005; // |growth| (fraction) under this reads as flat
 const GROWTH_FAST = 0.05; // ...and at or over this as fast (a double chevron)
@@ -52,10 +47,11 @@ const GAP_X = 5, GAP_Y = 4; // collision margin on each side, so placed plates s
 const EDGE = 8; // plates of on-screen cities stay this far inside the screen edges
 const FOCUS_FADE = 0.35; // alpha of the other banners while state.bannerFocus is set
 
-// Frame metals: [top, middle, bottom]
-const BRONZE = ["#ecd08a", "#a8833f", "#4f3a1b"];
-const GOLD = ["#fff4c4", "#e6bd55", "#8d6418"];
-const INK = "rgba(6,8,12,0.75)";
+// Metals, [top, middle, bottom]: the edge of the pill, the tab and the selected plate
+const METAL = ["#e5d2ac", "#8c7e62", "#4c473d"];
+const GOLD = ["#fff4d6", "#e5c987", "#a07c3a"];
+const INK = "rgba(7,9,15,0.8)";
+const WELL = ["#1c2029", "#0b0d14"];
 
 // Industry → medallion colour for the "most specialised industry" badge; the glyph is icons.js `i-<industry>`.
 const INDUSTRY_COLOR = {
@@ -107,20 +103,6 @@ function growthOf(city) {
 
 // --- measuring ------------------------------------------------------------------------------------------------------
 
-/** Split a name into small-caps runs: capitals, digits and punctuation full size, lower case as small capitals. */
-function smallCapRuns(name) {
-  const runs = [];
-  for (const ch of name) {
-    const last = runs[runs.length - 1];
-    const letter = ch.toLowerCase() !== ch.toUpperCase();
-    // spaces and punctuation stay with the run they follow, so a run boundary never falls on a space
-    const big = letter ? ch === ch.toUpperCase() : last ? last.big : true;
-    if (last && last.big === big) last.t += big ? ch : ch.toUpperCase();
-    else runs.push({ t: big ? ch : ch.toUpperCase(), big });
-  }
-  return runs;
-}
-
 const metrics = new Map(); // `${city.id}|${layout}` -> measured layout (fonts are fixed, so measure once)
 
 function measure(ctx, city, yields, nation, L) {
@@ -128,36 +110,35 @@ function measure(ctx, city, yields, nation, L) {
   let m = metrics.get(key);
   if (m && m.nation === nation && m.yields === yields && m.cityRef === city.name + city.population) return m;
   ctx.save();
-  const runs = smallCapRuns(city.name);
-  let nameW = 0;
-  for (const r of runs) {
-    ctx.font = r.big ? L.big : L.small;
-    r.w = ctx.measureText(r.t).width;
-    nameW += r.w;
-  }
+  const name = city.name.toLocaleUpperCase("pt-BR");
+  ctx.font = L.font;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${L.track}px`;
+  let nameW = ctx.measureText(name).width;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   const capital = isCapital(city);
-  if (capital) nameW += L.star + 3;
+  if (capital) nameW += L.star + 4;
   ctx.font = L.pop;
   const pop = popShort(city.population);
   const popW = ctx.measureText(pop).width;
   const growth = growthOf(city);
   const chevW = growth == null ? 0 : L.chev + 3;
-  const capW = Math.ceil(Math.max(L.capMin, popW + chevW + 14));
+  const pillW = Math.ceil(Math.max(L.h + 4, popW + chevW + 18));
   ctx.font = L.yieldFont;
   const parts = (yields || []).map((yd) => {
     const t = compact(city.yields?.[yd.key]);
     return { yd, t, w: ctx.measureText(t).width };
   });
-  const yieldsW = parts.reduce((a, p) => a + L.yieldIcon + 2 + p.w + L.yieldGap, 0) - L.yieldGap;
   const growthTxt = growth == null ? "" : signedPct(growth);
   const growthW = growthTxt ? ctx.measureText(growthTxt).width : 0;
+  const yieldsW = parts.reduce((a, p) => a + L.yieldIcon + 2 + p.w + L.yieldGap, 0) + (growthTxt ? growthW : -L.yieldGap);
   ctx.restore();
   const spec = specialty(city, nation);
-  const specW = spec ? L.spec + 3 : 0;
-  const plateW = capW + 8 + nameW + 8 + specW;
+  const specW = spec ? L.spec : 0; // the medallion hangs over the left end of the plate
+  const nameX = spec ? specW + 5 : 9;
+  const plateW = Math.ceil(nameX + nameW + 7) + pillW;
   const tierW = parts.length ? Math.ceil(yieldsW + 18) : 0;
   m = {
-    runs, nameW, capital, pop, popW, chevW, capW, parts, yieldsW, tierW, spec, specW, plateW,
+    name, nameW, nameX, capital, pop, popW, chevW, pillW, parts, yieldsW, tierW, spec, plateW,
     growth, growthTxt, growthW, nation, yields, cityRef: city.name + city.population,
   };
   metrics.set(key, m);
@@ -181,35 +162,6 @@ function vGrad(ctx, y0, y1, stops) {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
   stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
   return g;
-}
-
-/** A bevelled frame: metal rim (top-lit), dark inner well. Returns the inner rect [x, y, w, h, r]. */
-function bevelFrame(ctx, x, y, w, h, r, metal, well) {
-  roundRect(ctx, x, y, w, h, r);
-  ctx.fillStyle = vGrad(ctx, y, y + h, metal);
-  ctx.fill();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = INK;
-  roundRect(ctx, x - 0.5, y - 0.5, w + 1, h + 1, r + 0.5);
-  ctx.stroke();
-  const b = 1.6;
-  const inner = [x + b, y + b, w - 2 * b, h - 2 * b, Math.max(1, r - b)];
-  roundRect(ctx, ...inner);
-  ctx.fillStyle = vGrad(ctx, inner[1], inner[1] + inner[3], well);
-  ctx.fill();
-  // recess: a dark line under the top rim and a faint light one above the bottom rim
-  ctx.lineWidth = 0.8;
-  ctx.strokeStyle = "rgba(0,0,0,0.55)";
-  ctx.beginPath();
-  ctx.moveTo(inner[0] + inner[4], inner[1] + 0.4);
-  ctx.lineTo(inner[0] + inner[2] - inner[4], inner[1] + 0.4);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(255,235,190,0.12)";
-  ctx.beginPath();
-  ctx.moveTo(inner[0] + inner[4], inner[1] + inner[3] - 0.4);
-  ctx.lineTo(inner[0] + inner[2] - inner[4], inner[1] + inner[3] - 0.4);
-  ctx.stroke();
-  return inner;
 }
 
 function star(ctx, cx, cy, r) {
@@ -295,7 +247,7 @@ function paintTab(ctx, ox, oy, W, badge) {
   ctx.shadowBlur = 3;
   ctx.shadowOffsetY = 1;
   roundRect(ctx, x, y, tw, TAB_H + 4, 3.5);
-  ctx.fillStyle = vGrad(ctx, y, y + TAB_H + 4, BRONZE);
+  ctx.fillStyle = vGrad(ctx, y, y + TAB_H + 4, METAL);
   ctx.fill();
   ctx.restore();
   roundRect(ctx, x + 1.2, y + 1.2, tw - 2.4, TAB_H + 2, 2.6);
@@ -314,79 +266,72 @@ function paintTab(ctx, ox, oy, W, badge) {
 }
 
 /**
- * Paint one banner with its upper-left plate corner at (ox, oy). W = plate width, H = total height (both tiers).
+ * Paint one banner with its upper-left corner at (ox, oy). W = width of the whole banner: the plate with its pill is
+ * centred in it, because the yield row can be wider.
  */
 function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = null, badge = null }) {
-  const NH = L.h;
-  if (badge) paintTab(ctx, ox, oy, W, badge); // first: the plate covers its foot
-  const metal = selected ? GOLD : BRONZE;
+  const NH = L.h, top = oy + (NH - L.plate) / 2; // the plate is lower than the pill
+  if (badge) paintTab(ctx, ox, top, W, badge); // first: the plate covers its foot
   const tierH = showYields && m.parts.length ? L.yieldH : 0;
   const bottom = oy + NH + (tierH ? tierH - 2 : 0);
+  const x0 = ox + (W - m.plateW) / 2, x1 = x0 + m.plateW, px = x1 - m.pillW; // plate and pill
+  const dark = luminance(col) > 0.34; // dark letters on the light state colours
+  const base = dark ? col : shade(col, -0.14);
+  const plate = () => roundRect(ctx, x0, top, m.plateW - NH / 2, L.plate, 4);
+  const pill = () => roundRect(ctx, px, oy, m.pillW, NH, NH / 2);
 
-  // soft drop shadow for both tiers and the pointer
+  // soft drop shadow for the plate, the pill and the row below
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.6)";
-  ctx.shadowBlur = 5;
+  ctx.shadowColor = "rgba(0,0,0,0.65)";
+  ctx.shadowBlur = 4;
   ctx.shadowOffsetY = 2;
-  ctx.fillStyle = "rgba(0,0,0,0.9)";
-  roundRect(ctx, ox, oy, W, NH, 5);
+  ctx.fillStyle = "#07090f";
+  plate();
   ctx.fill();
-  if (tierH) {
-    const tw = Math.min(W - 10, m.tierW), tx = ox + (W - tw) / 2;
-    roundRect(ctx, tx, oy + NH - 4, tw, tierH + 2, 4);
-    ctx.fill();
-  }
+  pill();
+  ctx.fill();
   ctx.restore();
   if (selected) {
     ctx.save();
-    ctx.shadowColor = "rgba(255,214,110,0.95)";
+    ctx.shadowColor = "rgba(249,236,210,0.95)";
     ctx.shadowBlur = 7;
-    ctx.strokeStyle = "rgba(255,226,140,0.9)";
-    ctx.lineWidth = 2;
-    roundRect(ctx, ox - 1, oy - 1, W + 2, NH + 2, 6);
+    ctx.strokeStyle = GOLD[0];
+    ctx.lineWidth = 2.5;
+    plate();
+    ctx.stroke();
+    pill();
     ctx.stroke();
     ctx.restore();
   }
 
   // pointer down to the city
-  const pcx = ox + (ptr == null ? W / 2 : ptr);
+  const pcx = ox + (ptr == null ? W / 2 : ptr), py = tierH ? bottom - 1 : top + L.plate - 1;
   ctx.beginPath();
-  ctx.moveTo(pcx - 4.5, bottom - 1);
-  ctx.lineTo(pcx + 4.5, bottom - 1);
+  ctx.moveTo(pcx - 4.5, py);
+  ctx.lineTo(pcx + 4.5, py);
   ctx.lineTo(pcx, bottom + POINTER);
   ctx.closePath();
-  ctx.fillStyle = vGrad(ctx, bottom - 1, bottom + POINTER, [metal[1], metal[2]]);
+  ctx.fillStyle = tierH ? "#14161f" : css(shade(base, -0.3));
   ctx.fill();
   ctx.lineWidth = 0.8;
   ctx.strokeStyle = INK;
   ctx.stroke();
 
-  // lower tier: yield row, tucked under the plate
+  // the yields, on a dark strip tucked under the plate
   if (tierH) {
-    const tw = Math.min(W - 10, m.tierW), tx = ox + (W - tw) / 2, ty = oy + NH - 4;
-    const [ix, iy, iw, ih] = bevelFrame(ctx, tx, ty, tw, tierH + 2, 4, [metal[1], metal[2], metal[2]],
-      ["#0c1118", "#121a24"]);
-    ctx.save();
-    roundRect(ctx, ix, iy, iw, ih, 3);
-    ctx.clip();
+    const tw = m.tierW, tx = ox + (W - tw) / 2, ty = oy + NH - 3, th = tierH + 1;
+    roundRect(ctx, tx, ty, tw, th, 3);
+    ctx.fillStyle = "rgba(14,16,23,0.94)";
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = selected ? GOLD[1] : "#4c5366";
+    ctx.stroke();
     ctx.font = L.yieldFont;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    const cy = iy + 2 + (ih - 2) / 2; // the top 2px sit under the plate
+    const cy = ty + 1.5 + (th - 1.5) / 2;
     let yx = tx + (tw - m.yieldsW) / 2;
-    m.parts.forEach((p, i) => {
-      if (i) {
-        // a small diamond between entries
-        const dx = yx - L.yieldGap / 2;
-        ctx.beginPath();
-        ctx.moveTo(dx, cy - 1.8);
-        ctx.lineTo(dx + 1.8, cy);
-        ctx.lineTo(dx, cy + 1.8);
-        ctx.lineTo(dx - 1.8, cy);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(201,164,92,0.55)";
-        ctx.fill();
-      }
+    m.parts.forEach((p) => {
       const icx = yx + L.yieldIcon / 2;
       if (!drawIcon(ctx, p.yd.icon || `y-${p.yd.key}`, icx, cy, L.yieldIcon,
         { medallion: false, color: p.yd.color, shadow: false })) {
@@ -395,102 +340,57 @@ function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = nu
         ctx.arc(icx, cy, 3.5, 0, Math.PI * 2);
         ctx.fill();
       }
-      liftedText(ctx, p.t, yx + L.yieldIcon + 2, cy + 0.5, "#ece2c8", false);
+      liftedText(ctx, p.t, yx + L.yieldIcon + 2, cy + 0.5, "#f2f3f6", false);
       yx += L.yieldIcon + 2 + p.w + L.yieldGap;
     });
-    ctx.restore();
+    if (m.growthTxt) liftedText(ctx, m.growthTxt, yx, cy + 0.5, m.growth >= 0 ? "#6fc262" : "#f0776b", false);
   }
 
-  // upper tier: the plate
-  const [ix, iy, iw, ih, ir] = bevelFrame(ctx, ox, oy, W, NH, 5, metal, ["#2b3849", "#18212d", "#0e141b"]);
-  ctx.save();
-  roundRect(ctx, ix, iy, iw, ih, ir);
-  ctx.clip();
-
-  // state-coloured cap with a chevron edge pointing at the name
-  const cx1 = ox + m.capW;
-  const chev = Math.min(5, NH * 0.24);
-  const capPath = () => {
-    ctx.beginPath();
-    ctx.moveTo(ix - 1, iy - 1);
-    ctx.lineTo(cx1 - chev, iy - 1);
-    ctx.lineTo(cx1, iy + ih / 2);
-    ctx.lineTo(cx1 - chev, iy + ih + 1);
-    ctx.lineTo(ix - 1, iy + ih + 1);
-    ctx.closePath();
-  };
-  capPath();
-  ctx.fillStyle = vGrad(ctx, iy, iy + ih, [css(shade(col, 0.3)), css(col), css(shade(col, -0.32))]);
+  // the plate: the state's colour, lit from above
+  plate();
+  ctx.fillStyle = vGrad(ctx, top, top + L.plate, [css(shade(base, 0.22)), css(base), css(shade(base, -0.24))]);
   ctx.fill();
-  // gloss on the cap's upper half
-  ctx.save();
-  capPath();
-  ctx.clip();
-  ctx.fillStyle = vGrad(ctx, iy, iy + ih * 0.5, ["rgba(255,255,255,0.28)", "rgba(255,255,255,0.04)"]);
-  ctx.fillRect(ix, iy, m.capW, ih * 0.5);
-  ctx.restore();
-  // chevron edge: a dark seam with a lit lip
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = "rgba(0,0,0,0.6)";
-  ctx.beginPath();
-  ctx.moveTo(cx1 - chev + 0.8, iy - 1);
-  ctx.lineTo(cx1 + 0.8, iy + ih / 2);
-  ctx.lineTo(cx1 - chev + 0.8, iy + ih + 1);
-  ctx.stroke();
-  ctx.lineWidth = 0.8;
-  ctx.strokeStyle = "rgba(255,255,255,0.35)";
-  ctx.beginPath();
-  ctx.moveTo(cx1 - chev - 0.9, iy - 1);
-  ctx.lineTo(cx1 - 0.9, iy + ih / 2);
-  ctx.lineTo(cx1 - chev - 0.9, iy + ih + 1);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = selected ? GOLD[1] : css(shade(base, -0.5));
   ctx.stroke();
 
-  // population, and the growth chevron beside it
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
-  ctx.font = L.pop;
-  const darkText = luminance(col) > 0.36;
-  const capMid = ox + (m.capW - chev * 0.5) / 2 + 0.5;
-  const px0 = Math.round(capMid - (m.popW + m.chevW) / 2);
-  liftedText(ctx, m.pop, px0, oy + NH / 2 + 0.5, darkText ? "#17110a" : "#fffaf0", darkText);
-  if (m.growth != null) growthMark(ctx, px0 + m.popW + 3 + L.chev / 2, oy + NH / 2, L.chev, m.growth);
-
-  // name in small caps, centred between the cap and the specialty medallion
-  const nx0 = cx1 + 6, nx1 = ox + W - 4 - m.specW;
-  let tx = (nx0 + nx1) / 2 - m.nameW / 2;
+  // the name
   const ty = oy + NH / 2 + 0.5;
+  let tx = x0 + m.nameX;
   ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
   if (m.capital) {
     const sr = L.star / 2, scx = tx + sr, scy = ty - 0.5;
     star(ctx, scx, scy + 0.8, sr);
-    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
     ctx.fill();
     star(ctx, scx, scy, sr);
-    ctx.fillStyle = vGrad(ctx, scy - sr, scy + sr, ["#fff3b8", "#e6b23c", "#a8761c"]);
+    ctx.fillStyle = vGrad(ctx, scy - sr, scy + sr, dark ? ["#4c3608", "#2b2019"] : ["#fff6de", "#e5c987"]);
     ctx.fill();
-    tx += L.star + 3;
+    tx += L.star + 4;
   }
-  // small caps share one baseline: put it half a cap height (~0.7 em) below the optical centre
-  const nameCol = selected ? "#ffeaa6" : "#f4e8c8";
-  const base = ty + L.bigPx * 0.35;
-  ctx.textBaseline = "alphabetic";
-  for (const r of m.runs) {
-    ctx.font = r.big ? L.big : L.small;
-    liftedText(ctx, r.t, tx, base, nameCol, false);
-    tx += r.w;
-  }
+  ctx.font = L.font;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${L.track}px`;
+  liftedText(ctx, m.name, tx, ty + 0.5, dark ? "#17110a" : "#ffffff", dark);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 
-  // zoomed in the plate is as wide as the yield row: spell the growth out where there is room beside the name
-  if (showYields && m.growthTxt && (nx1 - nx0 - m.nameW) / 2 > m.growthW + 10) {
-    ctx.font = L.yieldFont;
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    liftedText(ctx, m.growthTxt, nx1 - 3, ty, m.growth >= 0 ? "#9be88f" : "#ff9a8a", false);
-  }
-  ctx.restore();
+  // the pill: population and growth, in a metal edge
+  pill();
+  ctx.fillStyle = vGrad(ctx, oy, oy + NH, selected ? GOLD : METAL);
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  roundRect(ctx, px + 2, oy + 2, m.pillW - 4, NH - 4, (NH - 4) / 2);
+  ctx.fillStyle = vGrad(ctx, oy, oy + NH, WELL);
+  ctx.fill();
+  ctx.font = L.pop;
+  const tx0 = Math.round(px + (m.pillW - m.popW - m.chevW) / 2);
+  liftedText(ctx, m.pop, tx0, ty, "#f2f3f6", false);
+  if (m.growth != null) growthMark(ctx, tx0 + m.popW + 3 + L.chev / 2, oy + NH / 2, L.chev, m.growth);
 
-  // most specialised industry, as a medallion set into the right end of the plate
-  if (m.spec) drawIcon(ctx, m.spec.icon, ox + W - 2.5 - L.spec / 2, oy + NH / 2, L.spec, { bg: m.spec.bg });
+  // most specialised industry, as a medallion over the left end of the plate
+  if (m.spec) drawIcon(ctx, m.spec.icon, x0 + L.spec / 2, oy + NH / 2, L.spec, { bg: m.spec.bg });
 }
 
 // --- sprite cache ---------------------------------------------------------------------------------------------------
@@ -572,7 +472,7 @@ function popFloor(Rpx) {
  * Draw the banners and return the hit list: [{x, y, w, h, city, specialty}] in screen css px.
  * `nation` (nation.json) is optional; it falls back to state.nation. Without it there is no specialty icon.
  *
- * State read: selectedCity (placed first whatever its size, gold frame, tiered when zoomed in), hoverCell (that
+ * State read: selectedCity (placed first whatever its size, gold edge, tiered when zoomed in), hoverCell (that
  * cell's city gets the yield tier when its banner is shown, at full opacity), and bannerFocus (optional: true for the
  * selected city, or a city / id / array / Set; while set, the other banners fade to 35% and only focus cities get
  * the yield tier, for the City View). A tiered banner that would collide falls back to the one-line plate.
@@ -624,7 +524,7 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
     const badge0 = badges && showYields ? badgeFor(badges, city) : null;
     let width, height, x, y, rect, ptr, tab;
     const layout = (side = 0, lift = 0) => {
-      width = Math.ceil(tiered ? Math.max(m.plateW, m.tierW + 12) : m.plateW);
+      width = Math.ceil(tiered ? Math.max(m.plateW, m.tierW) : m.plateW);
       height = L.h + (tiered ? L.yieldH - 2 : 0);
       x = Math.round(sx - width / 2 + side * (width / 2 - 12));
       // A city near the screen edge keeps its whole plate on screen; the pointer still aims at the city.

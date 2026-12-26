@@ -6,9 +6,8 @@ import { drawIcon, hasIcon } from "../../icons.js";
 import { compact, fixed } from "../../format.js";
 import { css } from "../../color.js";
 import { LAND, resourceValue } from "./model.js";
+import { SANS, SERIF } from "../../fonts.js";
 
-const SANS = "-apple-system, 'Segoe UI', system-ui, sans-serif";
-const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const reduced = (() => {
   try { return matchMedia("(prefers-reduced-motion: reduce)"); } catch { return { matches: false }; }
 })();
@@ -303,7 +302,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
         obstacles.push(box);
         // A focused label forced onto the banner still goes over it: it is what the viewer is pointing at.
         if (pass === "all" || (pass === "over") === (focused || !(banner && overlaps(box, banner)))) {
-          siteLabel(ctx, sx, sy, name, val, more, top.type?.color || "#c9a45c", focused);
+          siteLabel(ctx, sx, sy, name, val, more, top.type?.color || "#c7b28a", focused);
         }
       }
     }

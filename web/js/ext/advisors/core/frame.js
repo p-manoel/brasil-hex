@@ -1,6 +1,6 @@
 // Framing the map around what an advisor is showing.
 //
-// The advisors' dock covers the left ~460 px of the map (the bottom 55% on phones). These helpers work out the part
+// The advisors' dock covers the right ~460 px of the map (the bottom 55% on phones). These helpers work out the part
 // of the screen that is really free (whether or not app.visibleArea() already accounts for docks) and fit world
 // boxes into it:
 //   mapArea(app)                  → {x0, y0, x1, y1} css px of map not under the top bar, docks or a sheet

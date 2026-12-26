@@ -3,6 +3,7 @@
 import { makeGrid, hash01 } from "./hex.js";
 import { resolveTables, landRGB, OCEAN_DEEP } from "./terrain.js";
 import { css, mix, shade, desaturate, rampColor, parseHex, STATE_PALETTE } from "./color.js";
+import { SERIF } from "./fonts.js";
 
 export const WATER = -1;
 export const FOREIGN = -2;
@@ -290,7 +291,7 @@ function computeStateLabels(w) {
 }
 
 // State-name letter spacing (fraction of the font size); map.js draws with the same values.
-export const LABEL_FONT = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
+export const LABEL_FONT = SERIF;
 export const LABEL_SPACING = 0.32;
 let measureCtx = null;
 /** Width of `text` in em at LABEL_FONT with LABEL_SPACING between letters (falls back to an estimate). */

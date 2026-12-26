@@ -552,7 +552,7 @@ function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {
       ctx.fillStyle = css(t.rgb);
       ctx.fill();
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "#c9a45c";
+      ctx.strokeStyle = "#c7b28a";
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -569,7 +569,7 @@ function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {
     ctx.fillStyle = "rgba(18,14,8,.92)";
     ctx.fill();
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#c9a45c";
+    ctx.strokeStyle = "#c7b28a";
     ctx.stroke();
     ctx.fillStyle = "#f6e7bf";
     ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);

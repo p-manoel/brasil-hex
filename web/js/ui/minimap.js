@@ -6,7 +6,7 @@ export class Minimap {
     this.canvas = canvas;
     this.w = world;
     this.cam = camera;
-    const W = 190; // Brazil is about as tall as it is wide
+    const W = 224; // Brazil is about as tall as it is wide; css --mm-w and --mm-h follow
     this.k = W / world.raw.width;
     this.cssW = W;
     this.cssH = Math.round(world.raw.height * this.k);
@@ -52,7 +52,7 @@ export class Minimap {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.base, 0, 0);
     const k = this.k * this.dpr;
-    ctx.strokeStyle = "#ffe9a8";
+    ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 1.5 * this.dpr;
     ctx.strokeRect(v.x0 * k, v.y0 * k, (v.x1 - v.x0) * k, (v.y1 - v.y0) * k);
   }

@@ -20,9 +20,12 @@ export function initMenu() {
     btn.setAttribute("aria-expanded", "false");
     if (focus) btn.focus();
   }
+  const sys = document.getElementById("sys-dock");
   const place = () => {
     close(false);
     (phone.matches ? menu : bar).appendChild(group);
+    if (phone.matches) group.prepend(...sys.children); // the extensions' round buttons (app/api.js: addTopButton)
+    else sys.append(...group.querySelectorAll(".btn-ext"));
   };
   phone.addEventListener("change", place);
   place();

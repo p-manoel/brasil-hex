@@ -1,6 +1,7 @@
 // Shared building blocks for the city, state and municipality panels (all render into #city-panel).
 import { installSheet } from "./sheet.js";
 import { compact, dollars, esc, fixed, int, money, pct, signedPct, yieldValue } from "../format.js";
+import { yieldIcon } from "../yieldIcons.js";
 import { icon, glyph } from "./icon.js";
 import { T, tx } from "../i18n.js";
 
@@ -24,8 +25,8 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0, gap = null) 
       const r = ranks?.[y.key];
       const gold = y.key === "gold", name = tx(y, "label");
       return `<div class="yield-tile" title="${esc(name)}${gold ? ` (${T("PIB", "GDP")})` : ""}: ${esc(tx(y, "description") || "")}">
-        <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
-        <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}${gold && gap?.flag ? `<sup class="gap-mark" aria-hidden="true">!</sup>` : ""}</div>
+        <div class="ico" style="color:${esc(y.color)}">${yieldIcon(y.key, 28) || glyph(y, 24)}</div>
+        <div class="val">${yieldValue(y, v)}${gold && gap?.flag ? `<sup class="gap-mark" aria-hidden="true">!</sup>` : ""}</div>
         <div class="lbl">${esc(name)}${gold ? ` · ${T("PIB", "GDP")}` : ""}</div>
         ${r ? `<div class="rank" title="${T("Posição entre as unidades da federação (1 = maior)", "Rank among the federal units (1 = largest)")}">${T(`${r}º de ${rankOf}`, `#${r} of ${rankOf}`)}</div>` : ""}</div>`;
     })
@@ -97,7 +98,7 @@ export function industries(o, nation, limit = 0) {
         : lq <= 0.6 ? `<span class="lq lo" title="${tip}">×${x}</span>` : "";
       return `<div class="ind"><span aria-hidden="true">${icon(`i-${k}`, DISTRICT_ICON[k] || "•")}</span>
         <span>${esc(industryName(nation, k))}${badge}</span><span class="n">${compact(v)} · ${pct(share, 0)}</span>
-        <div class="bar"><i style="width:${(share / maxShare) * 100}%;background:${lq >= 1.3 ? "#9fd76a" : "#c9a45c"}"></i></div></div>`;
+        <div class="bar"><i style="width:${(share / maxShare) * 100}%;background:${lq >= 1.3 ? "#9fd76a" : "#c7b28a"}"></i></div></div>`;
     })
     .join("");
 }

@@ -2,6 +2,7 @@
 import { drawIcon, hasIcon } from "../icons.js";
 import { icon } from "../ui/icon.js";
 import { T, tx } from "../i18n.js";
+import { SANS, SERIF } from "../fonts.js";
 
 // The address printed on shared images. Set it to the published site (e.g. "example.com/brasil"); when left
 // empty, the page's own host and path are used, except on a local dev server, where SITE_FALLBACK is printed.
@@ -24,8 +25,6 @@ export function siteLabel() {
 export const IMG_W = 1600;
 export const IMG_H = 900;
 export const CAPTION_H = 118;
-const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
-const SANS = '-apple-system, "Segoe UI", system-ui, sans-serif';
 const CREDIT = T("Dados públicos: IBGE, CAPES, MDS, INPE e outros · código derivado de usaciv (MIT)", "Public data: IBGE, CAPES, MDS, INPE and others · code based on usaciv (MIT)");
 
 async function copyText(text) {
@@ -89,7 +88,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   g.addColorStop(1, "#111a25");
   ctx.fillStyle = g;
   ctx.fillRect(0, y0, IMG_W, CAPTION_H);
-  ctx.fillStyle = "#c9a45c";
+  ctx.fillStyle = "#c7b28a";
   ctx.fillRect(0, y0, IMG_W, 3);
   ctx.fillStyle = "rgba(0,0,0,.6)";
   ctx.fillRect(0, y0 + 3, IMG_W, 1);
@@ -105,7 +104,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   ctx.fill();
   ctx.beginPath();
   ctx.arc(ex, cy, 28, 0, Math.PI * 2);
-  ctx.fillStyle = "#c9a45c";
+  ctx.fillStyle = "#c7b28a";
   ctx.fill();
   ctx.beginPath();
   ctx.arc(ex, cy, 24.5, 0, Math.PI * 2);
@@ -174,7 +173,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   ctx.fillStyle = "#b9ab88";
   ctx.fillText(CREDIT, rx, cy + 20);
   ctx.font = `bold 17px ${SERIF}`;
-  ctx.fillStyle = "#c9a45c";
+  ctx.fillStyle = "#c7b28a";
   spaced(ctx, 1);
   ctx.fillText(siteLabel(), rx, cy + 42);
   spaced(ctx, 0);

@@ -619,11 +619,18 @@ party, and the mayors and councils elected since 2024.
 
 ## Site
 
-**A fork, with the original's look.** The source and its hand-coded art are MIT; a rewrite would have rebuilt some 25,000
-lines. **No server, framework or bundler**, so any static host works.
+**A fork, with its own look.** The source and its hand-coded art are MIT; a rewrite would have rebuilt some 25,000
+lines. The interface follows `design-system/` (rules in its README), whose build writes the site's tokens. **No server, framework or bundler**, so any static host works.
 
 **The browser computes lens values** from municipal columns and weights. That keeps one set of numbers for panels and map,
 and makes any column mappable.
+
+**Every ornament, icon and portrait is our own drawing, and the fonts are free** (Petrona and Figtree, SIL Open Font License, served
+from `web/css/fonts/` with their licences). The site is public: nothing may be copied from a game, and no portrait may resemble a real person.
+
+**What was opened from the map sits on the left, over the minimap**: city, state, municipality, City View and Brazil in 2027. The
+advisors dock on the right, so a list of cities and the panel of one can be open together. The legend stays at the bottom right.
+Extension buttons are rings at the top left, and lines of the menu on phones.
 
 **On a touch screen only the map zooms.** The page itself never does: on iOS a zoomed page leaves no way back from the map. A tap
 may stray 12 px and counts where the finger landed. In the far view it selects the state, never an undrawn city hex two pixels

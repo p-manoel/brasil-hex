@@ -26,6 +26,7 @@ import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
 import { initMenu } from "./app/menu.js";
 import { loadJSON, retryable } from "./app/data.js";
+import { fontsReady } from "./fonts.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -39,7 +40,7 @@ const DATA_NAME = /^[a-z0-9_-]+$/;
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
 const snapshotModule = import("./render/snapshot.js").catch(() => null);
 
-const PANEL_W = 394; // city panel width + margins (css #city-panel)
+const PANEL_W = 414; // city panel width + its frame and margin (css #city-panel, --edge)
 const TOPBAR_H = 40;
 const MUNI_CLICK_RPX = 5; // hexes at least this big (css px): a click on land opens the municipality, below it the state
 const DOUBLE_MS = 260;
@@ -59,7 +60,7 @@ function translatePage() {
 async function main() {
   translatePage();
   const [world, cities, nation, states, lensFile] = await Promise.all(
-    ["world", "cities", "nation", "states", "lenses"].map((n) => loadJSON(n)));
+    ["world", "cities", "nation", "states", "lenses"].map((n) => loadJSON(n)).concat(fontsReady()));
   const w = prepareWorld(world, cities);
   const weights = {}; // filled together with munis by loadMunis()
   const munis = createMunis({ world, weights, cities });
@@ -400,8 +401,8 @@ async function main() {
       return { x0: 0, y0: TOPBAR_H, x1: cam.w, y1: sheet ? cam.h * 0.45 : cam.h - 56 };
     }
     const dl = d.l, dr = d.r;
-    const x1 = cam.w - dr - (panelOpen && cam.w > 760 ? PANEL_W : 0);
-    return { x0: Math.min(dl, x1 - 100), y0: TOPBAR_H, x1, y1: cam.h };
+    const x0 = dl + (panelOpen && cam.w > 760 ? PANEL_W : 0), x1 = cam.w - dr;
+    return { x0: Math.min(x0, x1 - 100), y0: TOPBAR_H, x1, y1: cam.h };
   }
 
   // Fly so that world point (x, y) lands in the middle of the visible area at scale s.

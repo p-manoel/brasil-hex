@@ -1,5 +1,5 @@
-import { parseHex } from "../color.js";
 import { esc } from "../format.js";
+import { yieldIcon } from "../yieldIcons.js";
 import { icon, glyph } from "./icon.js";
 import { T, tx } from "../i18n.js";
 import { statDefs, fmtStat } from "./yieldReport.js";
@@ -7,9 +7,9 @@ import { statDefs, fmtStat } from "./yieldReport.js";
 // The national stats are buttons: each opens its report (ui/yieldReport.js, wired in main.js).
 export function renderTopbar(nation) {
   const items = statDefs(nation).map((d) => {
-    const ic = d.yield ? glyph(d.yield, 17) : icon(d.iconId, d.emoji, { size: 17 });
+    const ic = yieldIcon(d.key, 20) || (d.yield ? glyph(d.yield, 18) : icon(d.iconId, d.emoji, { size: 18 }));
     const value = fmtStat(d, d.value);
-    const color = `rgb(${parseHex(d.color).map((c) => Math.round(c + (255 - c) * 0.12)).join(",")})`; // a little lighter than the tiles: 4.5:1 on the bar
+    const color = `var(--y-${d.key}, var(--text-strong))`; // the yield tokens of css/tokens.css: 4.5:1 on the bar
     const tip = `${d.name}: ${d.description} ${T("Clique para ver o relatório.", "Click for the report.")}`;
     return `<button type="button" class="yield" data-report="${esc(d.key)}" aria-expanded="false" aria-haspopup="dialog" aria-controls="yield-report"
       title="${esc(tip)}" aria-label="${esc(d.name)}: ${esc(value)}. ${T("Abrir o relatório", "Open the report")}">

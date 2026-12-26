@@ -20,7 +20,7 @@ export function createPanel(app, { ADVISORS, LIST, switchTo, ensureData }) {
 
   // --- the dock -----------------------------------------------------------------------------------------------------
   function shell(id) {
-    dock = app.ui.dock("left", { width: dockW(id), label: T("Conselheiros", "Advisors") });
+    dock = app.ui.dock("right", { width: dockW(id), label: T("Conselheiros", "Advisors") });
     const old = dock.querySelector(".adv-root");
     if (old) return old;
     dock.innerHTML = "";
@@ -69,7 +69,7 @@ export function createPanel(app, { ADVISORS, LIST, switchTo, ensureData }) {
     const my = ++token, id = adv?.id || LIST;
     const root = shell(adv?.id);
     shown = adv;
-    root.style.setProperty("--adv", adv?.color || "#c9a45c");
+    root.style.setProperty("--adv", adv?.color || "#c7b28a");
     root.querySelectorAll(".adv-tabs [role=tab]").forEach((b, i) => {
       const on = b.dataset.adv === id;
       b.setAttribute("aria-selected", String(on));
@@ -144,7 +144,7 @@ export function createPanel(app, { ADVISORS, LIST, switchTo, ensureData }) {
       if (!root) return;
       root.remove();
       d.classList.remove("adv-dock");
-      if (!d.children.length) app.ui.undock("left");
+      if (!d.children.length) app.ui.undock("right");
     },
     mapClick: (ev) => active?.api?.onMapClick?.(ev) === true,
     escape: () => active?.api?.onEscape?.() === true,

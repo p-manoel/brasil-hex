@@ -292,8 +292,8 @@ export function createModes(app) {
  *   undock(side)            hide and empty that dock
  *   dockWidth(side) → px    its current width (0 when hidden)
  *   addTopButton({id, icon, label, onClick, title}) → HTMLButtonElement
- *     A top-bar button before Share / Help / Almanac. `icon` is an icons.js id (or a short text / emoji);
- *     the label hides on narrow screens like the other buttons'. Calling it again with the same id replaces it.
+ *     A round button at the top left of the map (in the menu, before Share / Help / Almanac, on phones). `icon` is an icons.js id (or a short text / emoji);
+ *     the label stands on a plate below the ring. Calling it again with the same id replaces it.
  *   toast(msg)              a short message under the top bar
  */
 export function createUi(app, { toast, onLayout }) {
@@ -347,7 +347,9 @@ export function createUi(app, { toast, onLayout }) {
   }
 
   function addTopButton({ id, icon: ic, label = "", onClick, title = "" } = {}) {
-    const host = document.querySelector(".tb-buttons");
+    const group = document.querySelector(".tb-buttons");
+    // On a phone the button goes into the menu with the others (app/menu.js moves it when the width changes).
+    const host = isPhone() ? group : document.getElementById("sys-dock") || group;
     if (!host) return null;
     if (id) document.getElementById(id)?.remove();
     const b = document.createElement("button");
@@ -356,13 +358,11 @@ export function createUi(app, { toast, onLayout }) {
     b.className = "btn btn-ext" + (label ? "" : " btn-icon");
     if (title) b.title = title;
     b.setAttribute("aria-label", title || label || id || "button");
-    const glyph = ic ? (hasIcon(ic) ? icon(ic, "•", { size: 15 }) : `<span class="emoji" aria-hidden="true">${esc(ic)}</span>`) : "";
+    const glyph = ic ? (hasIcon(ic) ? icon(ic, "•", { size: 24 }) : `<span class="emoji" aria-hidden="true">${esc(ic)}</span>`) : "";
     b.innerHTML = `${glyph}${label ? `<span class="lbl">${esc(label)}</span>` : ""}`;
     if (onClick) b.addEventListener("click", (e) => onClick(e, b));
     // Extension buttons go before the built-in ones (Share, Help, Almanac), in the order they were added.
-    const firstBuiltIn = host.querySelector("#btn-share") || host.firstChild;
-    host.insertBefore(b, firstBuiltIn);
-    document.body.classList.add("tb-ext");
+    host.insertBefore(b, host.querySelector("#btn-share"));
     return b;
   }
 

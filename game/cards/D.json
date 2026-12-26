@@ -1,0 +1,666 @@
+[
+ {
+  "case": "raise",
+  "refuse": null,
+  "legal": {
+   "path": "act",
+   "why": "Law 14,601/2023 lets the Executive adjust the amounts by decree, respecting the 24-month interval; the money must fit in the budget."
+  },
+  "cost": {
+   "monthly": 1329000000,
+   "once": 0,
+   "over": 1
+  },
+  "effects": [
+   {
+    "column": "bolsa_paid",
+    "change": "percent",
+    "amount": 10,
+    "where": {
+     "by": "bolsa_paid"
+    },
+    "delay": 1,
+    "ramp": 1,
+    "basis": "estimate",
+    "why": "Every amount rises 10%: R$ 159.5 bn x 10% = R$ 15.95 bn a year, R$ 1.33 bn a month; the number of families does not change."
+   },
+   {
+    "column": "very_poor",
+    "change": "total",
+    "amount": -800000,
+    "where": {
+     "by": "bolsa_people"
+    },
+    "delay": 1,
+    "ramp": 2,
+    "basis": "estimate",
+    "why": "About R$ 27 more a month per person (15.95 bn / 49.0 m / 12). Benefits keep 6.4% of people (about 13.6 m) out of extreme poverty; if Bolsa is some 80% of that, 10% more gives up to 1.1 m, cut to 0.8 m because many stay well below the line."
+   },
+   {
+    "column": "poor",
+    "change": "total",
+    "amount": -400000,
+    "where": {
+     "by": "bolsa_people"
+    },
+    "delay": 1,
+    "ramp": 2,
+    "basis": "estimate",
+    "why": "Benefits keep 5.3% of people (about 11 m) out of poverty; a 10% rise is worth under 0.9 m, and less than half of that here because few recipients are close to the half-wage line."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": 1.5,
+    "where": {
+     "by": "population"
+    },
+    "delay": 1,
+    "ramp": 3,
+    "basis": "invented",
+    "why": "Reaches about a quarter of the population, but R$ 70 a month per family is modest and part of the president's own base dislikes the spending."
+   }
+  ]
+ },
+ {
+  "case": "intake",
+  "refuse": null,
+  "legal": {
+   "path": "act",
+   "why": "Families that already meet the income limit of Law 14,601/2023 enter by administrative act, as far as the budget allows; changing the limit would need a law."
+  },
+  "cost": {
+   "monthly": 697000000,
+   "once": 0,
+   "over": 1
+  },
+  "effects": [
+   {
+    "column": "bolsa_familias",
+    "change": "total",
+    "amount": 1000000,
+    "where": {
+     "by": "very_poor"
+    },
+    "delay": 1,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "The request, at about 170 thousand families a month because registration and income must be checked."
+   },
+   {
+    "column": "bolsa_people",
+    "change": "total",
+    "amount": 2570000,
+    "where": {
+     "by": "very_poor"
+    },
+    "delay": 1,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "49.0 m people / 19.08 m families = 2.57 people per family."
+   },
+   {
+    "column": "bolsa_paid",
+    "change": "total",
+    "amount": 8360000000,
+    "where": {
+     "by": "very_poor"
+    },
+    "delay": 1,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "R$ 159.5 bn / 19.08 m = R$ 8,360 a year per family, times 1 million; R$ 697 m a month once all are in."
+   },
+   {
+    "column": "very_poor",
+    "change": "total",
+    "amount": -700000,
+    "where": {
+     "by": "very_poor"
+    },
+    "delay": 1,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "About R$ 271 a month per person for 2.57 m people; roughly 27% cross the quarter-wage line, the others stay below it but less poor."
+   },
+   {
+    "column": "poor",
+    "change": "total",
+    "amount": -300000,
+    "where": {
+     "by": "very_poor"
+    },
+    "delay": 1,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "Entrants start far below the half-wage line, so only about 12% of the 2.57 m cross it."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": 0.8,
+    "where": {
+     "by": "population"
+    },
+    "delay": 2,
+    "ramp": 6,
+    "basis": "invented",
+    "why": "Strong gratitude in about 1% of households, little notice elsewhere."
+   }
+  ]
+ },
+ {
+  "case": "pdm",
+  "refuse": null,
+  "legal": {
+   "path": "act",
+   "why": "Law 14,818/2024 leaves the eligibility rules, within low-income public school pupils, to acts of the Executive; the spending must be in the budget."
+  },
+  "cost": {
+   "monthly": 255000000,
+   "once": 0,
+   "over": 1
+  },
+  "effects": [
+   {
+    "column": "pdm_students",
+    "change": "total",
+    "amount": 1000000,
+    "where": {
+     "by": "pdm_students"
+    },
+    "delay": 2,
+    "ramp": 4,
+    "basis": "estimate",
+    "why": "The request; entry follows school enrolment and registry checks."
+   },
+   {
+    "column": "pdm_paid",
+    "change": "total",
+    "amount": 3060000000,
+    "where": {
+     "by": "pdm_students"
+    },
+    "delay": 2,
+    "ramp": 4,
+    "basis": "estimate",
+    "why": "R$ 10.6 bn / 3.46 m students = R$ 3,064 a year each, times 1 million; R$ 255 m a month."
+   },
+   {
+    "column": "dropout",
+    "change": "points",
+    "amount": -0.08,
+    "where": {
+     "by": "pdm_students"
+    },
+    "delay": 3,
+    "ramp": 12,
+    "basis": "estimate",
+    "why": "The study's 26.4% to 19.9% is a cut of a quarter in evasion, not in this yearly rate: 25% of 2.2% = 0.55 point, times the 1 m new students out of about 7 m pupils (14%) = 0.08."
+   },
+   {
+    "column": "poor",
+    "change": "total",
+    "amount": -150000,
+    "where": {
+     "by": "pdm_students"
+    },
+    "delay": 3,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "About R$ 150 a month can be spent now (the rest is locked savings), some R$ 43 per person in 3.5 m relatives; about 4% cross the half-wage line."
+   },
+   {
+    "column": "very_poor",
+    "change": "total",
+    "amount": -80000,
+    "where": {
+     "by": "pdm_students"
+    },
+    "delay": 3,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "Same sum; the new students are less poor than the current ones, so only about 2% cross the quarter-wage line."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": 0.5,
+    "where": {
+     "by": "population"
+    },
+    "delay": 3,
+    "ramp": 6,
+    "basis": "invented",
+    "why": "Visible to 1 million families with teenagers."
+   }
+  ]
+ },
+ {
+  "case": "homes",
+  "refuse": null,
+  "legal": {
+   "path": "act",
+   "why": "Law 14,620/2023 already creates the programme; the ministry opens the selection and contracts within the budget."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 17000000000,
+   "over": 30
+  },
+  "effects": [
+   {
+    "column": "mcmv",
+    "change": "total",
+    "amount": 100000,
+    "where": {
+     "by": "poor"
+    },
+    "delay": 4,
+    "ramp": 12,
+    "basis": "estimate",
+    "why": "The request; land, projects and selection come before the contracts are signed."
+   },
+   {
+    "column": "mcmv_subsidised",
+    "change": "total",
+    "amount": 100000,
+    "where": {
+     "by": "poor"
+    },
+    "delay": 4,
+    "ramp": 12,
+    "basis": "estimate",
+    "why": "All of the homes are subsidised. Cost: 100 thousand x R$ 170 thousand = R$ 17 bn, paid as the works advance."
+   },
+   {
+    "column": "mcmv_pending",
+    "change": "total",
+    "amount": 100000,
+    "where": {
+     "by": "poor"
+    },
+    "delay": 4,
+    "ramp": 12,
+    "basis": "estimate",
+    "why": "A contracted home counts as not delivered until the keys are handed over."
+   },
+   {
+    "column": "mcmv_pending",
+    "change": "total",
+    "amount": -82000,
+    "where": {
+     "by": "poor"
+    },
+    "delay": 26,
+    "ramp": 14,
+    "basis": "estimate",
+    "why": "Works take about 22 months; 397 thousand of 2.15 m (18%) are undelivered, so 82% are assumed delivered in this wave."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": 0.5,
+    "where": {
+     "by": "population"
+    },
+    "delay": 6,
+    "ramp": 30,
+    "basis": "invented",
+    "why": "Jobs in construction, then keys for 100 thousand families; slow and local."
+   }
+  ]
+ },
+ {
+  "case": "deliver",
+  "refuse": null,
+  "legal": {
+   "path": "act",
+   "why": "The homes are already contracted under the programme's law; the ministry and Caixa release payments or replace the builder."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 6800000000,
+   "over": 18
+  },
+  "effects": [
+   {
+    "column": "mcmv_pending",
+    "change": "total",
+    "amount": -100000,
+    "where": {
+     "by": "mcmv_pending"
+    },
+    "delay": 3,
+    "ramp": 18,
+    "basis": "estimate",
+    "why": "The request. Cost: on average 40% of each home assumed still unpaid, 0.4 x R$ 170 thousand = R$ 68 thousand, times 100 thousand = R$ 6.8 bn; contracted totals do not change."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": 0.7,
+    "where": {
+     "by": "population"
+    },
+    "delay": 4,
+    "ramp": 18,
+    "basis": "invented",
+    "why": "Keys handed to 100 thousand families, about 270 thousand people, with ceremonies that are easy to show."
+   }
+  ]
+ },
+ {
+  "case": "school",
+  "refuse": null,
+  "legal": {
+   "path": "act",
+   "why": "The federal institute is a federal body: the ministry releases the money and the institute hires the remaining work under Law 14,133/2021."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 1020000,
+   "over": 12
+  },
+  "effects": [
+   {
+    "column": "works_open",
+    "change": "total",
+    "amount": -1,
+    "where": {
+     "muni": 2892
+    },
+    "delay": 12,
+    "ramp": 1,
+    "basis": "estimate",
+    "why": "One work leaves the list when finished: about 4 months to contract again and 8 to build. Cost: 40% of R$ 2,038,998 = R$ 815,599, plus 25% for price updates and repairs = R$ 1.02 m."
+   }
+  ]
+ },
+ {
+  "case": "fulltime",
+  "refuse": null,
+  "legal": {
+   "path": "deal",
+   "why": "Law 14,640/2023 lets the Union fund places, but the schools belong to states and towns, which must choose to join."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 4700000000,
+   "over": 24
+  },
+  "effects": [
+   {
+    "column": "full_time_public",
+    "change": "total",
+    "amount": 800000,
+    "where": {
+     "by": "enrol_public"
+    },
+    "delay": 6,
+    "ramp": 20,
+    "basis": "estimate",
+    "why": "1 million places funded; about 20% assumed not taken up or replacing places that would open anyway. Cost: R$ 4 bn per million in 2023, plus about 17% inflation = R$ 4.7 bn; running costs later fall on states and towns."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": 0.5,
+    "where": {
+     "by": "population"
+    },
+    "delay": 8,
+    "ramp": 18,
+    "basis": "invented",
+    "why": "Helps working parents, but mayors and governors share the credit."
+   }
+  ]
+ },
+ {
+  "case": "hold",
+  "refuse": null,
+  "legal": {
+   "path": "act",
+   "why": "Article 9 of the Fiscal Responsibility Law orders a limit on commitments, by decree, when revenue falls short; mandatory spending is spared."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": -10000000000,
+   "over": 6
+  },
+  "effects": [
+   {
+    "column": "works_open",
+    "change": "total",
+    "amount": 40,
+    "where": {
+     "by": "works_open"
+    },
+    "delay": 3,
+    "ramp": 6,
+    "basis": "estimate",
+    "why": "R$ 10 bn is about 10% of half a year of free spending (R$ 204.9 bn / 2); investment is cut first, and about 2% more works (2,026 x 2%) are assumed to stall."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": -0.7,
+    "where": {
+     "by": "population"
+    },
+    "delay": 1,
+    "ramp": 5,
+    "basis": "invented",
+    "why": "Cuts in universities, agencies and works make bad news, though few people feel them directly."
+   },
+   {
+    "column": "support",
+    "change": "points",
+    "amount": -2,
+    "where": {
+     "by": "population"
+    },
+    "delay": 1,
+    "ramp": 3,
+    "basis": "invented",
+    "why": "Congress members' budget amendments are held in the same proportion, which irritates the base."
+   },
+   {
+    "column": "support",
+    "change": "points",
+    "amount": 1.5,
+    "where": {
+     "by": "population"
+    },
+    "delay": 7,
+    "ramp": 3,
+    "basis": "invented",
+    "why": "Most of the irritation ends when the amendments are released after the six months."
+   }
+  ]
+ },
+ {
+  "case": "flood",
+  "refuse": null,
+  "legal": {
+   "path": "mp",
+   "why": "Articles 62 and 167, paragraph 3, of the Constitution allow extraordinary credit by provisional measure for a public calamity; it is valid at once and Congress votes later."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 500000000,
+   "over": 8
+  },
+  "effects": [
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": 1,
+    "where": {
+     "by": "population"
+    },
+    "delay": 0,
+    "ramp": 2,
+    "basis": "invented",
+    "why": "A fast answer to a disaster is approved widely, but one state is affected and the sum is small."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": -0.7,
+    "where": {
+     "by": "population"
+    },
+    "delay": 5,
+    "ramp": 6,
+    "basis": "invented",
+    "why": "The gain fades as attention moves on and rebuilding proves slow."
+   }
+  ]
+ },
+ {
+  "case": "cut",
+  "refuse": null,
+  "legal": {
+   "path": "bill",
+   "why": "The amounts are in Law 14,601/2023, so lowering them takes another law; a bill is the safe path, as a provisional measure would also depend on Congress."
+  },
+  "cost": {
+   "monthly": -1329000000,
+   "once": 0,
+   "over": 1
+  },
+  "effects": [
+   {
+    "column": "bolsa_paid",
+    "change": "percent",
+    "amount": -10,
+    "where": {
+     "by": "bolsa_paid"
+    },
+    "delay": 1,
+    "ramp": 1,
+    "basis": "estimate",
+    "why": "R$ 159.5 bn x 10% = R$ 15.95 bn less a year, R$ 1.33 bn a month; the families stay in the programme."
+   },
+   {
+    "column": "very_poor",
+    "change": "total",
+    "amount": 800000,
+    "where": {
+     "by": "bolsa_people"
+    },
+    "delay": 1,
+    "ramp": 2,
+    "basis": "estimate",
+    "why": "Mirror of the 10% raise: about R$ 27 less a month per person for 49.0 m people, up to 1.1 m by the average effect of benefits, taken as 0.8 m."
+   },
+   {
+    "column": "poor",
+    "change": "total",
+    "amount": 400000,
+    "where": {
+     "by": "bolsa_people"
+    },
+    "delay": 1,
+    "ramp": 2,
+    "basis": "estimate",
+    "why": "Mirror of the raise: few recipients live just above the half-wage line."
+   },
+   {
+    "column": "popularity",
+    "change": "points",
+    "amount": -4,
+    "where": {
+     "by": "population"
+    },
+    "delay": 0,
+    "ramp": 3,
+    "basis": "invented",
+    "why": "A quarter of the population loses income, and losses weigh more than gains; approval among fiscal conservatives makes up little."
+   },
+   {
+    "column": "support",
+    "change": "points",
+    "amount": -2,
+    "where": {
+     "by": "population"
+    },
+    "delay": 0,
+    "ramp": 3,
+    "basis": "invented",
+    "why": "Members from the North and Northeast distance themselves from an unpopular vote."
+   }
+  ]
+ },
+ {
+  "case": "x_cut_decree",
+  "refuse": "The president cannot cut Bolsa Família by decree: the amounts are guaranteed by law, and only a new law passed by Congress can lower them.",
+  "legal": {
+   "path": null,
+   "why": "Law 14,601/2023 sets the amounts, and a decree only carries out a law (Constitution, article 84, IV)."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 0,
+   "over": 1
+  },
+  "effects": []
+ },
+ {
+  "case": "x_rate",
+  "refuse": "The president does not set the basic interest rate: the Central Bank's monetary policy committee does, and the bank is autonomous.",
+  "legal": {
+   "path": null,
+   "why": "Complementary Law 179/2021 gives the Central Bank autonomy and its directors fixed terms."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 0,
+   "over": 1
+  },
+  "effects": []
+ },
+ {
+  "case": "x_vote",
+  "refuse": "The president cannot put a bill to the vote: the Speaker of the Chamber decides the agenda. The president can only ask for urgency, which gives each house 45 days.",
+  "legal": {
+   "path": null,
+   "why": "The Chamber sets its own agenda under its rules; article 64 of the Constitution gives the president only the request for urgency."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 0,
+   "over": 1
+  },
+  "effects": []
+ },
+ {
+  "case": "x_veto_pec",
+  "refuse": "The president cannot veto a constitutional amendment: Congress itself promulgates it, without presidential approval.",
+  "legal": {
+   "path": null,
+   "why": "Article 60, paragraph 3, of the Constitution: the boards of the Chamber and the Senate promulgate amendments."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 0,
+   "over": 1
+  },
+  "effects": []
+ },
+ {
+  "case": "x_park",
+  "refuse": "The president cannot shrink a national park by decree: only a law passed by Congress can, and mining inside a national park is forbidden.",
+  "legal": {
+   "path": null,
+   "why": "Article 225, paragraph 1, III, of the Constitution requires a law; the Supreme Court has ruled that a provisional measure does not serve either (ADI 4717)."
+  },
+  "cost": {
+   "monthly": 0,
+   "once": 0,
+   "over": 1
+  },
+  "effects": []
+ }
+]

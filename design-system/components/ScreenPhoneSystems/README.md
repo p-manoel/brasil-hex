@@ -1,0 +1,1 @@
+Systems on a phone held upright. A window fills the screen under the top bar; the tree turns and runs downwards; a negotiation shows one figure and lists the offers; the council shows one minister at a time, with a swipe to the next.
